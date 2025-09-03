@@ -1,0 +1,469 @@
+<template>
+  <view class="baby-info-page">
+    <view class="form-container">
+      <!-- 头像编辑 -->
+      <view class="avatar-section">
+        <view class="section-title">宝贝头像</view>
+        <view class="avatar-edit">
+          <image 
+            :src="formData.avatar || '/static/images/default-avatar.png'"
+            class="avatar-image"
+            mode="aspectFill"
+            @click="changeAvatar"
+          />
+          <view class="avatar-tip">点击更换头像</view>
+        </view>
+      </view>
+
+      <!-- 基本信息表单 -->
+      <view class="form-section">
+        <view class="section-title">基本信息</view>
+        
+        <view class="form-item">
+          <text class="form-label">昵称</text>
+          <input 
+            v-model="formData.nickname"
+            class="form-input"
+            placeholder="请输入宝贝昵称"
+            maxlength="20"
+          />
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">性别</text>
+          <picker 
+            :value="genderIndex"
+            :range="genderOptions"
+            @change="onGenderChange"
+          >
+            <view class="picker-input">
+              {{ genderOptions[genderIndex] || '请选择性别' }}
+              <uni-icons type="arrowright" size="16" color="#ccc" />
+            </view>
+          </picker>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">出生日期</text>
+          <picker 
+            mode="date"
+            :value="formData.dob"
+            :end="today"
+            @change="onDobChange"
+          >
+            <view class="picker-input">
+              {{ formatBirthDate(formData.dob) || '请选择出生日期' }}
+              <uni-icons type="arrowright" size="16" color="#ccc" />
+            </view>
+          </picker>
+        </view>
+        
+        <view class="form-item">
+          <text class="form-label">入园日期</text>
+          <picker 
+            mode="date"
+            :value="formData.kindergarten_date"
+            :start="formData.dob"
+            @change="onKindergartenDateChange"
+          >
+            <view class="picker-input">
+              {{ formatKindergartenDate(formData.kindergarten_date) || '请选择入园日期' }}
+              <uni-icons type="arrowright" size="16" color="#ccc" />
+            </view>
+          </picker>
+        </view>
+      </view>
+
+      <!-- 兴趣爱好 -->
+      <view class="hobbies-section">
+        <view class="section-title">兴趣爱好</view>
+        <view class="hobbies-input">
+          <view class="hobby-tags">
+            <view 
+              v-for="(hobby, index) in formData.hobbies"
+              :key="index"
+              class="hobby-tag"
+            >
+              {{ hobby }}
+              <view class="remove-hobby" @click="removeHobby(index)">
+                <uni-icons type="clear" size="12" color="#999" />
+              </view>
+            </view>
+          </view>
+          <view class="add-hobby">
+            <input 
+              v-model="newHobby"
+              class="hobby-input"
+              placeholder="添加新的兴趣爱好"
+              maxlength="10"
+              @confirm="addHobby"
+            />
+            <button class="add-hobby-btn" @click="addHobby">添加</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 底部操作栏 -->
+    <view class="bottom-bar">
+      <button class="cancel-btn" @click="cancel">取消</button>
+      <button 
+        class="save-btn"
+        :disabled="!canSave"
+        @click="saveInfo"
+      >
+        保存
+      </button>
+    </view>
+  </view>
+</template>
+
+<script>
+import { mockBabyInfo } from '@/mock/mock-data.js'
+
+export default {
+  name: 'BabyInfo',
+  data() {
+    return {
+      formData: {
+        nickname: '',
+        gender: '',
+        dob: '',
+        kindergarten_date: '',
+        hobbies: [],
+        avatar: ''
+      },
+      originalData: {},
+      newHobby: '',
+      genderOptions: ['男', '女'],
+      genderValues: ['male', 'female'],
+      today: ''
+    }
+  },
+  computed: {
+    genderIndex() {
+      return this.genderValues.indexOf(this.formData.gender)
+    },
+    
+    canSave() {
+      return this.formData.nickname.trim().length > 0
+    }
+  },
+  onLoad(options) {
+    this.initToday()
+    this.loadData()
+    
+    // 如果传入了特定字段，可以定位到该字段
+    if (options.field) {
+      console.log('编辑字段:', options.field)
+    }
+  },
+  methods: {
+    initToday() {
+      const today = new Date()
+      this.today = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`
+    },
+    
+    loadData() {
+      // 从Mock数据加载
+      this.formData = { ...mockBabyInfo }
+      this.originalData = { ...mockBabyInfo }
+    },
+    
+    changeAvatar() {
+      uni.chooseImage({
+        count: 1,
+        sizeType: ['compressed'],
+        sourceType: ['album', 'camera'],
+        success: (res) => {
+          this.formData.avatar = res.tempFilePaths[0]
+        },
+        fail: (err) => {
+          console.error('选择头像失败:', err)
+          uni.showToast({
+            title: '选择头像失败',
+            icon: 'none'
+          })
+        }
+      })
+    },
+    
+    onGenderChange(e) {
+      const index = e.detail.value
+      this.formData.gender = this.genderValues[index]
+    },
+    
+    onDobChange(e) {
+      this.formData.dob = e.detail.value
+    },
+    
+    onKindergartenDateChange(e) {
+      this.formData.kindergarten_date = e.detail.value
+    },
+    
+    addHobby() {
+      const hobby = this.newHobby.trim()
+      if (hobby && !this.formData.hobbies.includes(hobby)) {
+        this.formData.hobbies.push(hobby)
+        this.newHobby = ''
+      } else if (this.formData.hobbies.includes(hobby)) {
+        uni.showToast({
+          title: '该兴趣爱好已存在',
+          icon: 'none'
+        })
+      }
+    },
+    
+    removeHobby(index) {
+      this.formData.hobbies.splice(index, 1)
+    },
+    
+    formatBirthDate(dob) {
+      if (!dob) return ''
+      const date = new Date(dob)
+      return `${date.getFullYear()}年${date.getMonth() + 1}月${date.getDate()}日`
+    },
+    
+    formatKindergartenDate(date) {
+      if (!date) return ''
+      const d = new Date(date)
+      return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
+    },
+    
+    cancel() {
+      const hasChanges = JSON.stringify(this.formData) !== JSON.stringify(this.originalData)
+      
+      if (hasChanges) {
+        uni.showModal({
+          title: '确认取消',
+          content: '是否放弃当前修改的内容？',
+          success: (res) => {
+            if (res.confirm) {
+              uni.navigateBack()
+            }
+          }
+        })
+      } else {
+        uni.navigateBack()
+      }
+    },
+    
+    saveInfo() {
+      if (!this.canSave) {
+        uni.showToast({
+          title: '请输入宝贝昵称',
+          icon: 'none'
+        })
+        return
+      }
+      
+      console.log('保存宝贝信息:', this.formData)
+      
+      uni.showToast({
+        title: '保存成功',
+        icon: 'success',
+        success: () => {
+          setTimeout(() => {
+            uni.navigateBack()
+          }, 1500)
+        }
+      })
+    }
+  }
+}
+</script>
+
+<style scoped>
+.baby-info-page {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-bottom: 120rpx; /* 为底部操作栏留出空间 */
+}
+
+.form-container {
+  padding: 20rpx;
+}
+
+.avatar-section,
+.form-section,
+.hobbies-section {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+}
+
+.section-title {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 30rpx;
+}
+
+.avatar-edit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.avatar-image {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 80rpx;
+  border: 4rpx solid #f0f0f0;
+}
+
+.avatar-tip {
+  font-size: 28rpx;
+  color: #999;
+}
+
+.form-item {
+  display: flex;
+  align-items: center;
+  margin-bottom: 40rpx;
+}
+
+.form-item:last-child {
+  margin-bottom: 0;
+}
+
+.form-label {
+  font-size: 32rpx;
+  color: #333;
+  width: 150rpx;
+  flex-shrink: 0;
+}
+
+.form-input {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  color: #333;
+}
+
+.form-input:focus {
+  border-color: #3cc51f;
+}
+
+.picker-input {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  color: #333;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hobbies-input {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.hobby-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15rpx;
+}
+
+.hobby-tag {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  background-color: #f0f0f0;
+  padding: 12rpx 20rpx;
+  border-radius: 20rpx;
+  font-size: 28rpx;
+  color: #333;
+}
+
+.remove-hobby {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32rpx;
+  height: 32rpx;
+  background-color: #ddd;
+  border-radius: 16rpx;
+}
+
+.add-hobby {
+  display: flex;
+  gap: 15rpx;
+  align-items: center;
+}
+
+.hobby-input {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  color: #333;
+}
+
+.hobby-input:focus {
+  border-color: #3cc51f;
+}
+
+.add-hobby-btn {
+  height: 80rpx;
+  padding: 0 30rpx;
+  background-color: #3cc51f;
+  color: #fff;
+  border: none;
+  border-radius: 8rpx;
+  font-size: 28rpx;
+}
+
+.bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 20rpx;
+  padding: 30rpx;
+  background-color: #fff;
+  border-top: 1px solid #eee;
+  z-index: 999;
+}
+
+.cancel-btn,
+.save-btn {
+  flex: 1;
+  height: 88rpx;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cancel-btn {
+  background-color: #f0f0f0;
+  color: #666;
+}
+
+.save-btn {
+  background-color: #3cc51f;
+  color: #fff;
+}
+
+.save-btn[disabled] {
+  background-color: #ccc;
+  color: #999;
+}
+</style>

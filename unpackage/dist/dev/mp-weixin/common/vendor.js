@@ -88,6 +88,10 @@ const looseToNumber = (val) => {
   const n2 = parseFloat(val);
   return isNaN(n2) ? val : n2;
 };
+const toNumber = (val) => {
+  const n2 = isString(val) ? Number(val) : NaN;
+  return isNaN(n2) ? val : n2;
+};
 function normalizeStyle(value) {
   if (isArray(value)) {
     const res = {};
@@ -5461,6 +5465,27 @@ function setRef(ref2, id, opts = {}) {
   const { $templateRefs } = getCurrentInstance();
   $templateRefs.push({ i: id, r: ref2, k: opts.k, f: opts.f });
 }
+function withModelModifiers(fn, { number, trim }, isComponent = false) {
+  if (isComponent) {
+    return (...args) => {
+      if (trim) {
+        args = args.map((a2) => a2.trim());
+      } else if (number) {
+        args = args.map(toNumber);
+      }
+      return fn(...args);
+    };
+  }
+  return (event) => {
+    const value = event.detail.value;
+    if (trim) {
+      event.detail.value = value.trim();
+    } else if (number) {
+      event.detail.value = toNumber(value);
+    }
+    return fn(event);
+  };
+}
 const o$1 = (value, key) => vOn(value, key);
 const f$1 = (source, renderItem) => vFor(source, renderItem);
 const s$1 = (value) => stringifyStyle(value);
@@ -5469,6 +5494,7 @@ const n$1 = (value) => normalizeClass(value);
 const t$1 = (val) => toDisplayString(val);
 const p$1 = (props) => renderProps(props);
 const sr = (ref2, id, opts) => setRef(ref2, id, opts);
+const m$1 = (fn, modifiers, isComponent = false) => withModelModifiers(fn, modifiers, isComponent);
 function createApp$1(rootComponent, rootProps = null) {
   rootComponent && (rootComponent.mpType = "app");
   return createVueApp(rootComponent, rootProps).use(plugin);
@@ -8238,6 +8264,61 @@ const createSubpackageApp = initCreateSubpackageApp();
 }
 const pages = [
   {
+    path: "pages/home/home",
+    style: {
+      navigationBarTitleText: "苝麻日记",
+      navigationStyle: "custom"
+    }
+  },
+  {
+    path: "pages/diary/diary",
+    style: {
+      navigationBarTitleText: "日记"
+    }
+  },
+  {
+    path: "pages/growth/growth",
+    style: {
+      navigationBarTitleText: "成长记录"
+    }
+  },
+  {
+    path: "pages/ai-report/ai-report",
+    style: {
+      navigationBarTitleText: "AI报告"
+    }
+  },
+  {
+    path: "pages/profile/profile",
+    style: {
+      navigationBarTitleText: "我的"
+    }
+  },
+  {
+    path: "pages/diary/create-diary",
+    style: {
+      navigationBarTitleText: "新建日记"
+    }
+  },
+  {
+    path: "pages/diary/edit-diary",
+    style: {
+      navigationBarTitleText: "编辑日记"
+    }
+  },
+  {
+    path: "pages/profile/baby-info",
+    style: {
+      navigationBarTitleText: "宝贝资料"
+    }
+  },
+  {
+    path: "pages/ai-report/report-detail",
+    style: {
+      navigationBarTitleText: "报告详情"
+    }
+  },
+  {
     path: "pages/index/index",
     style: {
       navigationBarTitleText: "uni-app"
@@ -8348,9 +8429,37 @@ const condition = {
     }
   ]
 };
+const tabBar = {
+  color: "#8E8E93",
+  selectedColor: "#FF6B6B",
+  borderStyle: "white",
+  backgroundColor: "#ffffff",
+  list: [
+    {
+      pagePath: "pages/diary/diary",
+      text: "日记"
+    },
+    {
+      pagePath: "pages/growth/growth",
+      text: "成长"
+    },
+    {
+      pagePath: "pages/ai-report/ai-report",
+      text: "AI报告"
+    },
+    {
+      pagePath: "pages/profile/profile",
+      text: "我的"
+    }
+  ]
+};
 const uniIdRouter = {
   loginPage: "uni_modules/uni-id-pages/pages/login/login-withoutpwd",
   needLogin: [
+    "pages/diary/diary",
+    "pages/growth/growth",
+    "pages/ai-report/ai-report",
+    "pages/profile/profile",
     "pages/index/index",
     "uni_modules/uni-id-pages/pages/userinfo/userinfo"
   ],
@@ -8360,6 +8469,7 @@ const pagesJson = {
   pages,
   globalStyle,
   condition,
+  tabBar,
   uniIdRouter
 };
 var define_process_env_UNI_SECURE_NETWORK_CONFIG_default = [];
@@ -11215,6 +11325,7 @@ exports.e = e;
 exports.f = f$1;
 exports.index = index;
 exports.initVueI18n = initVueI18n;
+exports.m = m$1;
 exports.n = n$1;
 exports.o = o$1;
 exports.p = p$1;

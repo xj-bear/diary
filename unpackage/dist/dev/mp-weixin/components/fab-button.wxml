@@ -1,0 +1,1 @@
+<view class="{{['fab-button', 'data-v-c41381d4', b && 'fab-button--visible']}}" bindtap="{{c}}"><view class="fab-icon data-v-c41381d4"><uni-icons wx:if="{{a}}" class="data-v-c41381d4" u-i="c41381d4-0" bind:__l="__l" u-p="{{a}}"/></view></view>

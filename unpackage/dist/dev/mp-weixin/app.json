@@ -1,5 +1,14 @@
 {
   "pages": [
+    "pages/home/home",
+    "pages/diary/diary",
+    "pages/growth/growth",
+    "pages/ai-report/ai-report",
+    "pages/profile/profile",
+    "pages/diary/create-diary",
+    "pages/diary/edit-diary",
+    "pages/profile/baby-info",
+    "pages/ai-report/report-detail",
     "pages/index/index",
     "uni_modules/uni-id-pages/pages/userinfo/deactivate/deactivate",
     "uni_modules/uni-id-pages/pages/userinfo/userinfo",
@@ -21,6 +30,30 @@
     "navigationBarTitleText": "uni-app",
     "navigationBarBackgroundColor": "#FFF",
     "backgroundColor": "#F8F8F8"
+  },
+  "tabBar": {
+    "color": "#8E8E93",
+    "selectedColor": "#FF6B6B",
+    "borderStyle": "white",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/diary/diary",
+        "text": "日记"
+      },
+      {
+        "pagePath": "pages/growth/growth",
+        "text": "成长"
+      },
+      {
+        "pagePath": "pages/ai-report/ai-report",
+        "text": "AI报告"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "text": "我的"
+      }
+    ]
   },
   "usingComponents": {}
 }

@@ -1,0 +1,104 @@
+
+.quote-input.data-v-52fbfa5d {
+  margin-bottom: 30rpx;
+}
+.input-card.data-v-52fbfa5d {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+.input-card.data-v-52fbfa5d::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4rpx;
+  background: linear-gradient(135deg, #4ECDC4, #44A08D);
+}
+.quote-textarea.data-v-52fbfa5d {
+  width: 100%;
+  min-height: 120rpx;
+  font-size: 32rpx;
+  color: #333;
+  line-height: 1.6;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+}
+.input-actions.data-v-52fbfa5d {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  margin-top: 20rpx;
+  gap: 20rpx;
+}
+.image-section.data-v-52fbfa5d {
+  flex: 1;
+}
+.selected-image.data-v-52fbfa5d {
+  position: relative;
+  width: 120rpx;
+  height: 120rpx;
+}
+.preview-image.data-v-52fbfa5d {
+  width: 100%;
+  height: 100%;
+  border-radius: 8rpx;
+}
+.remove-image.data-v-52fbfa5d {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background-color: #dd524d;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.image-btn.data-v-52fbfa5d {
+  display: flex;
+  align-items: center;
+  gap: 10rpx;
+  background: transparent;
+  border: 2rpx dashed #3cc51f;
+  border-radius: 8rpx;
+  padding: 20rpx;
+  font-size: 28rpx;
+  color: #3cc51f;
+}
+.save-btn.data-v-52fbfa5d {
+  background: linear-gradient(135deg, #4ECDC4, #44A08D);
+  color: #fff;
+  border: none;
+  border-radius: 16rpx;
+  padding: 24rpx 40rpx;
+  font-size: 28rpx;
+  font-weight: bold;
+  box-shadow: 0 6rpx 20rpx rgba(78, 205, 196, 0.3);
+  transition: all 0.3s ease;
+}
+.save-btn.data-v-52fbfa5d:active {
+  transform: translateY(2rpx);
+  box-shadow: 0 4rpx 16rpx rgba(78, 205, 196, 0.3);
+}
+.save-btn[disabled].data-v-52fbfa5d {
+  background: #ccc;
+  color: #999;
+  box-shadow: none;
+}
+.char-count.data-v-52fbfa5d {
+  text-align: right;
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 10rpx;
+}

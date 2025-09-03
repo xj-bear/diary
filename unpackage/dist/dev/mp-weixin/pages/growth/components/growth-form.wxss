@@ -1,0 +1,78 @@
+
+.growth-form.data-v-cda18803 {
+  width: 100%;
+}
+.form-title.data-v-cda18803 {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 30rpx;
+}
+.form-fields.data-v-cda18803 {
+  margin-bottom: 40rpx;
+}
+.form-field.data-v-cda18803 {
+  display: flex;
+  align-items: center;
+  margin-bottom: 30rpx;
+}
+.field-label.data-v-cda18803 {
+  font-size: 32rpx;
+  color: #333;
+  width: 150rpx;
+  flex-shrink: 0;
+}
+.field-input.data-v-cda18803 {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.input-number.data-v-cda18803,
+.input-text.data-v-cda18803 {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  color: #333;
+}
+.input-number.data-v-cda18803:focus,
+.input-text.data-v-cda18803:focus {
+  border-color: #3cc51f;
+}
+.date-picker.data-v-cda18803 {
+  flex: 1;
+  height: 80rpx;
+  padding: 0 20rpx;
+  border: 2rpx solid #e0e0e0;
+  border-radius: 8rpx;
+  font-size: 32rpx;
+  color: #333;
+  display: flex;
+  align-items: center;
+}
+.field-unit.data-v-cda18803 {
+  font-size: 28rpx;
+  color: #666;
+  margin-left: 15rpx;
+  min-width: 60rpx;
+}
+.save-btn.data-v-cda18803 {
+  width: 100%;
+  height: 88rpx;
+  background-color: #3cc51f;
+  color: #fff;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.save-btn[disabled].data-v-cda18803 {
+  background-color: #ccc;
+  color: #999;
+}

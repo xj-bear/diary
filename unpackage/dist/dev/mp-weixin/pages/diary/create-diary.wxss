@@ -1,0 +1,140 @@
+
+.create-diary-page.data-v-ff3d2981 {
+  min-height: 100vh;
+  background-color: #f5f5f5;
+  padding-bottom: 120rpx; /* 为底部操作栏留出空间 */
+}
+.diary-form.data-v-ff3d2981 {
+  padding: 20rpx;
+}
+.content-section.data-v-ff3d2981 {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+}
+.content-textarea.data-v-ff3d2981 {
+  width: 100%;
+  min-height: 300rpx;
+  font-size: 32rpx;
+  color: #333;
+  line-height: 1.6;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+}
+.char-count.data-v-ff3d2981 {
+  text-align: right;
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 15rpx;
+}
+.image-section.data-v-ff3d2981 {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 30rpx;
+}
+.section-title.data-v-ff3d2981 {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 20rpx;
+}
+.image-grid.data-v-ff3d2981 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+}
+.image-item.data-v-ff3d2981 {
+  position: relative;
+  width: 200rpx;
+  height: 200rpx;
+}
+.preview-image.data-v-ff3d2981 {
+  width: 100%;
+  height: 100%;
+  border-radius: 12rpx;
+}
+.remove-btn.data-v-ff3d2981 {
+  position: absolute;
+  top: -10rpx;
+  right: -10rpx;
+  width: 40rpx;
+  height: 40rpx;
+  background-color: #dd524d;
+  border-radius: 20rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.add-image-btn.data-v-ff3d2981 {
+  width: 200rpx;
+  height: 200rpx;
+  border: 2rpx dashed #ddd;
+  border-radius: 12rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 15rpx;
+}
+.add-text.data-v-ff3d2981 {
+  font-size: 24rpx;
+  color: #999;
+}
+.action-section.data-v-ff3d2981 {
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+}
+.import-btn.data-v-ff3d2981 {
+  width: 100%;
+  height: 88rpx;
+  background: transparent;
+  border: 2rpx solid #3cc51f;
+  border-radius: 12rpx;
+  color: #3cc51f;
+  font-size: 32rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15rpx;
+}
+.bottom-bar.data-v-ff3d2981 {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 20rpx;
+  padding: 30rpx;
+  background-color: #fff;
+  border-top: 1px solid #eee;
+  z-index: 999;
+}
+.cancel-btn.data-v-ff3d2981,
+.save-btn.data-v-ff3d2981 {
+  flex: 1;
+  height: 88rpx;
+  border: none;
+  border-radius: 12rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cancel-btn.data-v-ff3d2981 {
+  background-color: #f0f0f0;
+  color: #666;
+}
+.save-btn.data-v-ff3d2981 {
+  background-color: #3cc51f;
+  color: #fff;
+}
+.save-btn[disabled].data-v-ff3d2981 {
+  background-color: #ccc;
+  color: #999;
+}

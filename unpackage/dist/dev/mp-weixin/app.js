@@ -3,6 +3,15 @@ Object.defineProperty(exports, Symbol.toStringTag, { value: "Module" });
 const common_vendor = require("./common/vendor.js");
 const uni_modules_uniIdPages_init = require("./uni_modules/uni-id-pages/init.js");
 if (!Math) {
+  "./pages/home/home.js";
+  "./pages/diary/diary.js";
+  "./pages/growth/growth.js";
+  "./pages/ai-report/ai-report.js";
+  "./pages/profile/profile.js";
+  "./pages/diary/create-diary.js";
+  "./pages/diary/edit-diary.js";
+  "./pages/profile/baby-info.js";
+  "./pages/ai-report/report-detail.js";
   "./pages/index/index.js";
   "./uni_modules/uni-id-pages/pages/userinfo/deactivate/deactivate.js";
   "./uni_modules/uni-id-pages/pages/userinfo/userinfo.js";

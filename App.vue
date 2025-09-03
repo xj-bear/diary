@@ -16,4 +16,5 @@
 
 <style>
 	/*每个页面公共css */
+	@import "@/common/styles/common.scss";
 </style>
