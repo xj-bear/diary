@@ -929,6 +929,73 @@ export default {
 
 继续创建其他核心页面...
 
+#### 步骤6-8: 创建其他核心页面
+
+**成长记录页面** (pages/growth/growth.vue)：
+- 包含动态表单组件，根据mockGrowthTypes生成输入框
+- 集成ucharts图表组件显示成长曲线
+- 历史记录列表支持左滑编辑/删除
+
+**AI报告页面** (pages/ai-report/ai-report.vue)：
+- 手动生成报告按钮和日期选择器
+- 报告列表显示，区分手动/系统生成
+- 点击跳转到报告详情页
+
+**我的页面** (pages/profile/profile.vue)：
+- 宝贝信息卡片展示头像、昵称、年龄
+- 信息列表显示性别、生日、入园日期等
+- 功能入口：邀请家人、关联管理、设置
+- 集成现有uni-id-pages用户中心
+
+### 9.3 关键组件实现
+
+#### FAB悬浮按钮 (pages/components/fab-button.vue)
+- 固定定位在右下角
+- 绿色背景，白色加号图标
+- 点击动画效果
+
+#### 日记列表组件 (pages/diary/components/diary-list.vue)
+- 使用uni-swipe-action实现左滑操作
+- 卡片式布局，显示日期、摘要、缩略图
+
+#### 语录输入组件 (pages/diary/components/quote-input.vue)
+- 顶部固定输入区域
+- 支持文字输入和单张图片上传
+
+### 9.4 开发部署指导
+
+1. **环境准备**：
+   - HBuilderX 3.8.5+
+   - 安装ucharts和mp-html插件
+
+2. **开发步骤**：
+   - 更新pages.json添加tabBar配置
+   - 创建目录结构和Mock数据
+   - 逐个实现四个主页面
+   - 测试各页面跳转和交互
+
+3. **测试验证**：
+   - 在微信开发者工具中测试
+   - 验证tabBar切换和页面跳转
+   - 测试Mock数据显示和交互功能
+
+## 10. 后续开发计划
+
+### Phase 3: 后端集成 (3-5天)
+- 替换Mock数据为uniCloud真实接口
+- 实现图片上传云存储功能
+- 集成用户认证和权限管理
+
+### Phase 4: AI功能实现 (2-3天)
+- 实现AI报告生成逻辑
+- 集成mp-html组件渲染Markdown内容
+- 实现日记AI总结功能
+
+### Phase 5: 高级功能 (1-2天)
+- 完善家庭成员邀请和管理
+- 优化用户体验和性能
+- 添加数据导出和备份功能
+
 ### 8.1 后端集成阶段
 - 替换Mock数据为真实uniCloud接口
 - 集成用户认证与权限管理
