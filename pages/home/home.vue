@@ -22,6 +22,7 @@
           :src="babyInfo.avatar"
           class="avatar-image"
           mode="aspectFill"
+          lazy-load
         />
         <view class="avatar-border"></view>
       </view>
@@ -372,7 +373,7 @@ export default {
   height: 300rpx;
   top: -150rpx;
   right: -100rpx;
-  animation: float 6s ease-in-out infinite;
+  animation: float 12s ease-in-out infinite;
 }
 
 .circle-2 {
@@ -380,7 +381,7 @@ export default {
   height: 200rpx;
   top: -50rpx;
   left: -50rpx;
-  animation: float 4s ease-in-out infinite reverse;
+  animation: float 16s ease-in-out infinite reverse;
 }
 
 .circle-3 {
@@ -388,7 +389,7 @@ export default {
   height: 150rpx;
   top: 50rpx;
   right: 100rpx;
-  animation: float 5s ease-in-out infinite;
+  animation: float 14s ease-in-out infinite;
 }
 
 /* 欢迎区域 */
@@ -489,7 +490,7 @@ export default {
   padding: 40rpx 30rpx;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
 }
 
@@ -570,7 +571,7 @@ export default {
   padding: 30rpx 20rpx;
   text-align: center;
   position: relative;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
 }
 
 .stat-number {
@@ -602,7 +603,7 @@ export default {
   background: rgba(255, 255, 255, 0.95);
   border-radius: 20rpx;
   overflow: hidden;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
 }
 
 .activity-item {
@@ -695,7 +696,7 @@ export default {
 /* 动画效果 */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-20px); }
+  50% { transform: translateY(-8px); }
 }
 
 @keyframes rotate {

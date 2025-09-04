@@ -192,7 +192,7 @@ export default {
   height: 300rpx;
   top: -150rpx;
   right: -100rpx;
-  animation: float 6s ease-in-out infinite;
+  animation: float 12s ease-in-out infinite;
 }
 
 .circle-2 {
@@ -200,7 +200,7 @@ export default {
   height: 200rpx;
   top: 40%;
   left: -50rpx;
-  animation: float 4s ease-in-out infinite reverse;
+  animation: float 16s ease-in-out infinite reverse;
 }
 
 .circle-3 {
@@ -208,7 +208,7 @@ export default {
   height: 150rpx;
   bottom: 20%;
   right: 100rpx;
-  animation: float 5s ease-in-out infinite;
+  animation: float 14s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -216,7 +216,7 @@ export default {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-20px) rotate(180deg);
+    transform: translateY(-8px) rotate(180deg);
   }
 }
 
@@ -264,8 +264,7 @@ export default {
   padding: 10rpx;
   border-radius: 20rpx;
   margin: 20rpx 20rpx 0;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
   position: relative;
   z-index: 1;
 }
@@ -286,7 +285,7 @@ export default {
   color: #fff;
   font-weight: bold;
   transform: scale(1.02);
-  box-shadow: 0 4rpx 16rpx rgba(255, 107, 107, 0.3);
+  box-shadow: 0 2rpx 8rpx rgba(255, 107, 107, 0.25);
 }
 
 .tab-content {

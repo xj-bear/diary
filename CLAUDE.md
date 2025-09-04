@@ -74,3 +74,4 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 若需新增 npm/构建脚本，统一在根 package.json scripts 中补充，并同步更新本文件“常用命令”。
 - 前端页面不直接出现 uniCloud.callFunction，统一封装至 apis/*（参见 doc/代码规范.md）。
 - tabBar 图标资源位于 static/tabbar/*，pages.json 中已配置选中与未选中图标路径。
+- 针对需求修改局部代码，避免大规模的增删改操作。

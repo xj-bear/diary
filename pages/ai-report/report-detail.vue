@@ -5,6 +5,13 @@
     </view>
     
     <view v-else-if="report" class="report-container">
+      <view class="page-header">
+        <view class="back-btn" @click="back">
+          <uni-icons type="arrowleft" size="24" color="#fff" />
+        </view>
+        <text class="page-title">报告详情</text>
+        <view class="placeholder"></view>
+      </view>
       <!-- 报告头部信息 -->
       <view class="report-header">
         <view class="report-title">{{ report.title }}</view>
@@ -72,6 +79,9 @@ export default {
     this.loadReport()
   },
   methods: {
+    back() {
+      uni.navigateBack()
+    },
     loadReport() {
       this.loading = true
       
@@ -198,12 +208,38 @@ export default {
   border-radius: 24rpx;
   padding: 30rpx;
   margin: 20rpx 0;
-  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
   position: relative;
   overflow: hidden;
 }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10rpx 0 20rpx;
+}
+
+.back-btn {
+  width: 80rpx;
+  height: 80rpx;
+  border-radius: 40rpx;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.page-title {
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #fff;
+  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
+}
+
+.placeholder { width: 80rpx; }
 
 .report-header {
   background: transparent;

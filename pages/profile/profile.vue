@@ -23,6 +23,7 @@
           :src="babyInfo.avatar"
           class="avatar-image"
           mode="aspectFill"
+          lazy-load
         />
       </view>
       <view class="baby-basic">
@@ -256,7 +257,7 @@ export default {
   height: 300rpx;
   top: -150rpx;
   right: -100rpx;
-  animation: float 6s ease-in-out infinite;
+  animation: float 12s ease-in-out infinite;
 }
 
 .circle-2 {
@@ -264,7 +265,7 @@ export default {
   height: 200rpx;
   top: 40%;
   left: -50rpx;
-  animation: float 4s ease-in-out infinite reverse;
+  animation: float 16s ease-in-out infinite reverse;
 }
 
 .circle-3 {
@@ -272,7 +273,7 @@ export default {
   height: 150rpx;
   bottom: 20%;
   right: 100rpx;
-  animation: float 5s ease-in-out infinite;
+  animation: float 14s ease-in-out infinite;
 }
 
 @keyframes float {
@@ -280,7 +281,7 @@ export default {
     transform: translateY(0px) rotate(0deg);
   }
   50% {
-    transform: translateY(-20px) rotate(180deg);
+    transform: translateY(-8px) rotate(180deg);
   }
 }
 
@@ -303,7 +304,6 @@ export default {
   display: flex;
   align-items: center;
   justify-content: center;
-  backdrop-filter: blur(10px);
   transition: all 0.3s ease;
 }
 
@@ -330,9 +330,8 @@ export default {
   margin-bottom: 30rpx;
   display: flex;
   align-items: center;
-  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
   position: relative;
   overflow: hidden;
   z-index: 1;
@@ -454,9 +453,8 @@ export default {
   background: rgba(255, 255, 255, 0.95);
   border-radius: 24rpx;
   overflow: hidden;
-  backdrop-filter: blur(10px);
   border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
 }
 
 .info-item,

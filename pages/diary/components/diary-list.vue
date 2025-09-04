@@ -21,7 +21,7 @@
               <image 
                 v-for="(url, imgIndex) in diary.image_urls.slice(0, 3)"
                 :key="imgIndex"
-                :src="url"
+                :src="url" lazy-load
                 class="diary-image"
                 mode="aspectFill"
                 @click.stop="previewImage(url, diary.image_urls)"
