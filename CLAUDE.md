@@ -75,3 +75,20 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 前端页面不直接出现 uniCloud.callFunction，统一封装至 apis/*（参见 doc/代码规范.md）。
 - tabBar 图标资源位于 static/tabbar/*，pages.json 中已配置选中与未选中图标路径。
 - 针对需求修改局部代码，避免大规模的增删改操作。
+
+## 前端规范与约定更新（2025-09-04）
+
+- 导航与路由
+  - tabBar 增加“首页”，Tab 页跳转统一使用 uni.switchTab；普通页使用 uni.navigateTo
+  - 非首页页面主体不再自定义顶部导航（标题/返回/Home），依赖系统导航栏；如需页面内导航，仅在特殊页面采用轻量实现（如 AI 报告详情）
+- 功能与交互
+  - 首页“今日记录”统计卡支持点击跳转
+  - 成长模块仅保留“身高/体重”记录类型；新增记录与历史渲染均按此过滤
+  - 成长列表左滑操作使用 uni-swipe-action 包裹确保可用
+  - 移除“从聊天记录导入”入口与占位逻辑
+- 性能优化
+  - 全局移除 backdrop-filter: blur；降低卡片阴影强度
+  - 背景装饰动画周期加长（12/14/16s），位移幅度减小
+  - 图片启用 lazy-load（列表缩略图、头像等）
+- 视觉一致性
+  - AI 报告详情页视觉风格与其他页面统一为卡片化

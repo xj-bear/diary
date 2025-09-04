@@ -12,6 +12,15 @@
   - [x] 定义前端Mock数据：在项目中创建 `mock/mock-data.js`，用于前端独立开发与演示。
   - [x] 配置 `pages.json`，完成4个主Tab Bar（“日记/成长/AI报告/我的”）。
   - [ ] 从插件市场导入 `mp-html` 组件并完成全局注册（用于Markdown/HTML渲染）。
+- [x] 首页“今日记录”统计卡可跳转到对应页面（diary/growth）
+- [x] TabBar 增加“首页”，统一 switchTab 返回首页
+- [x] 非首页移除页面内自定义导航（标题/返回/Home）
+- [x] 成长页面仅保留“身高/体重”，过滤历史无关字段
+- [x] AI 报告详情页风格统一并补齐页面内导航（返回+标题）
+- [x] 移除“从聊天记录导入”相关入口
+- [x] 修复成长页面左滑删改，补充 uni-swipe-action 容器
+- [x] 性能优化：去除 backdrop-filter、降低阴影、放缓动画、图片 lazy-load
+
   - [x] 在 `App.vue` 中定义全局样式入口并引入 `@/common/styles/common.scss`（确保样式文件落盘）。
 - [x] **1.2. “我的”模块与用户登录**
   - [x] 开发“我的”页面UI，使用Mock数据显示初始信息（pages/profile/profile.vue）。
