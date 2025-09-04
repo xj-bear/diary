@@ -70,19 +70,19 @@
       </view>
       
       <view class="stats-cards">
-        <view class="stat-card">
+        <view class="stat-card" @click="navigateToStat('diaries')">
           <view class="stat-number">{{ todayStats.diaries }}</view>
           <text class="stat-label">篇日记</text>
           <view class="stat-icon">📝</view>
         </view>
         
-        <view class="stat-card">
+        <view class="stat-card" @click="navigateToStat('quotes')">
           <view class="stat-number">{{ todayStats.quotes }}</view>
           <text class="stat-label">条语录</text>
           <view class="stat-icon">💬</view>
         </view>
         
-        <view class="stat-card">
+        <view class="stat-card" @click="navigateToStat('growth')">
           <view class="stat-number">{{ todayStats.growth }}</view>
           <text class="stat-label">次记录</text>
           <view class="stat-icon">📊</view>
@@ -319,6 +319,18 @@ export default {
         case 'growth':
           uni.switchTab({ url: '/pages/growth/growth' })
           break
+      }
+    },
+    
+    navigateToStat(type) {
+      if (type === 'diaries' || type === 'quotes') {
+        uni.switchTab({
+          url: '/pages/diary/diary'
+        })
+      } else if (type === 'growth') {
+        uni.switchTab({
+          url: '/pages/growth/growth'
+        })
       }
     },
     

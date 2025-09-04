@@ -90,7 +90,7 @@
 .section-title.data-v-2b0049fa {
   font-size: 36rpx;
   font-weight: bold;
-  color: #fff;
+  color: #333;
   margin-bottom: 20rpx;
   display: flex;
   align-items: center;

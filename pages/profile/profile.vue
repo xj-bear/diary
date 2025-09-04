@@ -7,14 +7,6 @@
       <view class="decoration-circle circle-3"></view>
     </view>
 
-    <!-- 顶部导航 -->
-    <view class="page-header">
-      <view class="home-btn" @click="goHome">
-        <uni-icons type="home" size="24" color="#fff" />
-      </view>
-      <text class="page-title">我的</text>
-      <view class="placeholder"></view>
-    </view>
 
     <!-- 宝贝信息卡片 -->
     <view class="baby-card">
@@ -144,11 +136,6 @@ export default {
     this.loadMockData()
   },
   methods: {
-    goHome() {
-      uni.navigateTo({
-        url: '/pages/home/home'
-      })
-    },
     
     loadMockData() {
       this.babyInfo = { ...mockBabyInfo }

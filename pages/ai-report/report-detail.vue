@@ -156,7 +156,10 @@ export default {
 <style scoped>
 .report-detail-page {
   min-height: 100vh;
-  background-color: #f5f5f5;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
+  overflow: hidden;
+  padding: 20rpx;
 }
 
 .loading-container,
@@ -191,14 +194,22 @@ export default {
 }
 
 .report-container {
-  padding: 20rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  padding: 30rpx;
+  margin: 20rpx 0;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
 }
 
 .report-header {
-  background-color: #fff;
+  background: transparent;
   border-radius: 16rpx;
-  padding: 40rpx;
-  margin-bottom: 20rpx;
+  padding: 20rpx;
+  margin-bottom: 10rpx;
 }
 
 .report-title {
@@ -207,6 +218,18 @@ export default {
   color: #333;
   margin-bottom: 25rpx;
   line-height: 1.4;
+  position: relative;
+}
+
+.report-title::after {
+  content: '';
+  position: absolute;
+  bottom: -10rpx;
+  left: 0;
+  width: 60rpx;
+  height: 6rpx;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+  border-radius: 3rpx;
 }
 
 .report-meta {
@@ -240,11 +263,12 @@ export default {
 }
 
 .report-content {
-  background-color: #fff;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 16rpx;
-  padding: 40rpx;
+  padding: 30rpx;
   margin-bottom: 20rpx;
   min-height: 400rpx;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .content-text {
@@ -261,7 +285,7 @@ export default {
 .action-buttons {
   display: flex;
   gap: 20rpx;
-  padding: 0 20rpx 40rpx;
+  padding: 0 0 10rpx;
 }
 
 .share-btn,

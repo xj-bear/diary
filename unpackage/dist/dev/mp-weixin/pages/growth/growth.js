@@ -35,16 +35,13 @@ const _sfc_main = {
     this.loadMockData();
   },
   methods: {
-    goHome() {
-      common_vendor.index.navigateTo({
-        url: "/pages/home/home"
-      });
-    },
     loadMockData() {
-      this.recordTypes = mock_mockData.mockGrowthTypes;
-      this.records = mock_mockData.mockGrowthRecords.sort(
-        (a, b) => new Date(b.record_date) - new Date(a.record_date)
-      );
+      const allowed = ["height", "weight"];
+      this.recordTypes = mock_mockData.mockGrowthTypes.filter((t) => allowed.includes(t.key));
+      this.records = mock_mockData.mockGrowthRecords.map((r) => ({
+        ...r,
+        records: Object.fromEntries(Object.entries(r.records).filter(([k]) => allowed.includes(k)))
+      })).sort((a, b) => new Date(b.record_date) - new Date(a.record_date));
     },
     saveRecord(recordData) {
       const newRecord = {
@@ -111,33 +108,22 @@ const _sfc_main = {
   }
 };
 if (!Array) {
-  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
   const _component_growth_form = common_vendor.resolveComponent("growth-form");
   const _component_growth_chart = common_vendor.resolveComponent("growth-chart");
   const _component_uni_swipe_action_item = common_vendor.resolveComponent("uni-swipe-action-item");
-  (_easycom_uni_icons2 + _component_growth_form + _component_growth_chart + _component_uni_swipe_action_item)();
-}
-const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
-if (!Math) {
-  _easycom_uni_icons();
+  (_component_growth_form + _component_growth_chart + _component_uni_swipe_action_item)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_vendor.p({
-      type: "home",
-      size: "24",
-      color: "#fff"
-    }),
-    b: common_vendor.o((...args) => $options.goHome && $options.goHome(...args)),
-    c: common_vendor.o($options.saveRecord),
-    d: common_vendor.p({
+    a: common_vendor.o($options.saveRecord),
+    b: common_vendor.p({
       ["record-types"]: $data.recordTypes
     }),
-    e: common_vendor.p({
+    c: common_vendor.p({
       records: $data.records,
       ["record-types"]: $data.recordTypes
     }),
-    f: common_vendor.f($data.records, (record, k0, i0) => {
+    d: common_vendor.f($data.records, (record, k0, i0) => {
       return {
         a: common_vendor.t($options.formatDate(record.record_date)),
         b: common_vendor.f(record.records, (value, key, i1) => {
@@ -150,10 +136,10 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         }),
         c: record._id,
         d: common_vendor.o($options.onSwipeClick, record._id),
-        e: "2b0049fa-3-" + i0
+        e: "2b0049fa-2-" + i0
       };
     }),
-    g: common_vendor.p({
+    e: common_vendor.p({
       ["right-options"]: $data.rightOptions
     })
   };

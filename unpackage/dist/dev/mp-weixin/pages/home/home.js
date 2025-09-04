@@ -170,6 +170,17 @@ const _sfc_main = {
           break;
       }
     },
+    navigateToStat(type) {
+      if (type === "diaries" || type === "quotes") {
+        common_vendor.index.switchTab({
+          url: "/pages/diary/diary"
+        });
+      } else if (type === "growth") {
+        common_vendor.index.switchTab({
+          url: "/pages/growth/growth"
+        });
+      }
+    },
     enterMainApp() {
       common_vendor.index.switchTab({
         url: "/pages/diary/diary"
@@ -222,14 +233,17 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       color: "#FF6B6B"
     }),
     j: common_vendor.t($data.todayStats.diaries),
-    k: common_vendor.t($data.todayStats.quotes),
-    l: common_vendor.t($data.todayStats.growth),
-    m: common_vendor.p({
+    k: common_vendor.o(($event) => $options.navigateToStat("diaries")),
+    l: common_vendor.t($data.todayStats.quotes),
+    m: common_vendor.o(($event) => $options.navigateToStat("quotes")),
+    n: common_vendor.t($data.todayStats.growth),
+    o: common_vendor.o(($event) => $options.navigateToStat("growth")),
+    p: common_vendor.p({
       type: "clock",
       size: "20",
       color: "#4ECDC4"
     }),
-    n: common_vendor.f($data.recentActivities, (activity, k0, i0) => {
+    q: common_vendor.f($data.recentActivities, (activity, k0, i0) => {
       return {
         a: common_vendor.t(activity.emoji),
         b: common_vendor.t(activity.title),
@@ -239,17 +253,17 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         f: common_vendor.o(($event) => $options.viewActivity(activity), activity.id)
       };
     }),
-    o: common_vendor.p({
+    r: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    p: common_vendor.p({
+    s: common_vendor.p({
       type: "arrowright",
       size: "20",
       color: "#fff"
     }),
-    q: common_vendor.o((...args) => $options.enterMainApp && $options.enterMainApp(...args))
+    t: common_vendor.o((...args) => $options.enterMainApp && $options.enterMainApp(...args))
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-07e72d3c"]]);

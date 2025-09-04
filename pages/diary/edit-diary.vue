@@ -60,6 +60,11 @@
           <text class="info-value">{{ source === 'manual' ? '手动记录' : '自动导入' }}</text>
         </view>
       </view>
+    <view class="tools">
+      <button class="action-btn" @click="toggleEdit" v-if="readonly">
+        <uni-icons type="compose" size="18" color="#FF6B6B" />
+        编辑
+      </button>
     </view>
 
     <!-- 底部操作栏 -->
@@ -105,6 +110,9 @@ export default {
     this.loadDiary()
   },
   methods: {
+    toggleEdit() {
+      this.readonly = false
+    },
     loadDiary() {
       // 从Mock数据中查找日记
       const diary = mockDiaries.find(d => d._id === this.diaryId)
@@ -220,8 +228,10 @@ export default {
 <style scoped>
 .edit-diary-page {
   min-height: 100vh;
-  background-color: #f5f5f5;
-  padding-bottom: 120rpx; /* 为底部操作栏留出空间 */
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding-bottom: 120rpx;
+  position: relative;
+  overflow: hidden;
 }
 
 .loading-container {
@@ -233,13 +243,22 @@ export default {
 
 .diary-form {
   padding: 20rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  margin: 20rpx;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
 }
 
 .content-section {
-  background-color: #fff;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 16rpx;
   padding: 30rpx;
   margin-bottom: 30rpx;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .content-textarea {
@@ -269,10 +288,11 @@ export default {
 }
 
 .image-section {
-  background-color: #fff;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 16rpx;
   padding: 30rpx;
   margin-bottom: 30rpx;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .section-title {
@@ -331,9 +351,10 @@ export default {
 }
 
 .info-section {
-  background-color: #fff;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 16rpx;
   padding: 30rpx;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .info-item {
@@ -366,8 +387,9 @@ export default {
   display: flex;
   gap: 20rpx;
   padding: 30rpx;
-  background-color: #fff;
-  border-top: 1px solid #eee;
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(238, 238, 238, 0.8);
+  box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.1);
   z-index: 999;
 }
 

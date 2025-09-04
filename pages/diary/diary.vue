@@ -7,14 +7,6 @@
       <view class="decoration-circle circle-3"></view>
     </view>
 
-    <!-- 顶部导航 -->
-    <view class="page-header">
-      <view class="home-btn" @click="goHome">
-        <uni-icons type="home" size="24" color="#fff" />
-      </view>
-      <text class="page-title">芝麻日记</text>
-      <view class="placeholder"></view>
-    </view>
 
     <!-- Tab切换头部 -->
     <view class="tab-header">
@@ -83,11 +75,6 @@ export default {
     this.loadMockData()
   },
   methods: {
-    goHome() {
-      uni.navigateTo({
-        url: '/pages/home/home'
-      })
-    },
     
     switchTab(tab) {
       this.activeTab = tab

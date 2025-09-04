@@ -57,13 +57,6 @@
         </view>
       </view>
 
-      <!-- 功能按钮区 -->
-      <view class="action-section">
-        <button class="import-btn" @click="importFromChat">
-          <uni-icons type="chat" size="20" color="#4ECDC4" />
-          从聊天记录导入
-        </button>
-      </view>
     </view>
 
     <!-- 底部操作栏 -->
@@ -118,12 +111,6 @@ export default {
       this.images.splice(index, 1)
     },
     
-    importFromChat() {
-      uni.showToast({
-        title: '聊天记录导入功能开发中',
-        icon: 'none'
-      })
-    },
     
     cancel() {
       if (this.content.trim() || this.images.length > 0) {

@@ -24,7 +24,7 @@ const _sfc_main = {
           this.images.push(...res.tempFilePaths);
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:108", "选择图片失败:", err);
+          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:101", "选择图片失败:", err);
           common_vendor.index.showToast({
             title: "选择图片失败",
             icon: "none"
@@ -34,12 +34,6 @@ const _sfc_main = {
     },
     removeImage(index) {
       this.images.splice(index, 1);
-    },
-    importFromChat() {
-      common_vendor.index.showToast({
-        title: "聊天记录导入功能开发中",
-        icon: "none"
-      });
     },
     cancel() {
       if (this.content.trim() || this.images.length > 0) {
@@ -70,7 +64,7 @@ const _sfc_main = {
         source: "manual",
         create_date: (/* @__PURE__ */ new Date()).toISOString()
       };
-      common_vendor.index.__f__("log", "at pages/diary/create-diary.vue:160", "保存日记:", diary);
+      common_vendor.index.__f__("log", "at pages/diary/create-diary.vue:147", "保存日记:", diary);
       common_vendor.index.showToast({
         title: "保存成功",
         icon: "success",
@@ -124,15 +118,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     j: common_vendor.o((...args) => $options.selectImages && $options.selectImages(...args))
   } : {}, {
-    k: common_vendor.p({
-      type: "chat",
-      size: "20",
-      color: "#4ECDC4"
-    }),
-    l: common_vendor.o((...args) => $options.importFromChat && $options.importFromChat(...args)),
-    m: common_vendor.o((...args) => $options.cancel && $options.cancel(...args)),
-    n: !$options.canSave,
-    o: common_vendor.o((...args) => $options.saveDiary && $options.saveDiary(...args))
+    k: common_vendor.o((...args) => $options.cancel && $options.cancel(...args)),
+    l: !$options.canSave,
+    m: common_vendor.o((...args) => $options.saveDiary && $options.saveDiary(...args))
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-ff3d2981"]]);

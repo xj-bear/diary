@@ -4,7 +4,6 @@
     "diary-list": "./components/diary-list",
     "quote-input": "./components/quote-input",
     "quote-list": "./components/quote-list",
-    "fab-button": "../../components/fab-button",
-    "uni-icons": "../../uni_modules/uni-icons/components/uni-icons/uni-icons"
+    "fab-button": "../../components/fab-button"
   }
 }

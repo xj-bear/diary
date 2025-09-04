@@ -38,6 +38,12 @@
     "backgroundColor": "#ffffff",
     "list": [
       {
+        "pagePath": "pages/home/home",
+        "iconPath": "static/tabbar/home.png",
+        "selectedIconPath": "static/tabbar/home-active.png",
+        "text": "首页"
+      },
+      {
         "pagePath": "pages/diary/diary",
         "iconPath": "static/tabbar/diary.png",
         "selectedIconPath": "static/tabbar/diary-active.png",

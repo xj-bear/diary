@@ -24,11 +24,6 @@ const _sfc_main = {
     this.loadMockData();
   },
   methods: {
-    goHome() {
-      common_vendor.index.navigateTo({
-        url: "/pages/home/home"
-      });
-    },
     switchTab(tab) {
       this.activeTab = tab;
     },
@@ -105,51 +100,40 @@ const _sfc_main = {
   }
 };
 if (!Array) {
-  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
   const _component_diary_list = common_vendor.resolveComponent("diary-list");
   const _component_quote_input = common_vendor.resolveComponent("quote-input");
   const _component_quote_list = common_vendor.resolveComponent("quote-list");
   const _component_fab_button = common_vendor.resolveComponent("fab-button");
-  (_easycom_uni_icons2 + _component_diary_list + _component_quote_input + _component_quote_list + _component_fab_button)();
-}
-const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
-if (!Math) {
-  _easycom_uni_icons();
+  (_component_diary_list + _component_quote_input + _component_quote_list + _component_fab_button)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.p({
-      type: "home",
-      size: "24",
-      color: "#fff"
-    }),
-    b: common_vendor.o((...args) => $options.goHome && $options.goHome(...args)),
-    c: $data.activeTab === "diary" ? 1 : "",
-    d: common_vendor.o(($event) => $options.switchTab("diary")),
-    e: $data.activeTab === "quote" ? 1 : "",
-    f: common_vendor.o(($event) => $options.switchTab("quote")),
-    g: $data.activeTab === "diary"
+    a: $data.activeTab === "diary" ? 1 : "",
+    b: common_vendor.o(($event) => $options.switchTab("diary")),
+    c: $data.activeTab === "quote" ? 1 : "",
+    d: common_vendor.o(($event) => $options.switchTab("quote")),
+    e: $data.activeTab === "diary"
   }, $data.activeTab === "diary" ? {
-    h: common_vendor.o($options.editDiary),
-    i: common_vendor.o($options.deleteDiary),
-    j: common_vendor.o($options.aiSummary),
-    k: common_vendor.p({
+    f: common_vendor.o($options.editDiary),
+    g: common_vendor.o($options.deleteDiary),
+    h: common_vendor.o($options.aiSummary),
+    i: common_vendor.p({
       diaries: $data.diaries
     })
   } : {}, {
-    l: $data.activeTab === "quote"
+    j: $data.activeTab === "quote"
   }, $data.activeTab === "quote" ? {
-    m: common_vendor.o($options.addQuote),
-    n: common_vendor.o($options.editQuote),
-    o: common_vendor.o($options.deleteQuote),
-    p: common_vendor.p({
+    k: common_vendor.o($options.addQuote),
+    l: common_vendor.o($options.editQuote),
+    m: common_vendor.o($options.deleteQuote),
+    n: common_vendor.p({
       quotes: $data.quotes
     })
   } : {}, {
-    q: $data.activeTab === "diary"
+    o: $data.activeTab === "diary"
   }, $data.activeTab === "diary" ? {
-    r: common_vendor.o($options.createDiary),
-    s: common_vendor.p({
+    p: common_vendor.o($options.createDiary),
+    q: common_vendor.p({
       icon: "plus"
     })
   } : {});

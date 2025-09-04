@@ -7,14 +7,6 @@
       <view class="decoration-circle circle-3"></view>
     </view>
 
-    <!-- 顶部导航 -->
-    <view class="page-header">
-      <view class="home-btn" @click="goHome">
-        <uni-icons type="home" size="24" color="#fff" />
-      </view>
-      <text class="page-title">成长记录</text>
-      <view class="placeholder"></view>
-    </view>
 
     <!-- 数据录入区 -->
     <view class="input-section">
@@ -96,17 +88,16 @@ export default {
     this.loadMockData()
   },
   methods: {
-    goHome() {
-      uni.navigateTo({
-        url: '/pages/home/home'
-      })
-    },
     
     loadMockData() {
-      this.recordTypes = mockGrowthTypes
-      this.records = mockGrowthRecords.sort((a, b) => 
-        new Date(b.record_date) - new Date(a.record_date)
-      )
+      const allowed = ['height', 'weight']
+      this.recordTypes = mockGrowthTypes.filter(t => allowed.includes(t.key))
+      this.records = mockGrowthRecords
+        .map(r => ({
+          ...r,
+          records: Object.fromEntries(Object.entries(r.records).filter(([k]) => allowed.includes(k)))
+        }))
+        .sort((a, b) => new Date(b.record_date) - new Date(a.record_date))
     },
     
     saveRecord(recordData) {
@@ -287,7 +278,7 @@ export default {
 .section-title {
   font-size: 36rpx;
   font-weight: bold;
-  color: #fff;
+  color: #333;
   margin-bottom: 20rpx;
   display: flex;
   align-items: center;

@@ -7,14 +7,6 @@
       <view class="decoration-circle circle-3"></view>
     </view>
 
-    <!-- 顶部导航 -->
-    <view class="page-header">
-      <view class="home-btn" @click="goHome">
-        <uni-icons type="home" size="24" color="#fff" />
-      </view>
-      <text class="page-title">AI报告</text>
-      <view class="placeholder"></view>
-    </view>
 
     <!-- 生成报告按钮 -->
     <view class="generate-section">
@@ -126,11 +118,6 @@ export default {
     this.loadMockData()
   },
   methods: {
-    goHome() {
-      uni.navigateTo({
-        url: '/pages/home/home'
-      })
-    },
     
     loadMockData() {
       this.reports = mockAiReports.sort((a, b) => 
