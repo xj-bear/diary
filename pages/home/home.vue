@@ -202,7 +202,18 @@ export default {
     }
   },
   onLoad() {
-    this.loadData()
+    // 监听全局错误
+    const originalConsoleError = console.error;
+    console.error = function(...args) {
+      if (args[0] && args[0].toString().includes('switchTab')) {
+        console.log('=== switchTab Error Caught ===');
+        console.log('Error details:', args);
+        console.trace('Error stack trace:');
+      }
+      originalConsoleError.apply(console, args);
+    };
+    
+    this.loadData();
   },
   methods: {
     loadData() {
@@ -264,23 +275,35 @@ export default {
     },
     
     navigateToAction(action) {
-      if (action.path) {
-        // 检查是否为Tab Bar页面
-        const tabBarPages = ['/pages/diary/diary', '/pages/growth/growth', '/pages/ai-report/ai-report', '/pages/profile/profile']
-        const isTabBarPage = tabBarPages.some(page => action.path.includes(page.split('/').pop()))
-        
-        if (isTabBarPage) {
-          // Tab Bar页面使用switchTab
-          const tabPath = action.path.split('?')[0] // 移除查询参数
-          uni.switchTab({
-            url: tabPath
-          })
-        } else {
-          // 普通页面使用navigateTo
-          uni.navigateTo({
-            url: action.path
-          })
-        }
+      if (!action || !action.path) {
+        console.error('Invalid action:', action);
+        return;
+      }
+      
+      // 直接根据路径决定使用哪种跳转方式
+      const path = action.path;
+      
+      // Tab Bar页面列表（根据pages.json中的配置）
+      const tabBarPaths = [
+        '/pages/diary/diary',
+        '/pages/growth/growth', 
+        '/pages/ai-report/ai-report',
+        '/pages/profile/profile'
+      ];
+      
+      // 去除查询参数
+      const basePath = path.split('?')[0];
+      
+      if (tabBarPaths.includes(basePath)) {
+        // Tab Bar页面使用 switchTab
+        uni.switchTab({
+          url: basePath
+        });
+      } else {
+        // 普通页面使用 navigateTo
+        uni.navigateTo({
+          url: path
+        });
       }
     },
     

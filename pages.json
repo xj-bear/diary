@@ -3,7 +3,7 @@
 		{
 			"path": "pages/home/home",
 			"style": {
-				"navigationBarTitleText": "苝麻日记",
+				"navigationBarTitleText": "芝麻日记",
 				"navigationStyle": "custom"
 			}
 		},
@@ -181,30 +181,38 @@
 			"query": "" //启动参数，在页面的onLoad函数里面得到
 		}]
 	},
-	"tabBar": {
-		"color": "#8E8E93",
-		"selectedColor": "#FF6B6B",
-		"borderStyle": "white",
-		"backgroundColor": "#ffffff",
-		"list": [
-			{
-				"pagePath": "pages/diary/diary",
-				"text": "日记"
-			},
-			{
-				"pagePath": "pages/growth/growth",
-				"text": "成长"
-			},
-			{
-				"pagePath": "pages/ai-report/ai-report",
-				"text": "AI报告"
-			},
-			{
-				"pagePath": "pages/profile/profile",
-				"text": "我的"
-			}
-		]
-	},
+	  "tabBar": {
+    "color": "#7A7E83",
+    "selectedColor": "#3cc51f", 
+    "borderStyle": "black",
+    "backgroundColor": "#ffffff",
+    "list": [
+      {
+        "pagePath": "pages/diary/diary",
+        "iconPath": "static/tabbar/diary.png",
+        "selectedIconPath": "static/tabbar/diary-active.png", 
+        "text": "日记"
+      },
+      {
+        "pagePath": "pages/growth/growth",
+        "iconPath": "static/tabbar/growth.png",
+        "selectedIconPath": "static/tabbar/growth-active.png",
+        "text": "成长"
+      },
+      {
+        "pagePath": "pages/ai-report/ai-report", 
+        "iconPath": "static/tabbar/ai-report.png",
+        "selectedIconPath": "static/tabbar/ai-report-active.png",
+        "text": "AI报告"
+      },
+      {
+        "pagePath": "pages/profile/profile",
+        "iconPath": "static/tabbar/profile.png", 
+        "selectedIconPath": "static/tabbar/profile-active.png",
+        "text": "我的"
+      }
+    ]
+  },
 	"uniIdRouter": {
 		"loginPage": "uni_modules/uni-id-pages/pages/login/login-withoutpwd",
 		"needLogin": [

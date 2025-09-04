@@ -67,6 +67,15 @@ const _sfc_main = {
     };
   },
   onLoad() {
+    const originalConsoleError = console.error;
+    console.error = function(...args) {
+      if (args[0] && args[0].toString().includes("switchTab")) {
+        common_vendor.index.__f__("log", "at pages/home/home.vue:209", "=== switchTab Error Caught ===");
+        common_vendor.index.__f__("log", "at pages/home/home.vue:210", "Error details:", args);
+        console.trace("Error stack trace:");
+      }
+      originalConsoleError.apply(console, args);
+    };
     this.loadData();
   },
   methods: {
@@ -126,19 +135,26 @@ const _sfc_main = {
       return this.babyInfo.gender === "male" ? "/static/images/boy.svg" : "/static/images/girl.svg";
     },
     navigateToAction(action) {
-      if (action.path) {
-        const tabBarPages = ["/pages/diary/diary", "/pages/growth/growth", "/pages/ai-report/ai-report", "/pages/profile/profile"];
-        const isTabBarPage = tabBarPages.some((page) => action.path.includes(page.split("/").pop()));
-        if (isTabBarPage) {
-          const tabPath = action.path.split("?")[0];
-          common_vendor.index.switchTab({
-            url: tabPath
-          });
-        } else {
-          common_vendor.index.navigateTo({
-            url: action.path
-          });
-        }
+      if (!action || !action.path) {
+        common_vendor.index.__f__("error", "at pages/home/home.vue:279", "Invalid action:", action);
+        return;
+      }
+      const path = action.path;
+      const tabBarPaths = [
+        "/pages/diary/diary",
+        "/pages/growth/growth",
+        "/pages/ai-report/ai-report",
+        "/pages/profile/profile"
+      ];
+      const basePath = path.split("?")[0];
+      if (tabBarPaths.includes(basePath)) {
+        common_vendor.index.switchTab({
+          url: basePath
+        });
+      } else {
+        common_vendor.index.navigateTo({
+          url: path
+        });
       }
     },
     viewActivity(activity) {

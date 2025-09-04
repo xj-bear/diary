@@ -8266,7 +8266,7 @@ const pages = [
   {
     path: "pages/home/home",
     style: {
-      navigationBarTitleText: "苝麻日记",
+      navigationBarTitleText: "芝麻日记",
       navigationStyle: "custom"
     }
   },
@@ -8430,25 +8430,33 @@ const condition = {
   ]
 };
 const tabBar = {
-  color: "#8E8E93",
-  selectedColor: "#FF6B6B",
-  borderStyle: "white",
+  color: "#7A7E83",
+  selectedColor: "#3cc51f",
+  borderStyle: "black",
   backgroundColor: "#ffffff",
   list: [
     {
       pagePath: "pages/diary/diary",
+      iconPath: "static/tabbar/diary.png",
+      selectedIconPath: "static/tabbar/diary-active.png",
       text: "日记"
     },
     {
       pagePath: "pages/growth/growth",
+      iconPath: "static/tabbar/growth.png",
+      selectedIconPath: "static/tabbar/growth-active.png",
       text: "成长"
     },
     {
       pagePath: "pages/ai-report/ai-report",
+      iconPath: "static/tabbar/ai-report.png",
+      selectedIconPath: "static/tabbar/ai-report-active.png",
       text: "AI报告"
     },
     {
       pagePath: "pages/profile/profile",
+      iconPath: "static/tabbar/profile.png",
+      selectedIconPath: "static/tabbar/profile-active.png",
       text: "我的"
     }
   ]
@@ -8797,7 +8805,7 @@ class S {
 function T(e2) {
   return e2 && "string" == typeof e2 ? JSON.parse(e2) : e2;
 }
-const b = true, E = "mp-weixin", A = T(define_process_env_UNI_SECURE_NETWORK_CONFIG_default), P = E, C = T('{"address":["127.0.0.1","172.21.52.94","172.28.32.1"],"servePort":7000,"debugPort":9000,"initialLaunchType":"local","skipFiles":["<node_internals>/**","D:/greensoft/HBuilderX/plugins/unicloud/**/*.js"]}'), O = T('[{"provider":"aliyun","spaceName":"diary","spaceId":"mp-4aaba516-d814-44c3-8250-1674fe047442","clientSecret":"IC63sqDt/dIvlpk2BNtHmQ==","endpoint":"https://api.next.bspapp.com"}]') || [];
+const b = true, E = "mp-weixin", A = T(define_process_env_UNI_SECURE_NETWORK_CONFIG_default), P = E, C = T('{"address":["127.0.0.1","172.21.52.94","172.28.32.1"],"servePort":7000,"debugPort":9000,"initialLaunchType":"remote","skipFiles":["<node_internals>/**","D:/greensoft/HBuilderX/plugins/unicloud/**/*.js"]}'), O = T('[{"provider":"aliyun","spaceName":"diary","spaceId":"mp-4aaba516-d814-44c3-8250-1674fe047442","clientSecret":"IC63sqDt/dIvlpk2BNtHmQ==","endpoint":"https://api.next.bspapp.com"}]') || [];
 let N = "";
 try {
   N = "__UNI__1D266E3";

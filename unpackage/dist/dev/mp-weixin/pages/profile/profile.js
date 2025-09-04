@@ -16,7 +16,7 @@ const _sfc_main = {
   },
   methods: {
     goHome() {
-      common_vendor.index.switchTab({
+      common_vendor.index.navigateTo({
         url: "/pages/home/home"
       });
     },

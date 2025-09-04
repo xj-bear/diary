@@ -97,7 +97,7 @@ export default {
   },
   methods: {
     goHome() {
-      uni.switchTab({
+      uni.navigateTo({
         url: '/pages/home/home'
       })
     },

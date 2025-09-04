@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "苝麻日记",
+  "navigationBarTitleText": "芝麻日记",
   "navigationStyle": "custom",
   "usingComponents": {
     "uni-icons": "../../uni_modules/uni-icons/components/uni-icons/uni-icons"
