@@ -1,6 +1,6 @@
 
 .diary-list.data-v-42c2f42e {
-  padding: 0 20rpx;
+  padding: 0;
 }
 .empty-state.data-v-42c2f42e {
   display: flex;

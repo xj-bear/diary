@@ -1,7 +1,7 @@
 <template>
   <view class="quote-list">
     <view v-if="quotes.length === 0" class="empty-state">
-      <image src="/static/images/empty-quote.png" class="empty-image" />
+      <image src="/static/images/dairy.svg" class="empty-image" />
       <text class="empty-text">还没有语录记录</text>
       <text class="empty-tip">在上方输入框记录宝贝的童言稚语吧</text>
     </view>
@@ -115,7 +115,7 @@ export default {
 
 <style scoped>
 .quote-list {
-  padding: 0 20rpx;
+  padding: 0;
 }
 
 .empty-state {
@@ -145,11 +145,16 @@ export default {
 }
 
 .quote-item {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
-  margin-bottom: 20rpx;
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
 }
 
 .quote-header {

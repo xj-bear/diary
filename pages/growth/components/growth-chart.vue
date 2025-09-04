@@ -1,7 +1,7 @@
 <template>
   <view class="growth-chart">
     <view v-if="records.length === 0" class="empty-chart">
-      <image src="/static/images/empty-chart.png" class="empty-image" />
+      <image src="/static/images/grow.svg" class="empty-image" />
       <text class="empty-text">暂无成长数据</text>
       <text class="empty-tip">添加第一条记录开始追踪成长吧</text>
     </view>

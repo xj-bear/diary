@@ -57,14 +57,14 @@ const _sfc_main = {
     return {
       title: this.report ? this.report.title : "成长报告",
       path: `/pages/ai-report/report-detail?id=${this.reportId}`,
-      imageUrl: "/static/images/share-report.png"
+      imageUrl: "/static/images/dairy.svg"
     };
   },
   onShareTimeline() {
     return {
       title: this.report ? this.report.title : "成长报告",
       query: `id=${this.reportId}`,
-      imageUrl: "/static/images/share-report.png"
+      imageUrl: "/static/images/dairy.svg"
     };
   }
 };

@@ -48,7 +48,7 @@
     </view>
     
     <view v-else class="error-container">
-      <image src="/static/images/error-report.png" class="error-image" />
+      <image src="/static/images/dairy.svg" class="error-image" />
       <text class="error-text">报告加载失败</text>
       <button class="retry-btn" @click="loadReport">重新加载</button>
     </view>
@@ -138,7 +138,7 @@ export default {
     return {
       title: this.report ? this.report.title : '成长报告',
       path: `/pages/ai-report/report-detail?id=${this.reportId}`,
-      imageUrl: '/static/images/share-report.png'
+      imageUrl: '/static/images/dairy.svg'
     }
   },
   
@@ -146,7 +146,7 @@ export default {
     return {
       title: this.report ? this.report.title : '成长报告',
       query: `id=${this.reportId}`,
-      imageUrl: '/static/images/share-report.png'
+      imageUrl: '/static/images/dairy.svg'
     }
   }
   // #endif

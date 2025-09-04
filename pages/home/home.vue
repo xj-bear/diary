@@ -11,7 +11,11 @@
     <view class="welcome-section">
       <view class="welcome-avatar">
         <view class="avatar-placeholder" v-if="!babyInfo.avatar">
-          <text class="avatar-emoji">👶</text>
+          <image 
+            :src="getDefaultAvatar()"
+            class="avatar-emoji"
+            mode="aspectFill"
+          />
         </view>
         <image 
           v-else
@@ -253,6 +257,10 @@ export default {
       if (diff < 3600000) return `${Math.floor(diff / 60000)}分钟前`
       if (diff < 86400000) return `${Math.floor(diff / 3600000)}小时前`
       return `${Math.floor(diff / 86400000)}天前`
+    },
+    
+    getDefaultAvatar() {
+      return this.babyInfo.gender === 'male' ? '/static/images/boy.svg' : '/static/images/girl.svg'
     },
     
     navigateToAction(action) {

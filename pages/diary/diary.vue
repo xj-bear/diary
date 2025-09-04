@@ -12,7 +12,7 @@
       <view class="home-btn" @click="goHome">
         <uni-icons type="home" size="24" color="#fff" />
       </view>
-      <text class="page-title">苝麻日记</text>
+      <text class="page-title">芝麻日记</text>
       <view class="placeholder"></view>
     </view>
 
@@ -276,7 +276,7 @@ export default {
   background: rgba(255, 255, 255, 0.95);
   padding: 10rpx;
   border-radius: 20rpx;
-  margin: 20rpx;
+  margin: 20rpx 20rpx 0;
   box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
   backdrop-filter: blur(10px);
   position: relative;
@@ -304,7 +304,7 @@ export default {
 
 .tab-content {
   flex: 1;
-  padding: 0 20rpx 20rpx;
+  padding: 20rpx;
   position: relative;
   z-index: 1;
 }

@@ -1,7 +1,7 @@
 <template>
   <view class="diary-list">
     <view v-if="diaries.length === 0" class="empty-state">
-      <image src="/static/images/empty-diary.png" class="empty-image" />
+      <image src="/static/images/dairy.svg" class="empty-image" />
       <text class="empty-text">还没有日记记录</text>
       <text class="empty-tip">点击右下角的 + 号开始记录吧</text>
     </view>
@@ -137,7 +137,7 @@ export default {
 
 <style scoped>
 .diary-list {
-  padding: 0 20rpx;
+  padding: 0;
 }
 
 .empty-state {

@@ -98,6 +98,9 @@ const _sfc_main = {
       const d = new Date(date);
       return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`;
     },
+    getDefaultAvatar() {
+      return this.formData.gender === "male" ? "/static/images/boy.svg" : "/static/images/girl.svg";
+    },
     cancel() {
       const hasChanges = JSON.stringify(this.formData) !== JSON.stringify(this.originalData);
       if (hasChanges) {
@@ -122,7 +125,7 @@ const _sfc_main = {
         });
         return;
       }
-      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:260", "保存宝贝信息:", this.formData);
+      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:264", "保存宝贝信息:", this.formData);
       common_vendor.index.showToast({
         title: "保存成功",
         icon: "success",
@@ -145,7 +148,7 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: $data.formData.avatar || "/static/images/default-avatar.png",
+    a: $data.formData.avatar || $options.getDefaultAvatar(),
     b: common_vendor.o((...args) => $options.changeAvatar && $options.changeAvatar(...args)),
     c: $data.formData.nickname,
     d: common_vendor.o(($event) => $data.formData.nickname = $event.detail.value),

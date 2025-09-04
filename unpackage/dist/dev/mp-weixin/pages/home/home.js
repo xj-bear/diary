@@ -122,6 +122,9 @@ const _sfc_main = {
         return `${Math.floor(diff / 36e5)}小时前`;
       return `${Math.floor(diff / 864e5)}天前`;
     },
+    getDefaultAvatar() {
+      return this.babyInfo.gender === "male" ? "/static/images/boy.svg" : "/static/images/girl.svg";
+    },
     navigateToAction(action) {
       if (action.path) {
         const tabBarPages = ["/pages/diary/diary", "/pages/growth/growth", "/pages/ai-report/ai-report", "/pages/profile/profile"];
@@ -169,18 +172,20 @@ if (!Math) {
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: !$data.babyInfo.avatar
-  }, !$data.babyInfo.avatar ? {} : {
-    b: $data.babyInfo.avatar
+  }, !$data.babyInfo.avatar ? {
+    b: $options.getDefaultAvatar()
+  } : {
+    c: $data.babyInfo.avatar
   }, {
-    c: common_vendor.t($options.getGreeting()),
-    d: common_vendor.t($data.babyInfo.nickname || "小宝贝"),
-    e: common_vendor.t($options.formatAge($data.babyInfo.dob)),
-    f: common_vendor.p({
+    d: common_vendor.t($options.getGreeting()),
+    e: common_vendor.t($data.babyInfo.nickname || "小宝贝"),
+    f: common_vendor.t($options.formatAge($data.babyInfo.dob)),
+    g: common_vendor.p({
       type: "star-filled",
       size: "20",
       color: "#FFB800"
     }),
-    g: common_vendor.f($data.quickActions, (action, k0, i0) => {
+    h: common_vendor.f($data.quickActions, (action, k0, i0) => {
       return {
         a: "07e72d3c-1-" + i0,
         b: common_vendor.p({
@@ -195,20 +200,20 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         g: common_vendor.o(($event) => $options.navigateToAction(action), action.id)
       };
     }),
-    h: common_vendor.p({
+    i: common_vendor.p({
       type: "calendar",
       size: "20",
       color: "#FF6B6B"
     }),
-    i: common_vendor.t($data.todayStats.diaries),
-    j: common_vendor.t($data.todayStats.quotes),
-    k: common_vendor.t($data.todayStats.growth),
-    l: common_vendor.p({
+    j: common_vendor.t($data.todayStats.diaries),
+    k: common_vendor.t($data.todayStats.quotes),
+    l: common_vendor.t($data.todayStats.growth),
+    m: common_vendor.p({
       type: "clock",
       size: "20",
       color: "#4ECDC4"
     }),
-    m: common_vendor.f($data.recentActivities, (activity, k0, i0) => {
+    n: common_vendor.f($data.recentActivities, (activity, k0, i0) => {
       return {
         a: common_vendor.t(activity.emoji),
         b: common_vendor.t(activity.title),
@@ -218,17 +223,17 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
         f: common_vendor.o(($event) => $options.viewActivity(activity), activity.id)
       };
     }),
-    n: common_vendor.p({
+    o: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    o: common_vendor.p({
+    p: common_vendor.p({
       type: "arrowright",
       size: "20",
       color: "#fff"
     }),
-    p: common_vendor.o((...args) => $options.enterMainApp && $options.enterMainApp(...args))
+    q: common_vendor.o((...args) => $options.enterMainApp && $options.enterMainApp(...args))
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-07e72d3c"]]);

@@ -67,6 +67,9 @@ const _sfc_main = {
         return "未设置";
       return hobbies.join("、");
     },
+    getDefaultAvatar() {
+      return this.babyInfo.gender === "male" ? "/static/images/boy.svg" : "/static/images/girl.svg";
+    },
     inviteFamily() {
       common_vendor.index.showToast({
         title: "邀请家人功能开发中",
@@ -109,89 +112,91 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     }),
     b: common_vendor.o((...args) => $options.goHome && $options.goHome(...args)),
     c: !$data.babyInfo.avatar
-  }, !$data.babyInfo.avatar ? {} : {
-    d: $data.babyInfo.avatar
+  }, !$data.babyInfo.avatar ? {
+    d: $options.getDefaultAvatar()
+  } : {
+    e: $data.babyInfo.avatar
   }, {
-    e: common_vendor.t($data.babyInfo.nickname || "请设置宝贝昵称"),
-    f: common_vendor.t($options.formatAge($data.babyInfo.dob)),
-    g: common_vendor.p({
+    f: common_vendor.t($data.babyInfo.nickname || "请设置宝贝昵称"),
+    g: common_vendor.t($options.formatAge($data.babyInfo.dob)),
+    h: common_vendor.p({
       type: "compose",
       size: "20",
       color: "#fff"
     }),
-    h: common_vendor.o((...args) => $options.editBabyInfo && $options.editBabyInfo(...args)),
-    i: common_vendor.t($data.babyInfo.gender === "male" ? "男" : $data.babyInfo.gender === "female" ? "女" : "未设置"),
-    j: common_vendor.p({
+    i: common_vendor.o((...args) => $options.editBabyInfo && $options.editBabyInfo(...args)),
+    j: common_vendor.t($data.babyInfo.gender === "male" ? "男" : $data.babyInfo.gender === "female" ? "女" : "未设置"),
+    k: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    k: common_vendor.o(($event) => $options.editField("gender")),
-    l: common_vendor.t($options.formatBirthDate($data.babyInfo.dob)),
-    m: common_vendor.p({
+    l: common_vendor.o(($event) => $options.editField("gender")),
+    m: common_vendor.t($options.formatBirthDate($data.babyInfo.dob)),
+    n: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    n: common_vendor.o(($event) => $options.editField("dob")),
-    o: common_vendor.t($options.formatKindergartenDate($data.babyInfo.kindergarten_date)),
-    p: common_vendor.p({
+    o: common_vendor.o(($event) => $options.editField("dob")),
+    p: common_vendor.t($options.formatKindergartenDate($data.babyInfo.kindergarten_date)),
+    q: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    q: common_vendor.o(($event) => $options.editField("kindergarten_date")),
-    r: common_vendor.t($options.formatHobbies($data.babyInfo.hobbies)),
-    s: common_vendor.p({
+    r: common_vendor.o(($event) => $options.editField("kindergarten_date")),
+    s: common_vendor.t($options.formatHobbies($data.babyInfo.hobbies)),
+    t: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    t: common_vendor.o(($event) => $options.editField("hobbies")),
-    v: common_vendor.p({
+    v: common_vendor.o(($event) => $options.editField("hobbies")),
+    w: common_vendor.p({
       type: "person-add",
       size: "24",
       color: "#3cc51f"
     }),
-    w: common_vendor.p({
+    x: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    x: common_vendor.o((...args) => $options.inviteFamily && $options.inviteFamily(...args)),
-    y: common_vendor.p({
+    y: common_vendor.o((...args) => $options.inviteFamily && $options.inviteFamily(...args)),
+    z: common_vendor.p({
       type: "contact",
       size: "24",
       color: "#3cc51f"
     }),
-    z: common_vendor.p({
+    A: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    A: common_vendor.o((...args) => $options.manageFamily && $options.manageFamily(...args)),
-    B: common_vendor.p({
+    B: common_vendor.o((...args) => $options.manageFamily && $options.manageFamily(...args)),
+    C: common_vendor.p({
       type: "person",
       size: "24",
       color: "#3cc51f"
     }),
-    C: common_vendor.p({
+    D: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    D: common_vendor.o((...args) => $options.goToUserInfo && $options.goToUserInfo(...args)),
-    E: common_vendor.p({
+    E: common_vendor.o((...args) => $options.goToUserInfo && $options.goToUserInfo(...args)),
+    F: common_vendor.p({
       type: "gear",
       size: "24",
       color: "#3cc51f"
     }),
-    F: common_vendor.p({
+    G: common_vendor.p({
       type: "arrowright",
       size: "16",
       color: "#ccc"
     }),
-    G: common_vendor.o((...args) => $options.openSettings && $options.openSettings(...args))
+    H: common_vendor.o((...args) => $options.openSettings && $options.openSettings(...args))
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-dd383ca2"]]);

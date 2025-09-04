@@ -86,7 +86,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $props.diaries.length === 0
   }, $props.diaries.length === 0 ? {
-    b: common_assets._imports_0$2
+    b: common_assets._imports_0
   } : {
     c: common_vendor.f($props.diaries, (diary, index, i0) => {
       return common_vendor.e({

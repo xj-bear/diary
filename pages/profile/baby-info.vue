@@ -6,7 +6,7 @@
         <view class="section-title">宝贝头像</view>
         <view class="avatar-edit">
           <image 
-            :src="formData.avatar || '/static/images/default-avatar.png'"
+            :src="formData.avatar || getDefaultAvatar()"
             class="avatar-image"
             mode="aspectFill"
             @click="changeAvatar"
@@ -228,6 +228,10 @@ export default {
       if (!date) return ''
       const d = new Date(date)
       return `${d.getFullYear()}年${d.getMonth() + 1}月${d.getDate()}日`
+    },
+    
+    getDefaultAvatar() {
+      return this.formData.gender === 'male' ? '/static/images/boy.svg' : '/static/images/girl.svg'
     },
     
     cancel() {

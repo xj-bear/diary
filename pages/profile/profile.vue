@@ -20,7 +20,11 @@
     <view class="baby-card">
       <view class="baby-avatar">
         <view class="avatar-placeholder" v-if="!babyInfo.avatar">
-          <text class="avatar-emoji">👶</text>
+          <image 
+            :src="getDefaultAvatar()"
+            class="avatar-emoji"
+            mode="aspectFill"
+          />
         </view>
         <image 
           v-else
@@ -198,6 +202,10 @@ export default {
     formatHobbies(hobbies) {
       if (!hobbies || hobbies.length === 0) return '未设置'
       return hobbies.join('、')
+    },
+    
+    getDefaultAvatar() {
+      return this.babyInfo.gender === 'male' ? '/static/images/boy.svg' : '/static/images/girl.svg'
     },
     
     inviteFamily() {
