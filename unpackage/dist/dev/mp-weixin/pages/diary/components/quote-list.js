@@ -9,89 +9,67 @@ const _sfc_main = {
       default: () => []
     }
   },
-  data() {
-    return {
-      actionMenuItems: ["查看详情", "编辑", "删除"]
-    };
-  },
   methods: {
-    showQuoteMenu(quote, index) {
-      common_vendor.index.showActionSheet({
-        itemList: this.actionMenuItems,
-        success: (res) => {
-          const actionIndex = res.tapIndex;
-          if (actionIndex === 0) {
-            this.viewQuote(quote);
-          } else if (actionIndex === 1) {
-            this.$emit("edit", quote);
-          } else if (actionIndex === 2) {
-            this.$emit("delete", quote);
-          }
-        }
-      });
-    },
-    viewQuote(quote) {
-      common_vendor.index.showModal({
-        title: "语录详情",
-        content: `"${quote.content}"
-
-时间：${this.formatDate(quote.create_date)} ${this.formatTime(quote.create_date)}`,
-        showCancel: false
-      });
-    },
     previewImage(current, urls) {
       common_vendor.index.previewImage({
         current,
         urls: urls || [current]
       });
     },
-    formatDate(dateStr) {
+    formatDateTime(dateStr) {
       const date = new Date(dateStr);
-      const now = /* @__PURE__ */ new Date();
-      if (date.toDateString() === now.toDateString()) {
-        return "今天";
-      }
-      const yesterday = new Date(now);
-      yesterday.setDate(yesterday.getDate() - 1);
-      if (date.toDateString() === yesterday.toDateString()) {
-        return "昨天";
-      }
-      return `${date.getMonth() + 1}月${date.getDate()}日`;
-    },
-    formatTime(dateStr) {
-      const date = new Date(dateStr);
-      return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      const hours = String(date.getHours()).padStart(2, "0");
+      const minutes = String(date.getMinutes()).padStart(2, "0");
+      return `${month}月${day}日 ${hours}:${minutes}`;
     }
   }
 };
+if (!Array) {
+  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
+  _easycom_uni_icons2();
+}
+const _easycom_uni_icons = () => "../../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
+if (!Math) {
+  _easycom_uni_icons();
+}
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $props.quotes.length === 0
   }, $props.quotes.length === 0 ? {
-    b: common_assets._imports_0$2
+    b: common_assets._imports_0
   } : {
     c: common_vendor.f($props.quotes, (quote, index, i0) => {
       return common_vendor.e({
-        a: common_vendor.t($options.formatDate(quote.create_date)),
-        b: common_vendor.t($options.formatTime(quote.create_date)),
-        c: common_vendor.t(quote.content),
-        d: quote.image_urls && quote.image_urls.length > 0
-      }, quote.image_urls && quote.image_urls.length > 0 ? common_vendor.e({
-        e: common_vendor.f(quote.image_urls.slice(0, 3), (url, imgIndex, i1) => {
+        a: common_vendor.t(quote.content),
+        b: quote.image_urls && quote.image_urls.length > 0
+      }, quote.image_urls && quote.image_urls.length > 0 ? {
+        c: common_vendor.f(quote.image_urls, (url, imgIndex, i1) => {
           return {
             a: imgIndex,
             b: url,
             c: common_vendor.o(($event) => $options.previewImage(url, quote.image_urls), imgIndex)
           };
-        }),
-        f: quote.image_urls.length > 3
-      }, quote.image_urls.length > 3 ? {
-        g: common_vendor.t(quote.image_urls.length - 3)
-      } : {}) : {}, {
-        h: quote._id,
-        i: common_vendor.o(($event) => $options.viewQuote(quote), quote._id),
-        j: common_vendor.o(($event) => $options.showQuoteMenu(quote, index), quote._id)
+        })
+      } : {}, {
+        d: common_vendor.t($options.formatDateTime(quote.create_date)),
+        e: "753fde3f-0-" + i0,
+        f: common_vendor.o(($event) => _ctx.$emit("edit", quote), quote._id),
+        g: "753fde3f-1-" + i0,
+        h: common_vendor.o(($event) => _ctx.$emit("delete", quote), quote._id),
+        i: quote._id
       });
+    }),
+    d: common_vendor.p({
+      type: "compose",
+      size: "20",
+      color: "#666"
+    }),
+    e: common_vendor.p({
+      type: "trash",
+      size: "20",
+      color: "#666"
     })
   });
 }

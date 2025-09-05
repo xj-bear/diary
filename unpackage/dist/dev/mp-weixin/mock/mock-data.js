@@ -12,6 +12,36 @@ const mockBabyInfo = {
   // 兴趣爱好
   avatar: "/static/images/baby-avatar.jpg"
 };
+const mockFamilyMembers = [
+  {
+    id: "user_001",
+    nickname: "芝麻爸爸",
+    relationship: "爸爸",
+    avatar: "/static/images/default-avatar.png",
+    role: "admin"
+  },
+  {
+    id: "user_002",
+    nickname: "芝麻妈妈",
+    relationship: "妈妈",
+    avatar: "/static/images/default-avatar.png",
+    role: "admin"
+  },
+  {
+    id: "user_003",
+    nickname: "芝麻爷爷",
+    relationship: "爷爷",
+    avatar: "/static/images/default-avatar.png",
+    role: "member"
+  },
+  {
+    id: "user_004",
+    nickname: "芝麻奶奶",
+    relationship: "奶奶",
+    avatar: "/static/images/default-avatar.png",
+    role: "member"
+  }
+];
 const mockDiaries = [
   {
     _id: "diary_001",
@@ -194,6 +224,7 @@ const mockAiReports = [
 exports.mockAiReports = mockAiReports;
 exports.mockBabyInfo = mockBabyInfo;
 exports.mockDiaries = mockDiaries;
+exports.mockFamilyMembers = mockFamilyMembers;
 exports.mockGrowthRecords = mockGrowthRecords;
 exports.mockGrowthTypes = mockGrowthTypes;
 exports.mockQuotes = mockQuotes;

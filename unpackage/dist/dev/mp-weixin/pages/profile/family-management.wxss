@@ -1,0 +1,95 @@
+
+.family-management-page.data-v-ad1f9b40 {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: #f7f8fa;
+}
+.empty-state.data-v-ad1f9b40 {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding-bottom: 100rpx;
+}
+.empty-image.data-v-ad1f9b40 {
+  width: 300rpx;
+  height: 300rpx;
+  margin-bottom: 20rpx;
+}
+.empty-text.data-v-ad1f9b40 {
+  font-size: 28rpx;
+  color: #999;
+}
+.member-list.data-v-ad1f9b40 {
+  flex: 1;
+  padding: 20rpx;
+  box-sizing: border-box;
+}
+.member-card.data-v-ad1f9b40 {
+  display: flex;
+  align-items: center;
+  background-color: #fff;
+  border-radius: 16rpx;
+  padding: 30rpx;
+  margin-bottom: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.03);
+}
+.member-avatar.data-v-ad1f9b40 {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50rpx;
+  margin-right: 24rpx;
+}
+.member-info.data-v-ad1f9b40 {
+  flex: 1;
+}
+.member-nickname.data-v-ad1f9b40 {
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+.member-relationship.data-v-ad1f9b40 {
+  font-size: 26rpx;
+  color: #999;
+}
+.member-role.data-v-ad1f9b40 {
+  font-size: 24rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+  background-color: #eee;
+  color: #666;
+  margin-right: 20rpx;
+}
+.role-admin.data-v-ad1f9b40 {
+  background-color: #f7f1ff;
+  color: #6f42c1;
+}
+.member-actions.data-v-ad1f9b40 {
+  padding: 10rpx;
+}
+.bottom-bar.data-v-ad1f9b40 {
+  padding: 30rpx;
+  background-color: #fff;
+  box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.05);
+}
+.add-member-btn.data-v-ad1f9b40 {
+  width: 100%;
+  height: 90rpx;
+  line-height: 90rpx;
+  border-radius: 45rpx;
+  background: #6f42c1;
+  color: #fff;
+  font-size: 32rpx;
+  font-weight: bold;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.3s;
+}
+.add-member-btn.data-v-ad1f9b40:active {
+  background-color: #59369a;
+}

@@ -11,6 +11,10 @@ if (!Math) {
   "./pages/diary/create-diary.js";
   "./pages/diary/edit-diary.js";
   "./pages/profile/baby-info.js";
+  "./pages/profile/invite-family.js";
+  "./pages/profile/family-management.js";
+  "./pages/profile/settings.js";
+  "./pages/common/about.js";
   "./pages/ai-report/report-detail.js";
   "./pages/index/index.js";
   "./uni_modules/uni-id-pages/pages/userinfo/deactivate/deactivate.js";
@@ -32,12 +36,21 @@ const _sfc_main = {
   onLaunch: async function() {
     common_vendor.index.__f__("log", "at App.vue:5", "App Launch");
     await uni_modules_uniIdPages_init.uniIdPageInit();
+    try {
+      const { loadAppConfig } = await "./apis/config.js";
+      const remoteConfig = await loadAppConfig();
+      const { CONFIG } = await "./common/config.js";
+      Object.assign(CONFIG, remoteConfig);
+      common_vendor.index.__f__("log", "at App.vue:12", "App Config Loaded", CONFIG);
+    } catch (e) {
+      common_vendor.index.__f__("warn", "at App.vue:14", "Load remote config failed, use local fallback");
+    }
   },
   onShow: function() {
-    common_vendor.index.__f__("log", "at App.vue:9", "App Show");
+    common_vendor.index.__f__("log", "at App.vue:18", "App Show");
   },
   onHide: function() {
-    common_vendor.index.__f__("log", "at App.vue:12", "App Hide");
+    common_vendor.index.__f__("log", "at App.vue:21", "App Hide");
   }
 };
 function createApp() {

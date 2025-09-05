@@ -47,11 +47,11 @@ export default {
   width: 120rpx;
   height: 120rpx;
   border-radius: 60rpx;
-  background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+  background: linear-gradient(135deg, #8A75F3, #9370DB);
   display: flex;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 12rpx 40rpx rgba(255, 107, 107, 0.4);
+  box-shadow: 0 12rpx 40rpx rgba(138, 117, 243, 0.4);
   z-index: 999;
   transition: all 0.3s ease;
   transform: scale(0);
@@ -66,7 +66,7 @@ export default {
 
 .fab-button:active {
   transform: scale(0.9);
-  box-shadow: 0 8rpx 32rpx rgba(255, 107, 107, 0.4);
+  box-shadow: 0 8rpx 32rpx rgba(138, 117, 243, 0.4);
 }
 
 @keyframes bounce {

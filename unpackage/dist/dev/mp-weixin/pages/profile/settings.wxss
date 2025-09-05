@@ -1,0 +1,31 @@
+
+.settings-page.data-v-eeefe5cd {
+  min-height: 100vh;
+  background-color: #f7f8fa;
+  padding-top: 20rpx;
+}
+.setting-group.data-v-eeefe5cd {
+  background-color: #fff;
+  border-radius: 16rpx;
+  margin: 0 20rpx 20rpx;
+  overflow: hidden;
+}
+.setting-item.data-v-eeefe5cd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 30rpx;
+  border-bottom: 1rpx solid #f5f5f5;
+  font-size: 30rpx;
+  color: #333;
+}
+.setting-item.data-v-eeefe5cd:last-child {
+  border-bottom: none;
+}
+.item-value.data-v-eeefe5cd {
+  color: #999;
+}
+.red-text.data-v-eeefe5cd {
+  color: #fa3534;
+  justify-content: center;
+}

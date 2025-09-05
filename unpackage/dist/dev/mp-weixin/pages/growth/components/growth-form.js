@@ -15,6 +15,10 @@ const _sfc_main = {
     };
   },
   computed: {
+    endDate() {
+      const today = /* @__PURE__ */ new Date();
+      return `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+    },
     canSave() {
       const hasValidData = Object.values(this.formData).some(
         (value) => value !== null && value !== void 0 && value !== ""
@@ -41,9 +45,6 @@ const _sfc_main = {
         data[type.key] = "";
       });
       this.formData = data;
-    },
-    onDateChange(key, e) {
-      this.formData[key] = e.detail.value;
     },
     onRecordDateChange(e) {
       this.recordDate = e.detail.value;
@@ -86,38 +87,35 @@ const _sfc_main = {
     }
   }
 };
+if (!Array) {
+  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
+  _easycom_uni_icons2();
+}
+const _easycom_uni_icons = () => "../../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
+if (!Math) {
+  _easycom_uni_icons();
+}
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return {
-    a: common_vendor.f($props.recordTypes, (type, k0, i0) => {
-      return common_vendor.e({
-        a: common_vendor.t(type.label),
-        b: type.input_type === "number"
-      }, type.input_type === "number" ? {
-        c: `请输入${type.label}`,
-        d: $data.formData[type.key],
-        e: common_vendor.o(common_vendor.m(($event) => $data.formData[type.key] = $event.detail.value, {
-          number: true
-        }), type.key)
-      } : type.input_type === "text" ? {
-        g: `请输入${type.label}`,
-        h: $data.formData[type.key],
-        i: common_vendor.o(($event) => $data.formData[type.key] = $event.detail.value, type.key)
-      } : type.input_type === "date" ? {
-        k: common_vendor.t($data.formData[type.key] || `请选择${type.label}`),
-        l: $data.formData[type.key],
-        m: common_vendor.o(($event) => $options.onDateChange(type.key, $event), type.key)
-      } : {}, {
-        f: type.input_type === "text",
-        j: type.input_type === "date",
-        n: common_vendor.t(type.unit),
-        o: type.key
-      });
+    a: $data.formData.height,
+    b: common_vendor.o(common_vendor.m(($event) => $data.formData.height = $event.detail.value, {
+      number: true
+    })),
+    c: $data.formData.weight,
+    d: common_vendor.o(common_vendor.m(($event) => $data.formData.weight = $event.detail.value, {
+      number: true
+    })),
+    e: common_vendor.t($data.recordDate || "请选择日期"),
+    f: common_vendor.p({
+      type: "calendar",
+      size: "20",
+      color: "#888"
     }),
-    b: common_vendor.t($data.recordDate || "请选择日期"),
-    c: $data.recordDate,
-    d: common_vendor.o((...args) => $options.onRecordDateChange && $options.onRecordDateChange(...args)),
-    e: !$options.canSave,
-    f: common_vendor.o((...args) => $options.saveRecord && $options.saveRecord(...args))
+    g: $data.recordDate,
+    h: common_vendor.o((...args) => $options.onRecordDateChange && $options.onRecordDateChange(...args)),
+    i: $options.endDate,
+    j: !$options.canSave,
+    k: common_vendor.o((...args) => $options.saveRecord && $options.saveRecord(...args))
   };
 }
 const Component = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-cda18803"]]);

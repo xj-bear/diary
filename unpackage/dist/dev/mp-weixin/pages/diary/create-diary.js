@@ -24,7 +24,7 @@ const _sfc_main = {
           this.images.push(...res.tempFilePaths);
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:92", "选择图片失败:", err);
+          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:88", "选择图片失败:", err);
           common_vendor.index.showToast({
             title: "选择图片失败",
             icon: "none"
@@ -64,7 +64,7 @@ const _sfc_main = {
         source: "manual",
         create_date: (/* @__PURE__ */ new Date()).toISOString()
       };
-      common_vendor.index.__f__("log", "at pages/diary/create-diary.vue:138", "保存日记:", diary);
+      common_vendor.index.__f__("log", "at pages/diary/create-diary.vue:134", "保存日记:", diary);
       common_vendor.index.showToast({
         title: "保存成功",
         icon: "success",

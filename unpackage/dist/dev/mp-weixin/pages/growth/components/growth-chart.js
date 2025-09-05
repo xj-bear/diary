@@ -15,18 +15,30 @@ const _sfc_main = {
   },
   data() {
     return {
-      activeType: "height"
+      activeType: "height",
       // 默认显示身高
+      activeTabIndex: 0
     };
   },
   computed: {
+    tabsBgStyle() {
+      const left = this.activeTabIndex * 100;
+      return {
+        transform: `translateX(${left}%)`
+      };
+    },
     availableTypes() {
+      if (!this.recordTypes || !Array.isArray(this.recordTypes)) {
+        return [];
+      }
       return this.recordTypes.filter(
-        (type) => this.records.some((record) => record.records[type.key] !== void 0)
+        (type) => this.records.some((record) => record.records && record.records[type.key] !== void 0)
       );
     },
     chartData() {
-      return this.records.filter((record) => record.records[this.activeType] !== void 0).map((record) => ({
+      if (!this.records || this.records.length === 0)
+        return [];
+      return this.records.filter((record) => record.records && record.records[this.activeType] !== void 0).map((record) => ({
         date: record.record_date,
         value: record.records[this.activeType]
       })).sort((a, b) => new Date(a.date) - new Date(b.date));
@@ -58,14 +70,36 @@ const _sfc_main = {
       );
     }
   },
+  watch: {
+    activeType(newType) {
+      const index = this.availableTypes.findIndex((t) => t.key === newType);
+      if (index !== -1) {
+        this.activeTabIndex = index;
+      }
+    },
+    availableTypes: {
+      handler(newTypes) {
+        if (newTypes.length > 0 && !newTypes.some((t) => t.key === this.activeType)) {
+          this.activeType = newTypes[0].key;
+          this.activeTabIndex = 0;
+        }
+      },
+      immediate: true
+    }
+  },
   mounted() {
     if (this.availableTypes.length > 0) {
-      this.activeType = this.availableTypes[0].key;
+      const initialType = this.availableTypes[0].key;
+      if (this.activeType !== initialType) {
+        this.activeType = initialType;
+      }
+      this.activeTabIndex = this.availableTypes.findIndex((t) => t.key === this.activeType);
     }
   },
   methods: {
-    switchChart(typeKey) {
+    switchChart(typeKey, index) {
       this.activeType = typeKey;
+      this.activeTabIndex = index;
     },
     getCurrentTypeLabel() {
       const type = this.recordTypes.find((t) => t.key === this.activeType);
@@ -90,7 +124,9 @@ const _sfc_main = {
     },
     getSmoothLineStyle() {
       if (this.chartData.length < 2)
-        return { display: "none" };
+        return {
+          display: "none"
+        };
       const values = this.chartData.map((d) => d.value);
       const min = Math.min(...values);
       const max = Math.max(...values);
@@ -104,21 +140,21 @@ const _sfc_main = {
         if (index === 0) {
           path += `M ${x} ${y}`;
         } else {
-          const prevX = this.chartData.length > 1 ? (index - 1) / (this.chartData.length - 1) * 100 : 50;
-          const controlX = (prevX + x) / 2;
-          path += ` Q ${controlX} ${y} ${x} ${y}`;
+          const prevPoint = this.chartData[index - 1];
+          const prevXPercent = this.chartData.length > 1 ? (index - 1) / (this.chartData.length - 1) * 100 : 50;
+          const prevYPercent = range > 0 ? (prevPoint.value - min) / range * 80 + 10 : 50;
+          const prevY = 100 - prevYPercent;
+          const cp1x = prevXPercent + (x - prevXPercent) / 3;
+          const cp1y = prevY;
+          const cp2x = x - (x - prevXPercent) / 3;
+          const cp2y = y;
+          path += ` C ${cp1x} ${cp1y}, ${cp2x} ${cp2y}, ${x} ${y}`;
         }
       });
       return {
-        background: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='${path}' stroke='%236C5CE7' stroke-width='2' fill='none'/></svg>")`,
+        background: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><path d='${path}' stroke='%237B68EE' stroke-width='2' fill='none'/></svg>")`,
         backgroundSize: "100% 100%",
-        backgroundRepeat: "no-repeat",
-        position: "absolute",
-        top: 0,
-        left: 0,
-        right: 0,
-        bottom: 0,
-        pointerEvents: "none"
+        backgroundRepeat: "no-repeat"
       };
     },
     formatXAxisDate(dateStr) {
@@ -131,46 +167,39 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $props.records.length === 0
   }, $props.records.length === 0 ? {
-    b: common_assets._imports_0$4
+    b: common_assets._imports_0
   } : {
-    c: common_vendor.f($options.availableTypes, (type, k0, i0) => {
+    c: common_vendor.s($options.tabsBgStyle),
+    d: common_vendor.f($options.availableTypes, (type, index, i0) => {
       return {
         a: common_vendor.t(type.label),
         b: type.key,
         c: $data.activeType === type.key ? 1 : "",
-        d: common_vendor.o(($event) => $options.switchChart(type.key), type.key)
+        d: common_vendor.o(($event) => $options.switchChart(type.key, index), type.key)
       };
     }),
-    d: common_vendor.t($options.getCurrentTypeLabel()),
-    e: common_vendor.f($options.yAxisValues, (value, k0, i0) => {
+    e: common_vendor.t($options.getCurrentTypeLabel()),
+    f: common_vendor.s($options.getSmoothLineStyle()),
+    g: common_vendor.f($options.chartData, (point, index, i0) => {
       return {
-        a: common_vendor.t(value),
-        b: value
+        a: index,
+        b: common_vendor.s($options.getPointStyle(point, index))
       };
     }),
-    f: common_vendor.t($options.getCurrentTypeUnit()),
-    g: common_vendor.s($options.getSmoothLineStyle()),
-    h: common_vendor.f($options.chartData, (point, index, i0) => {
-      return {
-        a: common_vendor.t(point.value),
-        b: index,
-        c: common_vendor.s($options.getPointStyle(point, index))
-      };
-    }),
-    i: common_vendor.f($options.chartData, (point, k0, i0) => {
+    h: common_vendor.f($options.chartData, (point, k0, i0) => {
       return {
         a: common_vendor.t($options.formatXAxisDate(point.date)),
         b: point.date
       };
     }),
-    j: common_vendor.t($options.latestValue),
-    k: common_vendor.t($options.getCurrentTypeUnit()),
-    l: common_vendor.t($options.growthValue > 0 ? "+" : ""),
-    m: common_vendor.t($options.growthValue),
-    n: common_vendor.t($options.getCurrentTypeUnit()),
-    o: $options.growthValue > 0 ? 1 : "",
-    p: $options.growthValue < 0 ? 1 : "",
-    q: common_vendor.t($options.chartData.length)
+    i: common_vendor.t($options.latestValue),
+    j: common_vendor.t($options.getCurrentTypeUnit()),
+    k: common_vendor.t($options.growthValue >= 0 ? "+" : ""),
+    l: common_vendor.t($options.growthValue),
+    m: common_vendor.t($options.getCurrentTypeUnit()),
+    n: $options.growthValue >= 0 ? 1 : "",
+    o: $options.growthValue < 0 ? 1 : "",
+    p: common_vendor.t($options.chartData.length)
   });
 }
 const Component = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-34b16cda"]]);

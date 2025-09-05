@@ -1,11 +1,7 @@
 <template>
   <view class="create-diary-page">
-    <!-- 背景装饰 -->
-    <view class="bg-decoration">
-      <view class="decoration-circle circle-1"></view>
-      <view class="decoration-circle circle-2"></view>
-      <view class="decoration-circle circle-3"></view>
-    </view>
+    <!-- 顶部渐变背景 -->
+    <view class="header-background"></view>
 
     <view class="diary-form">
       <!-- 内容输入区 -->
@@ -154,92 +150,39 @@ export default {
 <style scoped>
 .create-diary-page {
   min-height: 100vh;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  background: #F8F8F8;
   position: relative;
-  overflow: hidden;
-  padding: 20rpx 20rpx 120rpx;
+  overflow-x: hidden;
+  padding-bottom: 120rpx;
+  box-sizing: border-box;
 }
 
-/* 背景装饰 */
-.bg-decoration {
+.header-background {
+  background: linear-gradient(180deg, #8A75F3 0%, #A592F5 100%);
+  height: 260rpx;
+  border-radius: 0 0 60rpx 60rpx;
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  bottom: 0;
-  overflow: hidden;
   z-index: 0;
 }
 
-.decoration-circle {
-  position: absolute;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  animation: float 6s ease-in-out infinite;
-}
-
-.circle-1 {
-  width: 200rpx;
-  height: 200rpx;
-  top: 10%;
-  left: -50rpx;
-  animation-delay: 0s;
-}
-
-.circle-2 {
-  width: 150rpx;
-  height: 150rpx;
-  top: 60%;
-  right: -30rpx;
-  animation-delay: 2s;
-}
-
-.circle-3 {
-  width: 100rpx;
-  height: 100rpx;
-  top: 30%;
-  right: 20%;
-  animation-delay: 4s;
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0px) rotate(0deg);
-  }
-  50% {
-    transform: translateY(-20px) rotate(180deg);
-  }
-}
-
-/* 页面标题区域 */
-.page-title-section {
-  padding: 20rpx 20rpx 30rpx;
-  position: relative;
-  z-index: 1;
-  text-align: center;
-}
-
-.page-title {
-  font-size: 44rpx;
-  font-weight: bold;
-  color: #fff;
-  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
-}
-
 .diary-form {
-  padding: 0 20rpx;
+  padding: 0 30rpx;
   position: relative;
   z-index: 1;
+  margin-top: 220rpx; /* header-background height - overlap */
+  box-sizing: border-box;
 }
 
 .content-section {
-  background: rgba(255, 255, 255, 0.95);
+  background: #fff;
   border-radius: 24rpx;
   padding: 40rpx;
   margin-bottom: 30rpx;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  border: 1px solid #F0F0F0;
+  box-shadow: 0 8rpx 30rpx rgba(180, 180, 180, 0.1);
   position: relative;
   overflow: hidden;
 }
@@ -251,7 +194,7 @@ export default {
   left: 0;
   right: 0;
   height: 6rpx;
-  background: linear-gradient(135deg, #4ECDC4, #44A08D);
+  background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
 }
 
 .content-textarea {
@@ -283,13 +226,12 @@ export default {
 }
 
 .image-section {
-  background: rgba(255, 255, 255, 0.95);
+  background: #fff;
   border-radius: 24rpx;
   padding: 40rpx;
   margin-bottom: 30rpx;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  border: 1px solid #F0F0F0;
+  box-shadow: 0 8rpx 30rpx rgba(180, 180, 180, 0.1);
   position: relative;
   overflow: hidden;
 }
@@ -301,7 +243,7 @@ export default {
   left: 0;
   right: 0;
   height: 6rpx;
-  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
+  background: linear-gradient(135deg, #FFB800, #FFD93D);
 }
 
 .section-title {
@@ -314,10 +256,6 @@ export default {
   gap: 15rpx;
 }
 
-.section-title::before {
-  content: '📷';
-  font-size: 28rpx;
-}
 
 .image-grid {
   display: grid;
@@ -327,8 +265,9 @@ export default {
 
 .image-item {
   position: relative;
-  width: 200rpx;
-  height: 200rpx;
+  width: 100%;
+  /* keep square by ratio */
+  aspect-ratio: 1 / 1;
 }
 
 .preview-image {
@@ -428,12 +367,11 @@ export default {
   right: 0;
   display: flex;
   gap: 20rpx;
-  padding: 30rpx;
-  background: rgba(255, 255, 255, 0.95);
-  backdrop-filter: blur(10px);
-  border-top: 1px solid rgba(238, 238, 238, 0.8);
+  padding: 20rpx 30rpx;
+  background-color: #F8F8F8; /* Match page background */
+  padding-bottom: constant(safe-area-inset-bottom);
+  padding-bottom: env(safe-area-inset-bottom);
   z-index: 999;
-  box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.1);
 }
 
 .cancel-btn,
@@ -441,7 +379,7 @@ export default {
   flex: 1;
   height: 88rpx;
   border: none;
-  border-radius: 20rpx;
+  border-radius: 44rpx;
   font-size: 32rpx;
   font-weight: bold;
   display: flex;
@@ -451,25 +389,15 @@ export default {
 }
 
 .cancel-btn {
-  background: linear-gradient(135deg, #f0f0f0, #e0e0e0);
+  background: #F0F0F0;
   color: #666;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
-}
-
-.cancel-btn:active {
-  transform: translateY(2rpx);
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
 }
 
 .save-btn {
-  background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+  flex: 2; /* Emphasize save button */
+  background: linear-gradient(90deg, #FFB85A 0%, #FF826C 100%);
   color: #fff;
-  box-shadow: 0 8rpx 24rpx rgba(255, 107, 107, 0.3);
-}
-
-.save-btn:active {
-  transform: translateY(2rpx);
-  box-shadow: 0 4rpx 16rpx rgba(255, 107, 107, 0.3);
+  box-shadow: 0 10rpx 30rpx rgba(255, 158, 106, 0.3);
 }
 
 .save-btn[disabled] {

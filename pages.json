@@ -28,7 +28,8 @@
 		{
 			"path": "pages/profile/profile",
 			"style": {
-				"navigationBarTitleText": "我的"
+				"navigationBarTitleText": "我的",
+				"navigationStyle": "custom"
 			}
 		},
 		{
@@ -47,6 +48,30 @@
 			"path": "pages/profile/baby-info",
 			"style": {
 				"navigationBarTitleText": "宝贝资料"
+			}
+		},
+		{
+			"path": "pages/profile/invite-family",
+			"style": {
+				"navigationBarTitleText": "邀请家人"
+			}
+		},
+		{
+			"path": "pages/profile/family-management",
+			"style": {
+				"navigationBarTitleText": "关联管理"
+			}
+		},
+		{
+			"path": "pages/profile/settings",
+			"style": {
+				"navigationBarTitleText": "设置"
+			}
+		},
+		{
+			"path": "pages/common/about",
+			"style": {
+				"navigationBarTitleText": "关于我们"
 			}
 		},
 		{

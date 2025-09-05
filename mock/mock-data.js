@@ -12,6 +12,37 @@ export const mockBabyInfo = {
   avatar: '/static/images/baby-avatar.jpg'
 }
 
+export const mockFamilyMembers = [
+  {
+    id: 'user_001',
+    nickname: '芝麻爸爸',
+    relationship: '爸爸',
+    avatar: '/static/images/default-avatar.png',
+    role: 'admin'
+  },
+  {
+    id: 'user_002',
+    nickname: '芝麻妈妈',
+    relationship: '妈妈',
+    avatar: '/static/images/default-avatar.png',
+    role: 'admin'
+  },
+  {
+    id: 'user_003',
+    nickname: '芝麻爷爷',
+    relationship: '爷爷',
+    avatar: '/static/images/default-avatar.png',
+    role: 'member'
+  },
+  {
+    id: 'user_004',
+    nickname: '芝麻奶奶',
+    relationship: '奶奶',
+    avatar: '/static/images/default-avatar.png',
+    role: 'member'
+  }
+];
+
 // 日记列表Mock数据
 export const mockDiaries = [
   {

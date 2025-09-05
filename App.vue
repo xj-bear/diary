@@ -4,6 +4,15 @@
 		onLaunch: async function() {
 			console.log('App Launch')
 			await uniIdPageInit()
+			try {
+				const { loadAppConfig } = await import('@/apis/config.js')
+				const remoteConfig = await loadAppConfig()
+				const { CONFIG } = await import('@/common/config.js')
+				Object.assign(CONFIG, remoteConfig)
+				console.log('App Config Loaded', CONFIG)
+			} catch (e) {
+				console.warn('Load remote config failed, use local fallback')
+			}
 		},
 		onShow: function() {
 			console.log('App Show')

@@ -1,43 +1,54 @@
 <template>
-  <view class="diary-list">
-    <view v-if="diaries.length === 0" class="empty-state">
-      <image src="/static/images/dairy.svg" class="empty-image" />
-      <text class="empty-text">还没有日记记录</text>
-      <text class="empty-tip">点击右下角的 + 号开始记录吧</text>
-    </view>
-    
-    <view v-else>
-      <view
-        v-for="(diary, index) in diaries"
-        :key="diary._id"
-        class="diary-item"
-        @click="viewDiary(diary)"
-        @longpress="showActionMenu(diary, index)"
-      >
-        <view class="diary-date">{{ formatDate(diary.create_date) }}</view>
-        <view class="diary-content">
-          <view class="diary-text">{{ diary.content }}</view>
-          <view v-if="diary.image_urls && diary.image_urls.length > 0" class="diary-images">
-            <image 
-              v-for="(url, imgIndex) in diary.image_urls.slice(0, 3)"
-              :key="imgIndex"
-              :src="url" lazy-load
-              class="diary-image"
-              mode="aspectFill"
-              @click.stop="previewImage(url, diary.image_urls)"
-            />
-            <view v-if="diary.image_urls.length > 3" class="more-images">
-              +{{ diary.image_urls.length - 3 }}
-            </view>
-          </view>
-        </view>
-        <view class="diary-meta">
-          <text class="diary-source">{{ diary.source === 'manual' ? '手动记录' : '自动导入' }}</text>
-          <text class="diary-time">{{ formatTime(diary.create_date) }}</text>
-        </view>
-      </view>
-    </view>
-  </view>
+	<view class="diary-list-container">
+		<view v-if="diaries.length === 0" class="empty-state">
+			<image src="/static/images/empty.png" class="empty-image" mode="widthFix" />
+			<text class="empty-text">还没有日记记录</text>
+			<text class="empty-tip">点击右下角的 + 号开始记录吧</text>
+		</view>
+		
+		<view v-else class="diary-list">
+			<view
+				v-for="(diary, index) in diaries"
+				:key="diary._id"
+				class="diary-card"
+			>
+				<view class="card-header">
+					<text class="diary-date">{{ formatDate(diary.create_date) }}</text>
+					<text class="diary-time">{{ formatTime(diary.create_date) }}</text>
+				</view>
+
+				<view class="card-body" @click="viewDiary(diary)">
+					<text class="diary-text">{{ diary.content }}</text>
+					<view v-if="diary.image_urls && diary.image_urls.length > 0" class="image-grid">
+						<image 
+							v-for="(url, imgIndex) in diary.image_urls"
+							:key="imgIndex"
+							:src="url" 
+							lazy-load
+							class="diary-image"
+							mode="aspectFill"
+							@click.stop="previewImage(url, diary.image_urls)"
+						/>
+					</view>
+				</view>
+
+				<view class="card-footer">
+					<text class="diary-source">手动记录</text>
+					<view class="actions">
+						<view class="action-btn" @click="$emit('edit', diary)">
+							<uni-icons type="compose" size="20" color="#666"></uni-icons>
+						</view>
+						<view class="action-btn" @click="$emit('delete', diary)">
+							<uni-icons type="trash" size="20" color="#666"></uni-icons>
+						</view>
+						<view class="action-btn" @click="$emit('ai-summary', diary)">
+							<uni-icons type="magic" size="20" color="#666"></uni-icons>
+						</view>
+					</view>
+				</view>
+			</view>
+		</view>
+	</view>
 </template>
 
 <script>
@@ -49,76 +60,35 @@ export default {
       default: () => []
     }
   },
-  data() {
-    return {
-      actionMenuItems: ['修改', '删除', 'AI总结']
-    }
-  },
   methods: {
-    showActionMenu(diary, index) {
-      uni.showActionSheet({
-        itemList: this.actionMenuItems,
-        success: (res) => {
-          const actionIndex = res.tapIndex
-          if (actionIndex === 0) {
-            // 修改
-            this.$emit('edit', diary)
-          } else if (actionIndex === 1) {
-            // 删除
-            this.$emit('delete', diary)
-          } else if (actionIndex === 2) {
-            // AI总结
-            this.$emit('ai-summary', diary)
-          }
-        }
-      })
-    },
-    
     viewDiary(diary) {
       uni.navigateTo({
         url: `/pages/diary/edit-diary?id=${diary._id}&readonly=true`
       })
     },
-    
     previewImage(current, urls) {
       uni.previewImage({
         current,
         urls
       })
     },
-    
     formatDate(dateStr) {
-      const date = new Date(dateStr)
-      const now = new Date()
-      const diff = now - date
-      
-      // 如果是今天
-      if (date.toDateString() === now.toDateString()) {
-        return '今天'
-      }
-      
-      // 如果是昨天
-      const yesterday = new Date(now)
-      yesterday.setDate(yesterday.getDate() - 1)
-      if (date.toDateString() === yesterday.toDateString()) {
-        return '昨天'
-      }
-      
-      // 其他日期
-      return `${date.getMonth() + 1}月${date.getDate()}日`
+      const date = new Date(dateStr);
+      const month = date.getMonth() + 1;
+      const day = date.getDate();
+      return `${month}月${day}日`;
     },
-    
     formatTime(dateStr) {
-      const date = new Date(dateStr)
-      return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
+      const date = new Date(dateStr);
+      return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`;
     }
   }
 }
 </script>
 
 <style scoped>
-.diary-list {
-  padding: 0;
+.diary-list-container {
+	padding-top: 20rpx;
 }
 
 .empty-state {
@@ -126,133 +96,103 @@ export default {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 100rpx 40rpx;
-  text-align: center;
+  padding-top: 100rpx;
 }
 
 .empty-image {
-  width: 200rpx;
-  height: 200rpx;
-  margin-bottom: 30rpx;
+  width: 300rpx;
 }
 
 .empty-text {
-  font-size: 32rpx;
-  color: #666;
-  margin-bottom: 15rpx;
+  font-size: 28rpx;
+  color: #999;
+  margin-top: 20rpx;
 }
 
 .empty-tip {
-  font-size: 28rpx;
-  color: #999;
+  font-size: 26rpx;
+  color: #B2B2B2;
+  margin-top: 10rpx;
 }
 
-.diary-item {
-  background: rgba(255, 255, 255, 0.95);
+.diary-list {
+  display: flex;
+  flex-direction: column;
+  gap: 30rpx;
+}
+
+.diary-card {
+  background-color: #fff;
   border-radius: 24rpx;
-  padding: 40rpx;
-  margin-bottom: 30rpx;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  position: relative;
-  overflow: hidden;
-  transition: all 0.3s ease;
+  padding: 30rpx;
+  box-shadow: 0 8rpx 30rpx rgba(180, 180, 180, 0.1);
+  box-sizing: border-box;
 }
 
-.diary-item::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 6rpx;
-  background: linear-gradient(135deg, #FF6B6B, #4ECDC4, #FFB800);
-}
-
-.diary-item:active {
-  transform: translateY(-4rpx);
-  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.15);
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
 }
 
 .diary-date {
-  background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
-  background-clip: text;
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  font-size: 28rpx;
+  font-size: 32rpx;
   font-weight: bold;
-  margin-bottom: 15rpx;
-  position: relative;
+  color: #333;
 }
 
-.diary-date::after {
-  content: '';
-  position: absolute;
-  bottom: -8rpx;
-  left: 0;
-  width: 40rpx;
-  height: 3rpx;
-  background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
-  border-radius: 2rpx;
+.diary-time {
+  font-size: 26rpx;
+  color: #999;
 }
 
-.diary-content {
+.card-body {
   margin-bottom: 20rpx;
 }
 
 .diary-text {
-  font-size: 32rpx;
+  font-size: 30rpx;
   color: #333;
-  line-height: 1.6;
-  margin-bottom: 15rpx;
+  line-height: 1.7;
+  margin-bottom: 20rpx;
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 5;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
 
-.diary-images {
-  display: flex;
-  gap: 10rpx;
-  align-items: center;
+.image-grid {
+	display: grid;
+	grid-template-columns: repeat(3, 1fr);
+	gap: 10rpx;
 }
 
 .diary-image {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 8rpx;
-  flex-shrink: 0;
+	width: 100%;
+	height: 200rpx;
+	border-radius: 16rpx;
 }
 
-.more-images {
-  width: 120rpx;
-  height: 120rpx;
-  border-radius: 8rpx;
-  background-color: #f0f0f0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 24rpx;
-  color: #666;
-}
-
-.diary-meta {
+.card-footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  border-top: 1rpx solid #F5F5F5;
+  padding-top: 20rpx;
 }
 
 .diary-source {
   font-size: 24rpx;
   color: #999;
-  background-color: #f0f0f0;
-  padding: 6rpx 12rpx;
-  border-radius: 6rpx;
 }
 
-.diary-time {
-  font-size: 24rpx;
-  color: #999;
+.actions {
+  display: flex;
+  gap: 20rpx;
+}
+
+.action-btn {
+	padding: 10rpx;
 }
 </style>

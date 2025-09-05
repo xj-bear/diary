@@ -1,19 +1,27 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const mock_mockData = require("../../mock/mock-data.js");
+const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   name: "AiReportPage",
   data() {
     return {
       reports: [],
       startDate: "",
-      endDate: ""
+      endDate: "",
+      fullScreenDatePopup: true
     };
   },
   onLoad() {
     this.loadMockData();
   },
   methods: {
+    showTopMenu() {
+      common_vendor.index.showToast({
+        title: "菜单功能开发中",
+        icon: "none"
+      });
+    },
     loadMockData() {
       this.reports = mock_mockData.mockAiReports.sort(
         (a, b) => new Date(b.create_date) - new Date(a.create_date)
@@ -125,54 +133,70 @@ const _sfc_main = {
   }
 };
 if (!Array) {
+  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
   const _easycom_uni_popup2 = common_vendor.resolveComponent("uni-popup");
   const _easycom_uni_load_more2 = common_vendor.resolveComponent("uni-load-more");
-  (_easycom_uni_popup2 + _easycom_uni_load_more2)();
+  (_easycom_uni_icons2 + _easycom_uni_popup2 + _easycom_uni_load_more2)();
 }
+const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
 const _easycom_uni_popup = () => "../../uni_modules/uni-popup/components/uni-popup/uni-popup.js";
 const _easycom_uni_load_more = () => "../../uni_modules/uni-load-more/components/uni-load-more/uni-load-more.js";
 if (!Math) {
-  (_easycom_uni_popup + _easycom_uni_load_more)();
+  (_easycom_uni_icons + _easycom_uni_popup + _easycom_uni_load_more)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.o((...args) => $options.showDatePicker && $options.showDatePicker(...args)),
-    b: common_vendor.f($data.reports, (report, k0, i0) => {
+    a: common_vendor.p({
+      type: "paperplane-filled",
+      size: "20",
+      color: "#fff"
+    }),
+    b: common_vendor.o((...args) => $options.showDatePicker && $options.showDatePicker(...args)),
+    c: common_vendor.f($data.reports, (report, k0, i0) => {
       return common_vendor.e({
         a: common_vendor.t(report.title),
-        b: common_vendor.t(report.report_type === "manual" ? "手动" : "系统"),
-        c: report.report_type === "manual" ? 1 : "",
-        d: common_vendor.t($options.formatDate(report.create_date)),
-        e: report.start_date && report.end_date
+        b: report.start_date && report.end_date
       }, report.start_date && report.end_date ? {
-        f: common_vendor.t($options.formatDateRange(report.start_date, report.end_date))
+        c: common_vendor.t($options.formatDateRange(report.start_date, report.end_date))
       } : {}, {
-        g: common_vendor.t($options.getPreviewText(report.content)),
+        d: common_vendor.t($options.getPreviewText(report.content)),
+        e: common_vendor.t(report.report_type === "manual" ? "手动" : "系统"),
+        f: common_vendor.n(report.report_type),
+        g: "9e269336-1-" + i0,
         h: report._id,
         i: common_vendor.o(($event) => $options.viewReport(report), report._id),
         j: common_vendor.o(($event) => $options.showReportMenu(report), report._id)
       });
     }),
-    c: $data.reports.length === 0
-  }, $data.reports.length === 0 ? {} : {}, {
-    d: common_vendor.o((...args) => $options.closeDatePicker && $options.closeDatePicker(...args)),
-    e: common_vendor.t($data.startDate || "请选择"),
-    f: $data.startDate,
-    g: common_vendor.o((...args) => $options.onStartDateChange && $options.onStartDateChange(...args)),
-    h: common_vendor.t($data.endDate || "请选择"),
-    i: $data.endDate,
-    j: common_vendor.o((...args) => $options.onEndDateChange && $options.onEndDateChange(...args)),
-    k: !$data.startDate || !$data.endDate,
-    l: common_vendor.o((...args) => $options.generateReport && $options.generateReport(...args)),
-    m: common_vendor.sr("datePopup", "9e269336-0"),
-    n: common_vendor.p({
-      type: "bottom"
+    d: common_vendor.p({
+      type: "right",
+      size: "16",
+      color: "#ccc"
     }),
-    o: common_vendor.p({
+    e: $data.reports.length === 0
+  }, $data.reports.length === 0 ? {
+    f: common_assets._imports_0
+  } : {}, {
+    g: common_vendor.o((...args) => $options.closeDatePicker && $options.closeDatePicker(...args)),
+    h: common_vendor.t($data.startDate || "请选择"),
+    i: $data.startDate,
+    j: common_vendor.o((...args) => $options.onStartDateChange && $options.onStartDateChange(...args)),
+    k: common_vendor.t($data.endDate || "请选择"),
+    l: $data.endDate,
+    m: common_vendor.o((...args) => $options.onEndDateChange && $options.onEndDateChange(...args)),
+    n: !$data.startDate || !$data.endDate,
+    o: common_vendor.o((...args) => $options.generateReport && $options.generateReport(...args)),
+    p: $data.fullScreenDatePopup ? 1 : "",
+    q: common_vendor.sr("datePopup", "9e269336-2"),
+    r: common_vendor.p({
+      type: "bottom",
+      ["safe-area"]: false
+    }),
+    s: common_vendor.p({
       status: "loading"
     }),
-    p: common_vendor.sr("loadingPopup", "9e269336-1"),
-    q: common_vendor.p({
+    t: common_vendor.sr("loadingPopup", "9e269336-3"),
+    v: common_vendor.p({
       type: "center"
     })
   });

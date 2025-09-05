@@ -1,0 +1,64 @@
+
+.about-page.data-v-d75f624b {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 100rpx;
+  background-color: #f7f8fa;
+  min-height: 100vh;
+}
+.logo-section.data-v-d75f624b {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-bottom: 80rpx;
+}
+.logo-image.data-v-d75f624b {
+  width: 160rpx;
+  height: 160rpx;
+  border-radius: 32rpx;
+  margin-bottom: 20rpx;
+}
+.app-name.data-v-d75f624b {
+  font-size: 40rpx;
+  font-weight: bold;
+  color: #333;
+}
+.app-version.data-v-d75f624b {
+  font-size: 28rpx;
+  color: #999;
+  margin-top: 10rpx;
+}
+.info-section.data-v-d75f624b {
+  width: 100%;
+  padding: 0 40rpx;
+  box-sizing: border-box;
+  background-color: #fff;
+}
+.info-item.data-v-d75f624b {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 30rpx 0;
+  border-bottom: 1rpx solid #f5f5f5;
+}
+.info-item.data-v-d75f624b:last-child {
+  border-bottom: none;
+}
+.item-label.data-v-d75f624b {
+  font-size: 30rpx;
+  color: #333;
+}
+.item-value.data-v-d75f624b {
+  font-size: 30rpx;
+  color: #999;
+}
+.footer.data-v-d75f624b {
+  position: absolute;
+  bottom: 40rpx;
+  text-align: center;
+}
+.copyright.data-v-d75f624b {
+  font-size: 24rpx;
+  color: #ccc;
+}

@@ -7316,7 +7316,7 @@ function isConsoleWritable() {
 function initRuntimeSocketService() {
   const hosts = "172.21.52.94,127.0.0.1,172.28.32.1";
   const port = "8090";
-  const id = "mp-weixin_FL7L6L";
+  const id = "mp-weixin_DueadI";
   const lazy = typeof swan !== "undefined";
   let restoreError = lazy ? () => {
   } : initOnError();
@@ -8291,7 +8291,8 @@ const pages = [
   {
     path: "pages/profile/profile",
     style: {
-      navigationBarTitleText: "我的"
+      navigationBarTitleText: "我的",
+      navigationStyle: "custom"
     }
   },
   {
@@ -8310,6 +8311,30 @@ const pages = [
     path: "pages/profile/baby-info",
     style: {
       navigationBarTitleText: "宝贝资料"
+    }
+  },
+  {
+    path: "pages/profile/invite-family",
+    style: {
+      navigationBarTitleText: "邀请家人"
+    }
+  },
+  {
+    path: "pages/profile/family-management",
+    style: {
+      navigationBarTitleText: "关联管理"
+    }
+  },
+  {
+    path: "pages/profile/settings",
+    style: {
+      navigationBarTitleText: "设置"
+    }
+  },
+  {
+    path: "pages/common/about",
+    style: {
+      navigationBarTitleText: "关于我们"
     }
   },
   {

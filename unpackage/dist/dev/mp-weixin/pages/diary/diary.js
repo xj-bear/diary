@@ -17,7 +17,8 @@ const _sfc_main = {
     return {
       activeTab: "diary",
       diaries: [],
-      quotes: []
+      quotes: [],
+      editingQuote: null
     };
   },
   onLoad(options) {
@@ -88,6 +89,19 @@ const _sfc_main = {
       });
     },
     editQuote(quote) {
+      this.editingQuote = { ...quote };
+    },
+    updateQuote(payload) {
+      const idx = this.quotes.findIndex((i) => i._id === payload._id);
+      if (idx > -1) {
+        this.quotes.splice(idx, 1, {
+          ...this.quotes[idx],
+          content: payload.content,
+          image_urls: payload.image_urls
+        });
+        this.editingQuote = null;
+        common_vendor.index.showToast({ title: "更新成功", icon: "success" });
+      }
     },
     deleteQuote(quote) {
       common_vendor.index.showModal({
@@ -117,6 +131,7 @@ if (!Array) {
   (_component_diary_list + _component_quote_input + _component_quote_list + _component_fab_button)();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
+  var _a, _b, _c;
   return common_vendor.e({
     a: $data.activeTab === "diary" ? 1 : "",
     b: common_vendor.o(($event) => $options.switchTab("diary")),
@@ -134,16 +149,23 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     j: $data.activeTab === "quote"
   }, $data.activeTab === "quote" ? {
     k: common_vendor.o($options.addQuote),
-    l: common_vendor.o($options.editQuote),
-    m: common_vendor.o($options.deleteQuote),
-    n: common_vendor.p({
+    l: common_vendor.o($options.updateQuote),
+    m: common_vendor.p({
+      editing: !!$data.editingQuote,
+      ["editing-id"]: (_a = $data.editingQuote) == null ? void 0 : _a._id,
+      ["value-content"]: ((_b = $data.editingQuote) == null ? void 0 : _b.content) || "",
+      ["value-images"]: ((_c = $data.editingQuote) == null ? void 0 : _c.image_urls) || []
+    }),
+    n: common_vendor.o($options.editQuote),
+    o: common_vendor.o($options.deleteQuote),
+    p: common_vendor.p({
       quotes: $data.quotes
     })
   } : {}, {
-    o: $data.activeTab === "diary"
+    q: $data.activeTab === "diary"
   }, $data.activeTab === "diary" ? {
-    p: common_vendor.o($options.createDiary),
-    q: common_vendor.p({
+    r: common_vendor.o($options.createDiary),
+    s: common_vendor.p({
       icon: "plus"
     })
   } : {});

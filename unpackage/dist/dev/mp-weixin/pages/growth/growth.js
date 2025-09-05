@@ -111,9 +111,15 @@ ${Object.entries(record.records).map(([key, value]) => `${this.getTypeLabelByKey
         }
       });
     },
-    formatDate(dateStr) {
+    formatDate(dateStr, format = "yyyy.MM.dd") {
       const date = new Date(dateStr);
-      return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, "0")}.${String(date.getDate()).padStart(2, "0")}`;
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, "0");
+      const day = String(date.getDate()).padStart(2, "0");
+      if (format === "yyyy.MM.dd") {
+        return `${year}.${month}.${day}`;
+      }
+      return `${year}-${month}-${day}`;
     },
     getTypeLabelByKey(key) {
       const type = this.recordTypes.find((t) => t.key === key);
@@ -135,6 +141,25 @@ ${Object.entries(record.records).map(([key, value]) => `${this.getTypeLabelByKey
     formatTime(dateStr) {
       const date = new Date(dateStr);
       return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
+    },
+    getMetricColor(key) {
+      const colorMap = {
+        height: "#A9A4FF",
+        // 紫色
+        weight: "#84D9FF",
+        // 蓝色
+        head_circumference: "#FFC48C",
+        // 橙色
+        teeth: "#94E0A7"
+        // 绿色
+      };
+      return colorMap[key] || "#cccccc";
+    },
+    gotoHistoryCalendar() {
+      common_vendor.index.showToast({
+        title: "日历视图开发中",
+        icon: "none"
+      });
     }
   }
 };
@@ -160,7 +185,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       ["record-types"]: $data.recordTypes
     }),
     d: common_vendor.p({
-      type: "trending-up",
+      type: "paperplane",
       size: "20",
       color: "#fff"
     }),
@@ -175,25 +200,25 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       color: "#fff"
     }),
     g: common_vendor.p({
-      type: $data.sortOrder === "desc" ? "arrowdown" : "arrowup",
-      size: "16",
+      type: "calendar",
+      size: "20",
       color: "#666"
     }),
-    h: common_vendor.o((...args) => $options.toggleSortOrder && $options.toggleSortOrder(...args)),
+    h: common_vendor.o((...args) => $options.gotoHistoryCalendar && $options.gotoHistoryCalendar(...args)),
     i: $data.records.length === 0
   }, $data.records.length === 0 ? {
-    j: common_assets._imports_0$1
+    j: common_assets._imports_0
   } : {
     k: common_vendor.f($options.sortedRecords, (record, index, i0) => {
       return {
-        a: common_vendor.t($options.formatDate(record.record_date)),
+        a: common_vendor.t($options.formatDate(record.record_date, "yyyy.MM.dd")),
         b: common_vendor.t($options.formatTime(record.record_date)),
         c: common_vendor.f(record.records, (value, key, i1) => {
           return {
-            a: common_vendor.t($options.getMetricEmoji(key)),
-            b: common_vendor.t($options.getTypeLabelByKey(key)),
-            c: common_vendor.t(value),
-            d: common_vendor.t($options.getTypeUnitByKey(key)),
+            a: $options.getMetricColor(key),
+            b: common_vendor.t(value),
+            c: common_vendor.t($options.getTypeUnitByKey(key)),
+            d: common_vendor.t($options.getTypeLabelByKey(key)),
             e: key
           };
         }),

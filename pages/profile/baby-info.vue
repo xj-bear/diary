@@ -344,13 +344,32 @@ export default {
   padding: 32rpx;
   margin-bottom: 30rpx;
   box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.08);
-  border: 1px solid rgba(108, 92, 231, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  backdrop-filter: blur(10px);
   position: relative;
   overflow: hidden;
 }
 
-.avatar-section::before,
-.form-section::before,
+.avatar-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6rpx;
+  background: linear-gradient(135deg, #FF6B6B, #4ECDC4);
+}
+
+.form-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6rpx;
+  background: linear-gradient(135deg, #4ECDC4, #44A08D);
+}
+
 .hobbies-section::before {
   content: '';
   position: absolute;
@@ -358,7 +377,7 @@ export default {
   left: 0;
   right: 0;
   height: 6rpx;
-  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+  background: linear-gradient(135deg, #FFB800, #FFD93D);
 }
 
 .section-title {
@@ -529,12 +548,12 @@ export default {
 .save-btn {
   background: linear-gradient(135deg, #6C5CE7, #A29BFE);
   color: #fff;
-  box-shadow: 0 8rpx 24rpx rgba(108, 92, 231, 0.3);
+  box-shadow: 0 12rpx 40rpx rgba(108, 92, 231, 0.3);
 }
 
 .save-btn:active {
   transform: scale(0.98);
-  box-shadow: 0 4rpx 12rpx rgba(108, 92, 231, 0.4);
+  box-shadow: 0 8rpx 32rpx rgba(108, 92, 231, 0.4);
 }
 
 .save-btn[disabled] {

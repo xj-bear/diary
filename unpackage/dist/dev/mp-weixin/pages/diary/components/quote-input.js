@@ -2,49 +2,77 @@
 const common_vendor = require("../../../common/vendor.js");
 const _sfc_main = {
   name: "QuoteInput",
+  props: {
+    editing: {
+      type: Boolean,
+      default: false
+    },
+    editingId: {
+      type: String,
+      default: ""
+    },
+    valueContent: {
+      type: String,
+      default: ""
+    },
+    valueImages: {
+      type: Array,
+      default: () => []
+    }
+  },
   data() {
     return {
       content: "",
       images: []
     };
   },
+  watch: {
+    editing: {
+      immediate: true,
+      handler(val) {
+        if (val) {
+          this.content = this.valueContent || "";
+          this.images = [...this.valueImages || []];
+        }
+      }
+    }
+  },
   methods: {
-    onBlur() {
-    },
     selectImages() {
       const remainCount = 9 - this.images.length;
+      if (remainCount <= 0) {
+        common_vendor.index.showToast({ title: "最多只能选择9张图片", icon: "none" });
+        return;
+      }
       common_vendor.index.chooseImage({
         count: remainCount,
         sizeType: ["compressed"],
         sourceType: ["album", "camera"],
         success: (res) => {
           this.images.push(...res.tempFilePaths);
-        },
-        fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/diary/components/quote-input.vue:77", "选择图片失败:", err);
-          common_vendor.index.showToast({
-            title: "选择图片失败",
-            icon: "none"
-          });
         }
       });
     },
     removeImage(index) {
       this.images.splice(index, 1);
     },
-    saveQuote() {
+    onSubmit() {
       if (!this.content.trim()) {
-        common_vendor.index.showToast({
-          title: "请输入语录内容",
-          icon: "none"
-        });
+        common_vendor.index.showToast({ title: "请输入语录内容", icon: "none" });
         return;
       }
-      const quote = {
-        content: this.content.trim(),
-        image_urls: [...this.images]
-      };
-      this.$emit("add", quote);
+      if (this.editing) {
+        this.$emit("update", {
+          _id: this.editingId,
+          content: this.content.trim(),
+          image_urls: [...this.images]
+        });
+      } else {
+        this.$emit("add", {
+          content: this.content.trim(),
+          image_urls: [...this.images]
+        });
+      }
       this.content = "";
       this.images = [];
     }
@@ -60,35 +88,38 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.o((...args) => $options.onBlur && $options.onBlur(...args)),
-    b: $data.content,
-    c: common_vendor.o(($event) => $data.content = $event.detail.value),
-    d: common_vendor.t($data.content.length),
-    e: common_vendor.f($data.images, (image, index, i0) => {
+    a: $data.content,
+    b: common_vendor.o(($event) => $data.content = $event.detail.value),
+    c: common_vendor.p({
+      type: "image",
+      size: "24",
+      color: "#666"
+    }),
+    d: $data.images.length > 0
+  }, $data.images.length > 0 ? {
+    e: common_vendor.t($data.images.length)
+  } : {}, {
+    f: common_vendor.o((...args) => $options.selectImages && $options.selectImages(...args)),
+    g: common_vendor.t($data.content.length),
+    h: common_vendor.t($props.editing ? "更新" : "保存"),
+    i: !$data.content.trim(),
+    j: common_vendor.o((...args) => $options.onSubmit && $options.onSubmit(...args)),
+    k: $data.images.length > 0
+  }, $data.images.length > 0 ? {
+    l: common_vendor.f($data.images, (image, index, i0) => {
       return {
         a: image,
-        b: "52fbfa5d-0-" + i0,
+        b: "52fbfa5d-1-" + i0,
         c: common_vendor.o(($event) => $options.removeImage(index), index),
         d: index
       };
     }),
-    f: common_vendor.p({
-      type: "clear",
-      size: "16",
+    m: common_vendor.p({
+      type: "closeempty",
+      size: "14",
       color: "#fff"
-    }),
-    g: $data.images.length < 9
-  }, $data.images.length < 9 ? {
-    h: common_vendor.p({
-      type: "camera",
-      size: "32",
-      color: "#999"
-    }),
-    i: common_vendor.o((...args) => $options.selectImages && $options.selectImages(...args))
-  } : {}, {
-    j: !$data.content.trim() && $data.images.length === 0,
-    k: common_vendor.o((...args) => $options.saveQuote && $options.saveQuote(...args))
-  });
+    })
+  } : {});
 }
 const Component = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-52fbfa5d"]]);
 wx.createComponent(Component);

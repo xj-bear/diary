@@ -27,6 +27,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
   - test：单元测试（Jest/Vitest）
 - AI 报告渲染：
   - 在 pages/ai-report/report-detail.vue 使用 mp-html 渲染 HTML；若后端返回 Markdown，建议在后端转换为 HTML，再交给 mp-html 显示
+- 分享/保存长图策略：
+  - 配置中心：使用 uni-config-center 命名空间 app-config 统一下发品牌与生图参数（imageApiUrl、imageCardDefaults、shareImageCleanupDelayMs、enableImageApi、brand）
+  - 启动加载：App.vue 首次启动拉取 get-app-config 并覆盖本地 common/config.js 的 CONFIG
+  - API 优先：当 enableImageApi=true 时，优先调用 apis/image.js 请求外部生图 API 返回 base64，再转临时文件分享/保存
+  - 兜底：当 enableImageApi=false 或请求失败时，自动降级为本地 canvas 生成长图
+  - 清理：分享后按 shareImageCleanupDelayMs 延时清理临时文件；保存后立即清理
 
 
 ## 项目整体架构与关键约定
@@ -73,22 +79,27 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - 请勿直接修改 unpackage/* 调试产物。
 - 若需新增 npm/构建脚本，统一在根 package.json scripts 中补充，并同步更新本文件“常用命令”。
 - 前端页面不直接出现 uniCloud.callFunction，统一封装至 apis/*（参见 doc/代码规范.md）。
+- 配置读取顺序：先云端（get-app-config）后本地兜底；统一从 '@/common/config.js' 导出 CONFIG，并在启动时用远端覆盖。
 - tabBar 图标资源位于 static/tabbar/*，pages.json 中已配置选中与未选中图标路径。
 - 针对需求修改局部代码，避免大规模的增删改操作。
 
-## 前端规范与约定更新（2025-09-04）
+## 前端规范与约定更新（2025-09-05）
 
-- 导航与路由
+- **导航与路由**
   - tabBar 增加“首页”，Tab 页跳转统一使用 uni.switchTab；普通页使用 uni.navigateTo
   - 非首页页面主体不再自定义顶部导航（标题/返回/Home），依赖系统导航栏；如需页面内导航，仅在特殊页面采用轻量实现（如 AI 报告详情）
-- 功能与交互
+- **功能与交互**
   - 首页“今日记录”统计卡支持点击跳转
   - 成长模块仅保留“身高/体重”记录类型；新增记录与历史渲染均按此过滤
   - 成长列表左滑操作使用 uni-swipe-action 包裹确保可用
   - 移除“从聊天记录导入”入口与占位逻辑
-- 性能优化
+  - **语录功能**：支持编辑，而不仅是删除。
+- **性能优化**
   - 全局移除 backdrop-filter: blur；降低卡片阴影强度
   - 背景装饰动画周期加长（12/14/16s），位移幅度减小
   - 图片启用 lazy-load（列表缩略图、头像等）
-- 视觉一致性
+- **视觉一致性**
+  - **通用页面规范**：非 Tab 页（如 `create-diary`）应包含一个紫色渐变页头 (`.header-background`)，样式与首页保持一致。
+  - **卡片样式**：内容区域应统一使用白底、`24rpx` 圆角、`0 8rpx 30rpx rgba(180, 180, 180, 0.1)` 阴影的卡片设计。
+  - **主操作按钮**：页面级的主要提交按钮（如“保存日记”）应使用 `90deg, #FFB85A, #FF826C` 的线性渐变，并设置 `44rpx` 的圆角。
   - AI 报告详情页视觉风格与其他页面统一为卡片化

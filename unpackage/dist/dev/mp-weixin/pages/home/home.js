@@ -1,91 +1,81 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const mock_mockData = require("../../mock/mock-data.js");
-const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   name: "Homepage",
   data() {
     return {
       babyInfo: {},
-      quickActions: [
-        {
-          id: "diary",
-          title: "写日记",
-          subtitle: "记录美好时光",
-          icon: "compose",
-          path: "/pages/diary/create-diary"
-        },
-        {
-          id: "quote",
-          title: "记语录",
-          subtitle: "童言稚语",
-          icon: "chat",
-          path: "/pages/diary/diary?tab=quote"
-        },
-        {
-          id: "growth",
-          title: "成长记录",
-          subtitle: "身高体重",
-          icon: "trending-up",
-          path: "/pages/growth/growth"
-        },
-        {
-          id: "report",
-          title: "AI报告",
-          subtitle: "智能分析",
-          icon: "staff",
-          path: "/pages/ai-report/ai-report"
-        }
-      ],
+      quickActions: [{
+        id: "diary",
+        title: "写日记",
+        subtitle: "记录美好时光",
+        icon: "/static/tabbar/diary-active.png",
+        // 使用设计稿中的图标
+        color: "#D4F7E8",
+        path: "/pages/diary/create-diary"
+      }, {
+        id: "quote",
+        title: "记语录",
+        subtitle: "童言稚语",
+        icon: "/static/tabbar/growth-active.png",
+        // 借用图标
+        color: "#E0F3FF",
+        path: "/pages/diary/diary?tab=quote"
+      }, {
+        id: "growth",
+        title: "成长记录",
+        subtitle: "身高体重",
+        icon: "/static/tabbar/ai-report-active.png",
+        // 借用图标
+        color: "#FFF6D1",
+        path: "/pages/growth/growth"
+      }, {
+        id: "report",
+        title: "AI报告",
+        subtitle: "智能分析",
+        icon: "/static/tabbar/profile-active.png",
+        // 借用图标
+        color: "#F0EAFE",
+        path: "/pages/ai-report/ai-report"
+      }],
       todayStats: {
         diaries: 2,
         quotes: 1,
         growth: 0
       },
-      recentActivities: [
-        {
-          id: 1,
-          title: "今天学会了新儿歌《小星星》",
-          time: "2024-01-15T10:30:00.000Z",
-          emoji: "🎵",
-          type: "diary"
-        },
-        {
-          id: 2,
-          title: '"妈妈，我长大了要当太阳"',
-          time: "2024-01-15T18:30:00.000Z",
-          emoji: "☀️",
-          type: "quote"
-        },
-        {
-          id: 3,
-          title: "身高测量：95.5cm",
-          time: "2024-01-15T09:00:00.000Z",
-          emoji: "📏",
-          type: "growth"
-        }
-      ]
+      recentActivities: [{
+        id: 1,
+        title: "今天学会了新儿歌《小星星》",
+        time: "2024-01-15T10:30:00.000Z",
+        icon: "/static/tabbar/diary.png",
+        bgColor: "#FFF0E1",
+        type: "diary"
+      }, {
+        id: 2,
+        title: "“妈妈，我长大了要当太阳”",
+        time: "2024-01-15T18:30:00.000Z",
+        icon: "/static/tabbar/growth.png",
+        bgColor: "#E0F3FF",
+        type: "quote"
+      }, {
+        id: 3,
+        title: "身高测量：95.5cm",
+        time: "2024-01-15T09:00:00.000Z",
+        icon: "/static/tabbar/ai-report.png",
+        bgColor: "#D4F7E8",
+        type: "growth"
+      }]
     };
   },
   onLoad() {
-    const originalConsoleError = console.error;
-    console.error = function(...args) {
-      if (args[0] && args[0].toString().includes("switchTab")) {
-        common_vendor.index.__f__("log", "at pages/home/home.vue:181", "=== switchTab Error Caught ===");
-        common_vendor.index.__f__("log", "at pages/home/home.vue:182", "Error details:", args);
-        console.trace("Error stack trace:");
-      }
-      originalConsoleError.apply(console, args);
-    };
     this.loadData();
   },
   methods: {
     loadData() {
-      this.babyInfo = { ...mock_mockData.mockBabyInfo };
-      this.calculateTodayStats();
-    },
-    calculateTodayStats() {
-      (/* @__PURE__ */ new Date()).toDateString();
+      this.babyInfo = {
+        ...mock_mockData.mockBabyInfo
+      };
     },
     getGreeting() {
       const hour = (/* @__PURE__ */ new Date()).getHours();
@@ -124,64 +114,34 @@ const _sfc_main = {
       const time = new Date(timeStr);
       const now = /* @__PURE__ */ new Date();
       const diff = now - time;
-      if (diff < 6e4)
-        return "刚刚";
-      if (diff < 36e5)
-        return `${Math.floor(diff / 6e4)}分钟前`;
-      if (diff < 864e5)
-        return `${Math.floor(diff / 36e5)}小时前`;
-      return `${Math.floor(diff / 864e5)}天前`;
-    },
-    getDefaultAvatar() {
-      return this.babyInfo.gender === "male" ? "/static/images/boy.svg" : "/static/images/girl.svg";
-    },
-    getActionIcon(actionId) {
-      const iconMap = {
-        diary: "/static/images/diary-icon.png",
-        quote: "/static/images/quote-icon.png",
-        growth: "/static/images/growth-icon.png",
-        report: "/static/images/report-icon.png"
-      };
-      return iconMap[actionId] || "/static/images/default-icon.png";
-    },
-    getActivityIcon(type) {
-      const iconMap = {
-        diary: "/static/images/diary-small.png",
-        quote: "/static/images/quote-small.png",
-        growth: "/static/images/growth-small.png"
-      };
-      return iconMap[type] || "/static/images/default-small.png";
+      const days = Math.floor(diff / 864e5);
+      if (days > 0)
+        return `${days}天前`;
+      const hours = Math.floor(diff / 36e5);
+      if (hours > 0)
+        return `${hours}小时前`;
+      const minutes = Math.floor(diff / 6e4);
+      if (minutes > 0)
+        return `${minutes}分钟前`;
+      return "刚刚";
     },
     navigateToAction(action) {
       if (!action || !action.path) {
-        common_vendor.index.__f__("error", "at pages/home/home.vue:270", "Invalid action:", action);
+        common_vendor.index.__f__("error", "at pages/home/home.vue:214", "Invalid action:", action);
         return;
       }
       const path = action.path;
       const tabBarPaths = [
+        "/pages/home/home",
         "/pages/diary/diary",
         "/pages/growth/growth",
         "/pages/ai-report/ai-report",
         "/pages/profile/profile"
       ];
       const basePath = path.split("?")[0];
-      let query = {};
-      if (path.indexOf("?") !== -1) {
-        const qs = path.split("?")[1];
-        qs.split("&").forEach((kv) => {
-          const parts = kv.split("=");
-          const k = parts[0];
-          const v = parts.length > 1 ? parts.slice(1).join("=") : "";
-          if (k) {
-            const key = decodeURIComponent(k);
-            const val = v ? decodeURIComponent(v) : "";
-            query[key] = val;
-          }
-        });
-      }
       if (tabBarPaths.includes(basePath)) {
-        if (query.tab) {
-          common_vendor.index.setStorageSync("diary_active_tab", query.tab);
+        if (path.includes("?tab=quote")) {
+          common_vendor.index.setStorageSync("diary_active_tab", "quote");
         }
         common_vendor.index.switchTab({
           url: basePath
@@ -193,26 +153,14 @@ const _sfc_main = {
       }
     },
     viewActivity(activity) {
-      switch (activity.type) {
-        case "diary":
-          common_vendor.index.switchTab({ url: "/pages/diary/diary" });
-          break;
-        case "quote":
-          common_vendor.index.switchTab({ url: "/pages/diary/diary" });
-          break;
-        case "growth":
-          common_vendor.index.switchTab({ url: "/pages/growth/growth" });
-          break;
-      }
-    },
-    navigateToStat(type) {
-      if (type === "diaries" || type === "quotes") {
+      const pageMap = {
+        diary: "/pages/diary/diary",
+        quote: "/pages/diary/diary",
+        growth: "/pages/growth/growth"
+      };
+      if (pageMap[activity.type]) {
         common_vendor.index.switchTab({
-          url: "/pages/diary/diary"
-        });
-      } else if (type === "growth") {
-        common_vendor.index.switchTab({
-          url: "/pages/growth/growth"
+          url: pageMap[activity.type]
         });
       }
     },
@@ -223,47 +171,66 @@ const _sfc_main = {
     }
   }
 };
+if (!Array) {
+  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
+  _easycom_uni_icons2();
+}
+const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
+if (!Math) {
+  _easycom_uni_icons();
+}
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: common_vendor.t($options.getGreeting()),
-    b: $data.babyInfo.avatar
-  }, $data.babyInfo.avatar ? {
-    c: $data.babyInfo.avatar
-  } : {
-    d: $options.getDefaultAvatar()
-  }, {
-    e: common_vendor.t($data.babyInfo.nickname || "小芝麻"),
-    f: common_vendor.t($options.formatAge($data.babyInfo.dob)),
-    g: common_assets._imports_0,
-    h: common_vendor.f($data.quickActions, (action, k0, i0) => {
+    b: $data.babyInfo.avatar || "/static/images/default-avatar.png",
+    c: common_vendor.t($data.babyInfo.nickname || "小芝麻"),
+    d: common_vendor.t($options.formatAge($data.babyInfo.dob)),
+    e: common_vendor.p({
+      type: "star-filled",
+      size: "20",
+      color: "#FFC94D"
+    }),
+    f: common_vendor.f($data.quickActions, (action, k0, i0) => {
       return {
-        a: $options.getActionIcon(action.id),
-        b: common_vendor.t(action.title),
-        c: common_vendor.t(action.subtitle),
+        a: common_vendor.t(action.title),
+        b: common_vendor.t(action.subtitle),
+        c: action.icon,
         d: action.id,
-        e: common_vendor.n(`action-${action.id}`),
+        e: action.color,
         f: common_vendor.o(($event) => $options.navigateToAction(action), action.id)
       };
     }),
-    i: common_assets._imports_1,
-    j: common_vendor.t($data.todayStats.diaries),
-    k: common_vendor.o(($event) => $options.navigateToStat("diaries")),
-    l: common_vendor.t($data.todayStats.quotes),
-    m: common_vendor.o(($event) => $options.navigateToStat("quotes")),
-    n: common_vendor.t($data.todayStats.growth),
-    o: common_vendor.o(($event) => $options.navigateToStat("growth")),
-    p: common_assets._imports_2,
-    q: common_vendor.f($data.recentActivities, (activity, k0, i0) => {
+    g: common_vendor.p({
+      type: "calendar",
+      size: "20",
+      color: "#8C8C8C"
+    }),
+    h: common_vendor.t($data.todayStats.diaries),
+    i: common_vendor.t($data.todayStats.quotes),
+    j: common_vendor.t($data.todayStats.growth),
+    k: common_vendor.p({
+      type: "notification",
+      size: "20",
+      color: "#8C8C8C"
+    }),
+    l: $data.recentActivities.length === 0
+  }, $data.recentActivities.length === 0 ? {} : {}, {
+    m: common_vendor.f($data.recentActivities, (activity, k0, i0) => {
       return {
-        a: $options.getActivityIcon(activity.type),
-        b: common_vendor.t(activity.title),
-        c: common_vendor.t($options.formatTime(activity.time)),
-        d: activity.id,
-        e: common_vendor.o(($event) => $options.viewActivity(activity), activity.id)
+        a: activity.icon,
+        b: activity.bgColor,
+        c: common_vendor.t(activity.title),
+        d: common_vendor.t($options.formatTime(activity.time)),
+        e: activity.id,
+        f: common_vendor.o(($event) => $options.viewActivity(activity), activity.id)
       };
     }),
-    r: common_assets._imports_3,
-    s: common_vendor.o((...args) => $options.enterMainApp && $options.enterMainApp(...args))
+    n: common_vendor.p({
+      type: "arrowright",
+      size: "20",
+      color: "#fff"
+    }),
+    o: common_vendor.o((...args) => $options.enterMainApp && $options.enterMainApp(...args))
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-07e72d3c"]]);
