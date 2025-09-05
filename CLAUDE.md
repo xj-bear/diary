@@ -69,6 +69,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 以上细节均以 doc/开发文档.md 与 doc/代码规范.md 为准，落地实现请先对齐这两份文档。
 
+## 数据库落地现状（2025-09-05）
+
+- 已落地 schema：babies/diaries/quotes/growth_records/growth_record_types/ai_reports/llm_models/prompts/ai_tasks/system_settings/users（见 uniCloud-aliyun/database）
+- 本地初始化：db_init.json 预置 growth_record_types 高/重与 system_settings 占位键
+- 统一约定：image_urls 数组；create_date 与 record_date 使用 timestamp
+- 清理：已删除误建 growth_records_types.schema.json，避免命名混淆
+- HBuilderX 操作：右键 db_init.json 创建表与数据；右键 database 目录上传 Schema；控制台核验集合与索引
+
 ## 平台与工具版本要点
 
 - HBuilderX >= 3.8.5（见 package.json engines）

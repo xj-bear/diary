@@ -1,0 +1,19 @@
+{
+  "bsonType": "object",
+  "required": ["baby_id", "title", "content", "report_type", "create_date"],
+  "permission": {"read": false, "create": false, "update": false, "delete": false},
+  "properties": {
+    "_id": {"description": "ID"},
+    "baby_id": {"bsonType": "string"},
+    "title": {"bsonType": "string", "maxLength": 200},
+    "content": {"bsonType": "string"},
+    "report_type": {"bsonType": "string"},
+    "source": {"bsonType": "string", "enum": ["manual", "system"], "defaultValue": "manual"},
+    "start_date": {"bsonType": "timestamp"},
+    "end_date": {"bsonType": "timestamp"},
+    "create_date": {"bsonType": "timestamp", "forceDefaultValue": {"$env": "now"}}
+  },
+  "indexes": {
+    "baby_date": {"fields": {"baby_id": 1, "create_date": -1}}
+  }
+}

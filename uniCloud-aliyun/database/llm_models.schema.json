@@ -1,0 +1,16 @@
+{
+  "bsonType": "object",
+  "required": ["name", "api_base_url", "model_name_internal"],
+  "permission": {"read": false, "create": false, "update": false, "delete": false},
+  "properties": {
+    "_id": {"description": "ID"},
+    "name": {"bsonType": "string", "maxLength": 64},
+    "api_base_url": {"bsonType": "string"},
+    "api_key_encrypted": {"bsonType": "string"},
+    "model_name_internal": {"bsonType": "string"},
+    "enabled": {"bsonType": "int", "defaultValue": 1}
+  },
+  "indexes": {
+    "uk_name": {"fields": {"name": 1}, "unique": true}
+  }
+}

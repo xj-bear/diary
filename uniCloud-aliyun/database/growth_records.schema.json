@@ -1,0 +1,20 @@
+{
+  "bsonType": "object",
+  "required": ["baby_id", "user_id", "record_date", "records"],
+  "permission": {"read": false, "create": false, "update": false, "delete": false},
+  "properties": {
+    "_id": {"description": "ID"},
+    "baby_id": {"bsonType": "string"},
+    "user_id": {"bsonType": "string"},
+    "record_date": {"bsonType": "timestamp"},
+    "records": {
+      "bsonType": "object",
+      "additionalProperties": {"bsonType": ["double", "int"]}
+    },
+    "create_date": {"bsonType": "timestamp", "forceDefaultValue": {"$env": "now"}}
+  },
+  "indexes": {
+    "baby_record_date": {"fields": {"baby_id": 1, "record_date": -1}},
+    "user_record_date": {"fields": {"user_id": 1, "record_date": -1}}
+  }
+}

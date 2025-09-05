@@ -1,0 +1,13 @@
+{
+  "bsonType": "object",
+  "required": ["key"],
+  "permission": {"read": false, "create": false, "update": false, "delete": false},
+  "properties": {
+    "_id": {"description": "ID"},
+    "key": {"bsonType": "string", "maxLength": 128},
+    "value": {"bsonType": ["object", "string", "int", "double", "bool", "array", "null"]}
+  },
+  "indexes": {
+    "uk_key": {"fields": {"key": 1}, "unique": true}
+  }
+}

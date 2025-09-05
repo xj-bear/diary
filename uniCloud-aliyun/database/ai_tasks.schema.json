@@ -1,0 +1,17 @@
+{
+  "bsonType": "object",
+  "required": ["task_key", "task_name", "handler_type"],
+  "permission": {"read": false, "create": false, "update": false, "delete": false},
+  "properties": {
+    "_id": {"description": "ID"},
+    "task_key": {"bsonType": "string", "maxLength": 64},
+    "task_name": {"bsonType": "string", "maxLength": 128},
+    "handler_type": {"bsonType": "string", "enum": ["DIRECT_LLM", "N8N", "DIFY"]},
+    "handler_config": {"bsonType": "object"},
+    "enabled": {"bsonType": "int", "defaultValue": 1}
+  },
+  "indexes": {
+    "uk_task_key": {"fields": {"task_key": 1}, "unique": true},
+    "enabled": {"fields": {"enabled": 1}}
+  }
+}

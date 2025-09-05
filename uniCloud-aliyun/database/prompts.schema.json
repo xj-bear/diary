@@ -1,0 +1,14 @@
+{
+  "bsonType": "object",
+  "required": ["name", "template"],
+  "permission": {"read": false, "create": false, "update": false, "delete": false},
+  "properties": {
+    "_id": {"description": "ID"},
+    "name": {"bsonType": "string", "maxLength": 64},
+    "template": {"bsonType": "string"},
+    "description": {"bsonType": "string"}
+  },
+  "indexes": {
+    "uk_name": {"fields": {"name": 1}, "unique": true}
+  }
+}

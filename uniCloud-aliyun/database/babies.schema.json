@@ -1,0 +1,25 @@
+{
+  "bsonType": "object",
+  "required": ["nickname", "owner_user_id"],
+  "permission": {
+    "read": false,
+    "create": false,
+    "update": false,
+    "delete": false
+  },
+  "properties": {
+    "_id": {"description": "ID"},
+    "nickname": {"bsonType": "string", "maxLength": 64},
+    "gender": {"bsonType": "int", "minimum": 0, "maximum": 2, "defaultValue": 0},
+    "dob": {"bsonType": "timestamp"},
+    "hobbies": {"bsonType": "array", "items": {"bsonType": "string"}},
+    "avatar": {"bsonType": "string"},
+    "owner_user_id": {"bsonType": "string"},
+    "authorized_users": {"bsonType": "array", "items": {"bsonType": "string"}},
+    "create_date": {"bsonType": "timestamp", "forceDefaultValue": {"$env": "now"}}
+  },
+  "indexes": {
+    "owner_date": {"fields": {"owner_user_id": 1, "create_date": -1}},
+    "auth_user": {"fields": {"authorized_users": 1}}
+  }
+}

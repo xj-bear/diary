@@ -147,7 +147,11 @@
 ## Part 2: 数据库构建 (Database Construction)
 
 - [ ] **2.1. 初始化uniCloud服务空间**
-- [ ] **2.2. 在uniCloud Web控制台创建数据库集合 (Collections)**
+- [x] **2.2. 在本地创建数据库 Schema 与初始化脚本**（2025-09-05 已完成）
+  - [x] 新增 schema：`babies`、`diaries`、`quotes`、`growth_records`、`growth_record_types`、`ai_reports`、`llm_models`、`prompts`、`ai_tasks`、`system_settings`、`users`
+  - [x] 更新 `db_init.json`：预置 `growth_record_types` 的 height/weight；`system_settings` 的占位键（不含密钥）
+  - [x] 清理误建：删除 `growth_records_types.schema.json`
+- [ ] **2.3. 在uniCloud Web控制台创建数据库集合 (Collections)**
   - [ ] `users` (用户信息)
   - [ ] `babies` (宝贝信息)
   - [ ] `diaries` (日记)
@@ -159,7 +163,7 @@
   - [ ] `prompts` (AI配置-提示词)
   - [ ] `ai_tasks` (AI配置-任务流)
   - [ ] `system_settings` (系统配置)
-- [ ] **2.3. 为核心集合添加初始数据**
+- [ ] **2.4. 为核心集合添加初始数据（控制台导入或右键 db_init.json）**
   - [ ] 在 `growth_record_types` 中添加“身高(height)”和“体重(weight)”的默认记录项。
   - [ ] 在 `system_settings` 中添加 `lsky_pro_endpoint` 和 `lsky_pro_token` 的配置项（值可先为空）。
 

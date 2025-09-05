@@ -1,12 +1,32 @@
-// 在本文件中可配置云数据库初始化，数据格式见：https://uniapp.dcloud.io/uniCloud/hellodb?id=db-init
-// 编写完毕后对本文件点右键，可按配置规则创建表和添加数据
 {
-	"opendb-device":{},
-	"opendb-open-data":{},
-	"opendb-verify-codes":{},
-	"uni-id-device":{},
-	"uni-id-log":{},
-	"uni-id-permissions":{},
-	"uni-id-roles":{},
-	"uni-id-users":{}
+  "opendb-device": {},
+  "opendb-open-data": {},
+  "opendb-verify-codes": {},
+  "uni-id-device": {},
+  "uni-id-log": {},
+  "uni-id-permissions": {},
+  "uni-id-roles": {},
+  "uni-id-users": {},
+  "babies": {},
+  "diaries": {},
+  "quotes": {},
+  "growth_records": {},
+  "growth_record_types": {
+    "data": [
+      {"key": "height", "label": "身高", "unit": "cm", "input_type": "number", "sort_order": 10, "active": 1},
+      {"key": "weight", "label": "体重", "unit": "kg", "input_type": "number", "sort_order": 20, "active": 1}
+    ]
+  },
+  "ai_reports": {},
+  "llm_models": {},
+  "prompts": {},
+  "ai_tasks": {},
+  "system_settings": {
+    "data": [
+      {"key": "lsky_pro_endpoint", "value": ""},
+      {"key": "lsky_pro_token", "value": ""},
+      {"key": "enableImageApi", "value": false},
+      {"key": "shareImageCleanupDelayMs", "value": 60000}
+    ]
+  }
 }
