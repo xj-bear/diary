@@ -6,38 +6,37 @@
       <text class="empty-tip">点击右下角的 + 号开始记录吧</text>
     </view>
     
-    <uni-swipe-action v-else>
-      <uni-swipe-action-item
+    <view v-else>
+      <view
         v-for="(diary, index) in diaries"
         :key="diary._id"
-        :right-options="rightOptions"
-        @click="onSwipeClick($event, diary, index)"
+        class="diary-item"
+        @click="viewDiary(diary)"
+        @longpress="showActionMenu(diary, index)"
       >
-        <view class="diary-item" @click="viewDiary(diary)">
-          <view class="diary-date">{{ formatDate(diary.create_date) }}</view>
-          <view class="diary-content">
-            <view class="diary-text">{{ diary.content }}</view>
-            <view v-if="diary.image_urls && diary.image_urls.length > 0" class="diary-images">
-              <image 
-                v-for="(url, imgIndex) in diary.image_urls.slice(0, 3)"
-                :key="imgIndex"
-                :src="url" lazy-load
-                class="diary-image"
-                mode="aspectFill"
-                @click.stop="previewImage(url, diary.image_urls)"
-              />
-              <view v-if="diary.image_urls.length > 3" class="more-images">
-                +{{ diary.image_urls.length - 3 }}
-              </view>
+        <view class="diary-date">{{ formatDate(diary.create_date) }}</view>
+        <view class="diary-content">
+          <view class="diary-text">{{ diary.content }}</view>
+          <view v-if="diary.image_urls && diary.image_urls.length > 0" class="diary-images">
+            <image 
+              v-for="(url, imgIndex) in diary.image_urls.slice(0, 3)"
+              :key="imgIndex"
+              :src="url" lazy-load
+              class="diary-image"
+              mode="aspectFill"
+              @click.stop="previewImage(url, diary.image_urls)"
+            />
+            <view v-if="diary.image_urls.length > 3" class="more-images">
+              +{{ diary.image_urls.length - 3 }}
             </view>
           </view>
-          <view class="diary-meta">
-            <text class="diary-source">{{ diary.source === 'manual' ? '手动记录' : '自动导入' }}</text>
-            <text class="diary-time">{{ formatTime(diary.create_date) }}</text>
-          </view>
         </view>
-      </uni-swipe-action-item>
-    </uni-swipe-action>
+        <view class="diary-meta">
+          <text class="diary-source">{{ diary.source === 'manual' ? '手动记录' : '自动导入' }}</text>
+          <text class="diary-time">{{ formatTime(diary.create_date) }}</text>
+        </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -52,45 +51,27 @@ export default {
   },
   data() {
     return {
-      rightOptions: [
-        {
-          text: '修改',
-          style: {
-            backgroundColor: '#007aff',
-            color: '#fff'
-          }
-        },
-        {
-          text: '删除',
-          style: {
-            backgroundColor: '#dd524d',
-            color: '#fff'
-          }
-        },
-        {
-          text: 'AI总结',
-          style: {
-            backgroundColor: '#3cc51f',
-            color: '#fff'
-          }
-        }
-      ]
+      actionMenuItems: ['修改', '删除', 'AI总结']
     }
   },
   methods: {
-    onSwipeClick(e, diary, index) {
-      const { index: optionIndex } = e
-      
-      if (optionIndex === 0) {
-        // 修改
-        this.$emit('edit', diary)
-      } else if (optionIndex === 1) {
-        // 删除
-        this.$emit('delete', diary)
-      } else if (optionIndex === 2) {
-        // AI总结
-        this.$emit('ai-summary', diary)
-      }
+    showActionMenu(diary, index) {
+      uni.showActionSheet({
+        itemList: this.actionMenuItems,
+        success: (res) => {
+          const actionIndex = res.tapIndex
+          if (actionIndex === 0) {
+            // 修改
+            this.$emit('edit', diary)
+          } else if (actionIndex === 1) {
+            // 删除
+            this.$emit('delete', diary)
+          } else if (actionIndex === 2) {
+            // AI总结
+            this.$emit('ai-summary', diary)
+          }
+        }
+      })
     },
     
     viewDiary(diary) {

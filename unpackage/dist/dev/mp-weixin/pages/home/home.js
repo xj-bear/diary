@@ -70,8 +70,8 @@ const _sfc_main = {
     const originalConsoleError = console.error;
     console.error = function(...args) {
       if (args[0] && args[0].toString().includes("switchTab")) {
-        common_vendor.index.__f__("log", "at pages/home/home.vue:209", "=== switchTab Error Caught ===");
-        common_vendor.index.__f__("log", "at pages/home/home.vue:210", "Error details:", args);
+        common_vendor.index.__f__("log", "at pages/home/home.vue:210", "=== switchTab Error Caught ===");
+        common_vendor.index.__f__("log", "at pages/home/home.vue:211", "Error details:", args);
         console.trace("Error stack trace:");
       }
       originalConsoleError.apply(console, args);
@@ -136,7 +136,7 @@ const _sfc_main = {
     },
     navigateToAction(action) {
       if (!action || !action.path) {
-        common_vendor.index.__f__("error", "at pages/home/home.vue:279", "Invalid action:", action);
+        common_vendor.index.__f__("error", "at pages/home/home.vue:280", "Invalid action:", action);
         return;
       }
       const path = action.path;
@@ -148,9 +148,24 @@ const _sfc_main = {
       ];
       const basePath = path.split("?")[0];
       if (tabBarPaths.includes(basePath)) {
-        common_vendor.index.switchTab({
-          url: basePath
-        });
+        if (path.includes("?")) {
+          const params = new URLSearchParams(path.split("?")[1]);
+          const tab = params.get("tab");
+          if (tab) {
+            common_vendor.index.setStorageSync("diary_active_tab", tab);
+            common_vendor.index.switchTab({
+              url: basePath
+            });
+          } else {
+            common_vendor.index.switchTab({
+              url: basePath
+            });
+          }
+        } else {
+          common_vendor.index.switchTab({
+            url: path
+          });
+        }
       } else {
         common_vendor.index.navigateTo({
           url: path

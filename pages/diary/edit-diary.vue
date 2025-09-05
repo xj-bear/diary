@@ -60,11 +60,12 @@
           <text class="info-value">{{ source === 'manual' ? '手动记录' : '自动导入' }}</text>
         </view>
       </view>
-    <view class="tools">
-      <button class="action-btn" @click="toggleEdit" v-if="readonly">
-        <uni-icons type="compose" size="18" color="#FF6B6B" />
-        编辑
-      </button>
+      <view class="tools">
+        <button class="action-btn" @click="toggleEdit" v-if="readonly">
+          <uni-icons type="compose" size="18" color="#FF6B6B" />
+          编辑
+        </button>
+      </view>
     </view>
 
     <!-- 底部操作栏 -->
@@ -306,12 +307,15 @@ export default {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20rpx;
+  max-width: 100%;
+  overflow: hidden;
 }
 
 .image-item {
   position: relative;
-  width: 200rpx;
+  width: 100%;
   height: 200rpx;
+  max-width: 200rpx;
 }
 
 .preview-image {

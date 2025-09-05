@@ -27,6 +27,9 @@ const _sfc_main = {
     this.loadDiary();
   },
   methods: {
+    toggleEdit() {
+      this.readonly = false;
+    },
     loadDiary() {
       const diary = mock_mockData.mockDiaries.find((d) => d._id === this.diaryId);
       if (diary) {
@@ -57,7 +60,7 @@ const _sfc_main = {
           this.images.push(...res.tempFilePaths);
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/diary/edit-diary.vue:144", "选择图片失败:", err);
+          common_vendor.index.__f__("error", "at pages/diary/edit-diary.vue:153", "选择图片失败:", err);
           common_vendor.index.showToast({
             title: "选择图片失败",
             icon: "none"
@@ -104,7 +107,7 @@ const _sfc_main = {
         image_urls: [...this.images],
         update_date: (/* @__PURE__ */ new Date()).toISOString()
       };
-      common_vendor.index.__f__("log", "at pages/diary/edit-diary.vue:199", "更新日记:", updatedDiary);
+      common_vendor.index.__f__("log", "at pages/diary/edit-diary.vue:208", "更新日记:", updatedDiary);
       common_vendor.index.showToast({
         title: "保存成功",
         icon: "success",
@@ -179,13 +182,21 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     n: common_vendor.o((...args) => $options.selectImages && $options.selectImages(...args))
   } : {}) : {}, {
     o: common_vendor.t($options.formatDateTime($data.createDate)),
-    p: common_vendor.t($data.source === "manual" ? "手动记录" : "自动导入")
-  }), {
-    q: !$data.readonly
+    p: common_vendor.t($data.source === "manual" ? "手动记录" : "自动导入"),
+    q: $data.readonly
+  }, $data.readonly ? {
+    r: common_vendor.p({
+      type: "compose",
+      size: "18",
+      color: "#FF6B6B"
+    }),
+    s: common_vendor.o((...args) => $options.toggleEdit && $options.toggleEdit(...args))
+  } : {}), {
+    t: !$data.readonly
   }, !$data.readonly ? {
-    r: common_vendor.o((...args) => $options.cancel && $options.cancel(...args)),
-    s: !$options.canSave,
-    t: common_vendor.o((...args) => $options.saveDiary && $options.saveDiary(...args))
+    v: common_vendor.o((...args) => $options.cancel && $options.cancel(...args)),
+    w: !$options.canSave,
+    x: common_vendor.o((...args) => $options.saveDiary && $options.saveDiary(...args))
   } : {});
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-d3d8c9b1"]]);

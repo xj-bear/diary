@@ -37,6 +37,8 @@
               </view>
             </view>
             <view class="chart-plot">
+              <!-- 平滑线图 -->
+              <view class="smooth-line" :style="getSmoothLineStyle()"></view>
               <view 
                 v-for="(point, index) in chartData"
                 :key="index"
@@ -185,6 +187,46 @@ export default {
       }
     },
     
+    getSmoothLineStyle() {
+      if (this.chartData.length < 2) return { display: 'none' }
+      
+      const values = this.chartData.map(d => d.value)
+      const min = Math.min(...values)
+      const max = Math.max(...values)
+      const range = max - min || 1
+      
+      // 生成平滑曲线的路径
+      let path = ''
+      this.chartData.forEach((point, index) => {
+        const xPercent = this.chartData.length > 1 ? (index / (this.chartData.length - 1)) * 100 : 50
+        const yPercent = range > 0 ? ((point.value - min) / range) * 80 + 10 : 50
+        
+        const x = xPercent
+        const y = 100 - yPercent // 转换为SVG坐标系
+        
+        if (index === 0) {
+          path += `M ${x} ${y}`
+        } else {
+          // 使用二次贝塞尔曲线创建平滑效果
+          const prevX = this.chartData.length > 1 ? ((index - 1) / (this.chartData.length - 1)) * 100 : 50
+          const controlX = (prevX + x) / 2
+          path += ` Q ${controlX} ${y} ${x} ${y}`
+        }
+      })
+      
+      return {
+        background: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='${path}' stroke='%236C5CE7' stroke-width='2' fill='none'/></svg>")`,
+        backgroundSize: '100% 100%',
+        backgroundRepeat: 'no-repeat',
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        pointerEvents: 'none'
+      }
+    },
+    
     formatXAxisDate(dateStr) {
       const date = new Date(dateStr)
       return `${date.getMonth() + 1}/${date.getDate()}`
@@ -232,32 +274,48 @@ export default {
   display: flex;
   margin-bottom: 30rpx;
   background: linear-gradient(135deg, #f8f9ff, #e8f4fd);
-  border-radius: 16rpx;
-  padding: 8rpx;
+  border-radius: 12rpx;
+  padding: 0;
   box-shadow: inset 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  width: 100%;
+  overflow: hidden;
 }
 
 .chart-tab {
   flex: 1;
   text-align: center;
-  padding: 20rpx;
-  font-size: 28rpx;
+  padding: 16rpx 8rpx;
+  font-size: 24rpx;
   color: #666;
-  border-radius: 12rpx;
+  border-radius: 0;
   transition: all 0.3s ease;
   position: relative;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0;
+}
+
+.chart-tab:first-child {
+  border-radius: 12rpx 0 0 12rpx;
+}
+
+.chart-tab:last-child {
+  border-radius: 0 12rpx 12rpx 0;
 }
 
 .chart-tab.active {
-  background: linear-gradient(135deg, #4ECDC4, #44A08D);
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
   color: #fff;
   font-weight: bold;
   transform: scale(1.02);
-  box-shadow: 0 4rpx 16rpx rgba(78, 205, 196, 0.3);
+  box-shadow: 0 4rpx 16rpx rgba(108, 92, 231, 0.3);
 }
 
 .chart-content {
   margin-bottom: 30rpx;
+  width: 100%;
 }
 
 .mock-chart {
@@ -303,13 +361,24 @@ export default {
   border-bottom: 2rpx solid #e0e0e0;
 }
 
+.smooth-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
 .data-point {
   position: absolute;
   width: 12rpx;
   height: 12rpx;
-  background-color: #3cc51f;
+  background-color: #6C5CE7;
   border-radius: 50%;
   transform: translate(-50%, 50%);
+  border: 2rpx solid #fff;
+  box-shadow: 0 2rpx 8rpx rgba(108, 92, 231, 0.3);
 }
 
 .point-value {
@@ -342,10 +411,11 @@ export default {
   display: flex;
   justify-content: space-around;
   background: linear-gradient(135deg, #fff5f5, #f0f9ff);
-  border-radius: 20rpx;
+  border-radius: 12rpx;
   padding: 30rpx 20rpx;
   margin-top: 30rpx;
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
+  width: 100%;
 }
 
 .stat-item {

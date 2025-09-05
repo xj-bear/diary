@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const mock_mockData = require("../../mock/mock-data.js");
+const common_assets = require("../../common/assets.js");
 const GrowthForm = () => "./components/growth-form.js";
 const GrowthChart = () => "./components/growth-chart.js";
 const _sfc_main = {
@@ -13,23 +14,20 @@ const _sfc_main = {
     return {
       recordTypes: [],
       records: [],
-      rightOptions: [
-        {
-          text: "修改",
-          style: {
-            backgroundColor: "#007aff",
-            color: "#fff"
-          }
-        },
-        {
-          text: "删除",
-          style: {
-            backgroundColor: "#dd524d",
-            color: "#fff"
-          }
-        }
-      ]
+      chartView: "line",
+      // 'line' or 'bar'
+      sortOrder: "desc"
+      // 'asc' or 'desc'
     };
+  },
+  computed: {
+    sortedRecords() {
+      return [...this.records].sort((a, b) => {
+        const dateA = new Date(a.record_date);
+        const dateB = new Date(b.record_date);
+        return this.sortOrder === "desc" ? dateB - dateA : dateA - dateB;
+      });
+    }
   },
   onLoad() {
     this.loadMockData();
@@ -60,14 +58,34 @@ const _sfc_main = {
         icon: "success"
       });
     },
-    onSwipeClick(e) {
-      const { index, content } = e;
-      const record = this.records[content.index];
-      if (index === 0) {
-        this.editRecord(record);
-      } else if (index === 1) {
-        this.deleteRecord(record);
-      }
+    toggleChartView() {
+      this.chartView = this.chartView === "line" ? "bar" : "line";
+    },
+    toggleSortOrder() {
+      this.sortOrder = this.sortOrder === "desc" ? "asc" : "desc";
+    },
+    showRecordMenu(record, index) {
+      common_vendor.index.showActionSheet({
+        itemList: ["查看详情", "编辑", "删除"],
+        success: (res) => {
+          const actionIndex = res.tapIndex;
+          if (actionIndex === 0) {
+            this.viewRecord(record);
+          } else if (actionIndex === 1) {
+            this.editRecord(record);
+          } else if (actionIndex === 2) {
+            this.deleteRecord(record);
+          }
+        }
+      });
+    },
+    viewRecord(record) {
+      common_vendor.index.showModal({
+        title: "记录详情",
+        content: `日期：${this.formatDate(record.record_date)}
+${Object.entries(record.records).map(([key, value]) => `${this.getTypeLabelByKey(key)}: ${value}${this.getTypeUnitByKey(key)}`).join("\n")}`,
+        showCancel: false
+      });
     },
     editRecord(record) {
       common_vendor.index.showToast({
@@ -104,45 +122,87 @@ const _sfc_main = {
     getTypeUnitByKey(key) {
       const type = this.recordTypes.find((t) => t.key === key);
       return type ? type.unit : "";
+    },
+    getMetricEmoji(key) {
+      const emojiMap = {
+        height: "📏",
+        weight: "⚖️",
+        head_circumference: "🎯",
+        teeth: "🦷"
+      };
+      return emojiMap[key] || "📊";
+    },
+    formatTime(dateStr) {
+      const date = new Date(dateStr);
+      return `${String(date.getHours()).padStart(2, "0")}:${String(date.getMinutes()).padStart(2, "0")}`;
     }
   }
 };
 if (!Array) {
+  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
   const _component_growth_form = common_vendor.resolveComponent("growth-form");
   const _component_growth_chart = common_vendor.resolveComponent("growth-chart");
-  const _component_uni_swipe_action_item = common_vendor.resolveComponent("uni-swipe-action-item");
-  (_component_growth_form + _component_growth_chart + _component_uni_swipe_action_item)();
+  (_easycom_uni_icons2 + _component_growth_form + _component_growth_chart)();
+}
+const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
+if (!Math) {
+  _easycom_uni_icons();
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
-  return {
-    a: common_vendor.o($options.saveRecord),
-    b: common_vendor.p({
-      ["record-types"]: $data.recordTypes
+  return common_vendor.e({
+    a: common_vendor.p({
+      type: "plus",
+      size: "20",
+      color: "#fff"
     }),
+    b: common_vendor.o($options.saveRecord),
     c: common_vendor.p({
-      records: $data.records,
       ["record-types"]: $data.recordTypes
     }),
-    d: common_vendor.f($data.records, (record, k0, i0) => {
-      return {
-        a: common_vendor.t($options.formatDate(record.record_date)),
-        b: common_vendor.f(record.records, (value, key, i1) => {
-          return {
-            a: common_vendor.t($options.getTypeLabelByKey(key)),
-            b: common_vendor.t(value),
-            c: common_vendor.t($options.getTypeUnitByKey(key)),
-            d: key
-          };
-        }),
-        c: record._id,
-        d: common_vendor.o($options.onSwipeClick, record._id),
-        e: "2b0049fa-2-" + i0
-      };
+    d: common_vendor.p({
+      type: "trending-up",
+      size: "20",
+      color: "#fff"
     }),
     e: common_vendor.p({
-      ["right-options"]: $data.rightOptions
+      records: $data.records,
+      ["record-types"]: $data.recordTypes,
+      ["view-type"]: $data.chartView
+    }),
+    f: common_vendor.p({
+      type: "list",
+      size: "20",
+      color: "#fff"
+    }),
+    g: common_vendor.p({
+      type: $data.sortOrder === "desc" ? "arrowdown" : "arrowup",
+      size: "16",
+      color: "#666"
+    }),
+    h: common_vendor.o((...args) => $options.toggleSortOrder && $options.toggleSortOrder(...args)),
+    i: $data.records.length === 0
+  }, $data.records.length === 0 ? {
+    j: common_assets._imports_0
+  } : {
+    k: common_vendor.f($options.sortedRecords, (record, index, i0) => {
+      return {
+        a: common_vendor.t($options.formatDate(record.record_date)),
+        b: common_vendor.t($options.formatTime(record.record_date)),
+        c: common_vendor.f(record.records, (value, key, i1) => {
+          return {
+            a: common_vendor.t($options.getMetricEmoji(key)),
+            b: common_vendor.t($options.getTypeLabelByKey(key)),
+            c: common_vendor.t(value),
+            d: common_vendor.t($options.getTypeUnitByKey(key)),
+            e: key
+          };
+        }),
+        d: record._id,
+        e: common_vendor.o(($event) => $options.viewRecord(record), record._id),
+        f: common_vendor.o(($event) => $options.showRecordMenu(record, index), record._id)
+      };
     })
-  };
+  });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-2b0049fa"]]);
 wx.createPage(MiniProgramPage);

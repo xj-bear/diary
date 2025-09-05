@@ -71,8 +71,20 @@ export default {
       quotes: []
     }
   },
-  onLoad() {
+  onLoad(options) {
+    // 处理从首页跳转过来的tab参数
+    if (options && options.tab) {
+      this.activeTab = options.tab
+    }
     this.loadMockData()
+  },
+  onShow() {
+    // 检查是否有存储的tab参数
+    const storedTab = uni.getStorageSync('diary_active_tab')
+    if (storedTab) {
+      this.activeTab = storedTab
+      uni.removeStorageSync('diary_active_tab')
+    }
   },
   methods: {
     
@@ -127,7 +139,7 @@ export default {
       this.quotes.unshift({
         _id: 'quote_' + Date.now(),
         content: quote.content,
-        image_url: quote.image_url,
+        image_urls: quote.image_urls || [],
         create_date: new Date().toISOString()
       })
       uni.showToast({

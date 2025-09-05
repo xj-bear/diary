@@ -8,46 +8,87 @@
     </view>
 
 
-    <!-- 数据录入区 -->
-    <view class="input-section">
-      <view class="section-title">成长记录</view>
+    <!-- 快速录入卡片 -->
+    <view class="input-card">
+      <view class="card-header">
+        <view class="card-title">
+          <view class="title-icon">
+            <uni-icons type="plus" size="20" color="#fff" />
+          </view>
+          <text>快速记录</text>
+        </view>
+      </view>
       <growth-form 
         :record-types="recordTypes"
         @save="saveRecord"
       />
     </view>
 
-    <!-- 成长曲线图区 -->
-    <view class="chart-section">
-      <view class="section-title">成长曲线</view>
-      <growth-chart :records="records" :record-types="recordTypes" />
+    <!-- 成长趋势卡片 -->
+    <view class="chart-card">
+      <view class="card-header">
+        <view class="card-title">
+          <view class="title-icon">
+            <uni-icons type="trending-up" size="20" color="#fff" />
+          </view>
+          <text>成长趋势</text>
+        </view>
+      </view>
+      <view class="chart-container">
+        <growth-chart :records="records" :record-types="recordTypes" :view-type="chartView" />
+      </view>
     </view>
 
-    <!-- 历史记录列表 -->
-    <view class="history-section">
-      <view class="section-title">历史记录</view>
-      <view class="history-list">
-        <uni-swipe-action>
-        <uni-swipe-action-item
-          v-for="record in records"
+    <!-- 历史记录卡片 -->
+    <view class="history-card">
+      <view class="card-header">
+        <view class="card-title">
+          <view class="title-icon">
+            <uni-icons type="list" size="20" color="#fff" />
+          </view>
+          <text>历史记录</text>
+        </view>
+        <view class="card-actions">
+          <button class="action-btn" @click="toggleSortOrder">
+            <uni-icons :type="sortOrder === 'desc' ? 'arrowdown' : 'arrowup'" size="16" color="#666" />
+          </button>
+        </view>
+      </view>
+      
+      <view v-if="records.length === 0" class="empty-state">
+        <image src="/static/images/empty.png" class="empty-image" />
+        <text class="empty-text">还没有成长记录</text>
+        <text class="empty-tip">开始记录宝贝的成长数据吧</text>
+      </view>
+      
+      <view v-else class="history-list">
+        <view
+          v-for="(record, index) in sortedRecords"
           :key="record._id"
-          :right-options="rightOptions"
-          @click="onSwipeClick"
+          class="record-item"
+          @click="viewRecord(record)"
+          @longpress="showRecordMenu(record, index)"
         >
-          <view class="record-item">
+          <view class="record-header">
             <view class="record-date">{{ formatDate(record.record_date) }}</view>
-            <view class="record-details">
-              <text 
-                v-for="(value, key) in record.records" 
-                :key="key"
-                class="record-detail"
-              >
-                {{ getTypeLabelByKey(key) }}: {{ value }}{{ getTypeUnitByKey(key) }}
-              </text>
+            <view class="record-time">{{ formatTime(record.record_date) }}</view>
+          </view>
+          <view class="record-content">
+            <view 
+              v-for="(value, key) in record.records" 
+              :key="key"
+              class="record-metric"
+            >
+              <view class="metric-icon">
+                <text class="metric-emoji">{{ getMetricEmoji(key) }}</text>
+              </view>
+              <view class="metric-info">
+                <text class="metric-label">{{ getTypeLabelByKey(key) }}</text>
+                <text class="metric-value">{{ value }}{{ getTypeUnitByKey(key) }}</text>
+              </view>
             </view>
           </view>
-        </uni-swipe-action-item>
-        </uni-swipe-action>
+        </view>
       </view>
     </view>
   </view>
@@ -68,22 +109,17 @@ export default {
     return {
       recordTypes: [],
       records: [],
-      rightOptions: [
-        {
-          text: '修改',
-          style: {
-            backgroundColor: '#007aff',
-            color: '#fff'
-          }
-        },
-        {
-          text: '删除',
-          style: {
-            backgroundColor: '#dd524d',
-            color: '#fff'
-          }
-        }
-      ]
+      chartView: 'line', // 'line' or 'bar'
+      sortOrder: 'desc' // 'asc' or 'desc'
+    }
+  },
+  computed: {
+    sortedRecords() {
+      return [...this.records].sort((a, b) => {
+        const dateA = new Date(a.record_date)
+        const dateB = new Date(b.record_date)
+        return this.sortOrder === 'desc' ? dateB - dateA : dateA - dateB
+      })
     }
   },
   onLoad() {
@@ -122,17 +158,37 @@ export default {
       })
     },
     
-    onSwipeClick(e) {
-      const { index, content } = e
-      const record = this.records[content.index]
-      
-      if (index === 0) {
-        // 修改
-        this.editRecord(record)
-      } else if (index === 1) {
-        // 删除
-        this.deleteRecord(record)
-      }
+    toggleChartView() {
+      this.chartView = this.chartView === 'line' ? 'bar' : 'line'
+    },
+    
+    toggleSortOrder() {
+      this.sortOrder = this.sortOrder === 'desc' ? 'asc' : 'desc'
+    },
+    
+    showRecordMenu(record, index) {
+      uni.showActionSheet({
+        itemList: ['查看详情', '编辑', '删除'],
+        success: (res) => {
+          const actionIndex = res.tapIndex
+          if (actionIndex === 0) {
+            this.viewRecord(record)
+          } else if (actionIndex === 1) {
+            this.editRecord(record)
+          } else if (actionIndex === 2) {
+            this.deleteRecord(record)
+          }
+        }
+      })
+    },
+    
+    viewRecord(record) {
+      // 查看记录详情
+      uni.showModal({
+        title: '记录详情',
+        content: `日期：${this.formatDate(record.record_date)}\n${Object.entries(record.records).map(([key, value]) => `${this.getTypeLabelByKey(key)}: ${value}${this.getTypeUnitByKey(key)}`).join('\n')}`,
+        showCancel: false
+      })
     },
     
     editRecord(record) {
@@ -174,6 +230,21 @@ export default {
     getTypeUnitByKey(key) {
       const type = this.recordTypes.find(t => t.key === key)
       return type ? type.unit : ''
+    },
+    
+    getMetricEmoji(key) {
+      const emojiMap = {
+        height: '📏',
+        weight: '⚖️',
+        head_circumference: '🎯',
+        teeth: '🦷'
+      }
+      return emojiMap[key] || '📊'
+    },
+    
+    formatTime(dateStr) {
+      const date = new Date(dateStr)
+      return `${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}`
     }
   }
 }
@@ -240,182 +311,283 @@ export default {
 
 /* 页面头部 */
 .page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20rpx 10rpx;
+  margin-bottom: 30rpx;
   position: relative;
   z-index: 1;
+}
+
+.header-content {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  padding: 40rpx;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  position: relative;
+  overflow: hidden;
+}
+
+.header-content::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6rpx;
+  background: linear-gradient(135deg, #FF6B6B, #4ECDC4, #FFB800);
+}
+
+.header-title {
+  flex: 1;
+}
+
+.title-text {
+  display: block;
+  font-size: 48rpx;
+  font-weight: bold;
+  color: #333;
+  margin-bottom: 8rpx;
+}
+
+.title-subtitle {
+  display: block;
+  font-size: 28rpx;
+  color: #666;
+}
+
+.header-stats {
+  display: flex;
+  gap: 20rpx;
+}
+
+.stat-item {
+  text-align: center;
+}
+
+.stat-number {
+  display: block;
+  font-size: 36rpx;
+  font-weight: bold;
+  color: #FF6B6B;
+}
+
+.stat-label {
+  display: block;
+  font-size: 24rpx;
+  color: #999;
+}
+
+/* 移除左右分栏布局 */
+
+/* 卡片通用样式 */
+.input-card,
+.chart-card,
+.history-card {
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  margin-bottom: 30rpx;
+  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.08);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(108, 92, 231, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.input-card::before,
+.chart-card::before,
+.history-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8rpx;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 0 20rpx;
+  border-bottom: 1px solid rgba(240, 240, 240, 0.8);
   margin-bottom: 20rpx;
 }
 
-.home-btn {
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 40rpx;
-  background: rgba(255, 255, 255, 0.2);
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #333;
+}
+
+.title-icon {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 12rpx;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.card-actions {
+  display: flex;
+  gap: 10rpx;
+}
+
+.action-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 30rpx;
+  background: rgba(240, 240, 240, 0.8);
+  border: none;
   display: flex;
   align-items: center;
   justify-content: center;
   transition: all 0.3s ease;
 }
 
-.home-btn:active {
+.action-btn:active {
   transform: scale(0.95);
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(200, 200, 200, 0.8);
 }
 
-.page-title {
-  font-size: 36rpx;
-  font-weight: bold;
-  color: #fff;
-  text-shadow: 0 2rpx 4rpx rgba(0, 0, 0, 0.2);
+.chart-container {
+  padding: 20rpx 40rpx 40rpx;
+  min-height: 400rpx;
 }
 
-.placeholder {
-  width: 80rpx;
-}
-
-.section-title {
-  font-size: 36rpx;
-  font-weight: bold;
-  color: #333;
-  margin-bottom: 20rpx;
+/* 空状态 */
+.empty-state {
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 15rpx;
-  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.1);
-  position: relative;
-  z-index: 1;
+  justify-content: center;
+  padding: 80rpx 40rpx;
+  text-align: center;
 }
 
-.section-title::before {
-  content: '';
-  width: 6rpx;
-  height: 36rpx;
-  background: linear-gradient(135deg, #FFB800, #FFD93D);
-  border-radius: 3rpx;
+.empty-image {
+  width: 200rpx;
+  height: 200rpx;
+  margin-bottom: 30rpx;
+  opacity: 0.6;
 }
 
-.input-section,
-.chart-section,
-.history-section {
-  margin-bottom: 40rpx;
-  position: relative;
-  z-index: 1;
+.empty-text {
+  font-size: 32rpx;
+  color: #666;
+  margin-bottom: 15rpx;
 }
 
-.input-section {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 24rpx;
-  padding: 40rpx;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
-  position: relative;
-  overflow: hidden;
+.empty-tip {
+  font-size: 28rpx;
+  color: #999;
 }
 
-.input-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 6rpx;
-  background: linear-gradient(135deg, #FFB800, #FFD93D);
-}
-
-.chart-section {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 24rpx;
-  padding: 40rpx;
-  min-height: 450rpx;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
-  position: relative;
-  overflow: hidden;
-}
-
-.chart-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 6rpx;
-  background: linear-gradient(135deg, #4ECDC4, #44A08D);
-}
-
-.history-section {
-  background: rgba(255, 255, 255, 0.95);
-  border-radius: 24rpx;
-  overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
-  position: relative;
-}
-
-.history-section::before {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 6rpx;
-  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
-}
-
+/* 历史记录列表 */
 .history-list {
-  padding: 0 30rpx;
+  padding: 0;
 }
 
 .record-item {
-  padding: 40rpx;
+  padding: 32rpx;
   border-bottom: 1px solid rgba(240, 240, 240, 0.8);
   transition: all 0.3s ease;
   position: relative;
-}
-
-.record-item:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.5);
+  margin-bottom: 16rpx;
+  border-radius: 16rpx;
+  border: 1px solid rgba(108, 92, 231, 0.1);
 }
 
 .record-item:last-child {
   border-bottom: none;
 }
 
+.record-item:active {
+  background: rgba(240, 240, 240, 0.5);
+}
+
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 20rpx;
+}
+
 .record-date {
   font-size: 32rpx;
   font-weight: bold;
   color: #333;
-  margin-bottom: 15rpx;
-  position: relative;
 }
 
-.record-date::after {
-  content: '';
-  position: absolute;
-  bottom: -8rpx;
-  left: 0;
-  width: 50rpx;
-  height: 3rpx;
-  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
-  border-radius: 2rpx;
+.record-time {
+  font-size: 24rpx;
+  color: #999;
+  background: rgba(240, 240, 240, 0.8);
+  padding: 8rpx 16rpx;
+  border-radius: 12rpx;
 }
 
-.record-details {
+.record-content {
   display: flex;
   flex-wrap: wrap;
-  gap: 15rpx;
+  gap: 20rpx;
 }
 
-.record-detail {
+.record-metric {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  background: rgba(108, 92, 231, 0.05);
+  padding: 20rpx;
+  border-radius: 16rpx;
+  border: 1px solid rgba(108, 92, 231, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.05);
+  flex: 1;
+  min-width: 200rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.metric-icon {
+  width: 48rpx;
+  height: 48rpx;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+  border-radius: 12rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(108, 92, 231, 0.3);
+}
+
+.metric-emoji {
   font-size: 28rpx;
+}
+
+.metric-info {
+  flex: 1;
+}
+
+.metric-label {
+  display: block;
+  font-size: 24rpx;
   color: #666;
-  background: linear-gradient(135deg, #f8f9ff, #e8f4fd);
-  padding: 12rpx 20rpx;
-  border-radius: 20rpx;
-  border: 1px solid rgba(78, 205, 196, 0.2);
-  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
+  margin-bottom: 4rpx;
+}
+
+.metric-value {
+  display: block;
+  font-size: 32rpx;
+  font-weight: bold;
+  color: #6C5CE7;
 }
 </style>

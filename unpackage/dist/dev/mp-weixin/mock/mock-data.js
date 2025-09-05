@@ -93,22 +93,6 @@ const mockGrowthTypes = [
     unit: "kg",
     input_type: "number",
     sort_order: 2
-  },
-  {
-    _id: "type_003",
-    key: "head_circumference",
-    label: "头围",
-    unit: "cm",
-    input_type: "number",
-    sort_order: 3
-  },
-  {
-    _id: "type_004",
-    key: "teeth_count",
-    label: "出牙数",
-    unit: "颗",
-    input_type: "number",
-    sort_order: 4
   }
 ];
 const mockGrowthRecords = [
@@ -118,8 +102,7 @@ const mockGrowthRecords = [
     user_id: "user_001",
     records: {
       height: 95.5,
-      weight: 14.2,
-      head_circumference: 48.5
+      weight: 14.2
     },
     record_date: "2024-01-15T09:00:00.000Z"
   },
@@ -129,8 +112,7 @@ const mockGrowthRecords = [
     user_id: "user_001",
     records: {
       height: 94.8,
-      weight: 13.9,
-      head_circumference: 48.2
+      weight: 13.9
     },
     record_date: "2024-01-01T09:00:00.000Z"
   },
@@ -140,9 +122,7 @@ const mockGrowthRecords = [
     user_id: "user_001",
     records: {
       height: 94,
-      weight: 13.5,
-      head_circumference: 47.8,
-      teeth_count: 16
+      weight: 13.5
     },
     record_date: "2023-12-15T09:00:00.000Z"
   },
@@ -152,9 +132,7 @@ const mockGrowthRecords = [
     user_id: "user_001",
     records: {
       height: 93.2,
-      weight: 13.1,
-      head_circumference: 47.5,
-      teeth_count: 14
+      weight: 13.1
     },
     record_date: "2023-12-01T09:00:00.000Z"
   }

@@ -88,6 +88,39 @@ const _sfc_main = {
         bottom: `${yPercent}%`
       };
     },
+    getSmoothLineStyle() {
+      if (this.chartData.length < 2)
+        return { display: "none" };
+      const values = this.chartData.map((d) => d.value);
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const range = max - min || 1;
+      let path = "";
+      this.chartData.forEach((point, index) => {
+        const xPercent = this.chartData.length > 1 ? index / (this.chartData.length - 1) * 100 : 50;
+        const yPercent = range > 0 ? (point.value - min) / range * 80 + 10 : 50;
+        const x = xPercent;
+        const y = 100 - yPercent;
+        if (index === 0) {
+          path += `M ${x} ${y}`;
+        } else {
+          const prevX = this.chartData.length > 1 ? (index - 1) / (this.chartData.length - 1) * 100 : 50;
+          const controlX = (prevX + x) / 2;
+          path += ` Q ${controlX} ${y} ${x} ${y}`;
+        }
+      });
+      return {
+        background: `url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><path d='${path}' stroke='%236C5CE7' stroke-width='2' fill='none'/></svg>")`,
+        backgroundSize: "100% 100%",
+        backgroundRepeat: "no-repeat",
+        position: "absolute",
+        top: 0,
+        left: 0,
+        right: 0,
+        bottom: 0,
+        pointerEvents: "none"
+      };
+    },
     formatXAxisDate(dateStr) {
       const date = new Date(dateStr);
       return `${date.getMonth() + 1}/${date.getDate()}`;
@@ -98,7 +131,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $props.records.length === 0
   }, $props.records.length === 0 ? {
-    b: common_assets._imports_0$2
+    b: common_assets._imports_0$3
   } : {
     c: common_vendor.f($options.availableTypes, (type, k0, i0) => {
       return {
@@ -116,27 +149,28 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       };
     }),
     f: common_vendor.t($options.getCurrentTypeUnit()),
-    g: common_vendor.f($options.chartData, (point, index, i0) => {
+    g: common_vendor.s($options.getSmoothLineStyle()),
+    h: common_vendor.f($options.chartData, (point, index, i0) => {
       return {
         a: common_vendor.t(point.value),
         b: index,
         c: common_vendor.s($options.getPointStyle(point, index))
       };
     }),
-    h: common_vendor.f($options.chartData, (point, k0, i0) => {
+    i: common_vendor.f($options.chartData, (point, k0, i0) => {
       return {
         a: common_vendor.t($options.formatXAxisDate(point.date)),
         b: point.date
       };
     }),
-    i: common_vendor.t($options.latestValue),
-    j: common_vendor.t($options.getCurrentTypeUnit()),
-    k: common_vendor.t($options.growthValue > 0 ? "+" : ""),
-    l: common_vendor.t($options.growthValue),
-    m: common_vendor.t($options.getCurrentTypeUnit()),
-    n: $options.growthValue > 0 ? 1 : "",
-    o: $options.growthValue < 0 ? 1 : "",
-    p: common_vendor.t($options.chartData.length)
+    j: common_vendor.t($options.latestValue),
+    k: common_vendor.t($options.getCurrentTypeUnit()),
+    l: common_vendor.t($options.growthValue > 0 ? "+" : ""),
+    m: common_vendor.t($options.growthValue),
+    n: common_vendor.t($options.getCurrentTypeUnit()),
+    o: $options.growthValue > 0 ? 1 : "",
+    p: $options.growthValue < 0 ? 1 : "",
+    q: common_vendor.t($options.chartData.length)
   });
 }
 const Component = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-34b16cda"]]);

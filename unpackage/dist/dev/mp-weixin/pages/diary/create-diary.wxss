@@ -53,40 +53,18 @@
 }
 }
 
-/* 页面头部 */
-.page-header.data-v-ff3d2981 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 40rpx 20rpx 30rpx;
+/* 页面标题区域 */
+.page-title-section.data-v-ff3d2981 {
+  padding: 20rpx 20rpx 30rpx;
   position: relative;
   z-index: 1;
-}
-.back-btn.data-v-ff3d2981 {
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  -webkit-backdrop-filter: blur(10px);
-          backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  transition: all 0.3s ease;
-}
-.back-btn.data-v-ff3d2981:active {
-  transform: scale(0.95);
-  background: rgba(255, 255, 255, 0.3);
+  text-align: center;
 }
 .page-title.data-v-ff3d2981 {
   font-size: 44rpx;
   font-weight: bold;
   color: #fff;
   text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
-}
-.placeholder.data-v-ff3d2981 {
-  width: 80rpx;
 }
 .diary-form.data-v-ff3d2981 {
   padding: 0 20rpx;

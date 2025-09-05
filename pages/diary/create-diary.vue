@@ -7,13 +7,9 @@
       <view class="decoration-circle circle-3"></view>
     </view>
 
-    <!-- 顶部导航 -->
-    <view class="page-header">
-      <view class="back-btn" @click="cancel">
-        <uni-icons type="arrowleft" size="24" color="#fff" />
-      </view>
+    <!-- 页面标题区域 -->
+    <view class="page-title-section">
       <text class="page-title">写日记</text>
-      <view class="placeholder"></view>
     </view>
 
     <view class="diary-form">
@@ -220,32 +216,12 @@ export default {
   }
 }
 
-/* 页面头部 */
-.page-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 40rpx 20rpx 30rpx;
+/* 页面标题区域 */
+.page-title-section {
+  padding: 20rpx 20rpx 30rpx;
   position: relative;
   z-index: 1;
-}
-
-.back-btn {
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  transition: all 0.3s ease;
-}
-
-.back-btn:active {
-  transform: scale(0.95);
-  background: rgba(255, 255, 255, 0.3);
+  text-align: center;
 }
 
 .page-title {
@@ -253,10 +229,6 @@ export default {
   font-weight: bold;
   color: #fff;
   text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
-}
-
-.placeholder {
-  width: 80rpx;
 }
 
 .diary-form {

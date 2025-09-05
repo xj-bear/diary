@@ -25,21 +25,21 @@
   height: 300rpx;
   top: -150rpx;
   right: -100rpx;
-  animation: float-07e72d3c 6s ease-in-out infinite;
+  animation: float-07e72d3c 12s ease-in-out infinite;
 }
 .circle-2.data-v-07e72d3c {
   width: 200rpx;
   height: 200rpx;
   top: -50rpx;
   left: -50rpx;
-  animation: float-07e72d3c 4s ease-in-out infinite reverse;
+  animation: float-07e72d3c 16s ease-in-out infinite reverse;
 }
 .circle-3.data-v-07e72d3c {
   width: 150rpx;
   height: 150rpx;
   top: 50rpx;
   right: 100rpx;
-  animation: float-07e72d3c 5s ease-in-out infinite;
+  animation: float-07e72d3c 14s ease-in-out infinite;
 }
 
 /* 欢迎区域 */
@@ -128,7 +128,7 @@
   padding: 40rpx 30rpx;
   position: relative;
   overflow: hidden;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
   transition: all 0.3s ease;
 }
 .action-card.data-v-07e72d3c:active {
@@ -197,7 +197,7 @@
   padding: 30rpx 20rpx;
   text-align: center;
   position: relative;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
 }
 .stat-number.data-v-07e72d3c {
   font-size: 48rpx;
@@ -225,7 +225,7 @@
   background: rgba(255, 255, 255, 0.95);
   border-radius: 20rpx;
   overflow: hidden;
-  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  box-shadow: 0 4rpx 12rpx rgba(0, 0, 0, 0.08);
 }
 .activity-item.data-v-07e72d3c {
   display: flex;
@@ -309,7 +309,7 @@
 @keyframes float-07e72d3c {
 0%, 100% { transform: translateY(0px);
 }
-50% { transform: translateY(-20px);
+50% { transform: translateY(-8px);
 }
 }
 @keyframes rotate-07e72d3c {

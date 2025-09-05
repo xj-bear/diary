@@ -2,6 +2,7 @@
   "navigationBarTitleText": "成长记录",
   "usingComponents": {
     "growth-form": "./components/growth-form",
-    "growth-chart": "./components/growth-chart"
+    "growth-chart": "./components/growth-chart",
+    "uni-icons": "../../uni_modules/uni-icons/components/uni-icons/uni-icons"
   }
 }

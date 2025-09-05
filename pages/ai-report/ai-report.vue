@@ -25,6 +25,7 @@
         :key="report._id"
         class="report-item"
         @click="viewReport(report)"
+        @longpress="showReportMenu(report)"
       >
         <view class="report-header">
           <view class="report-title">{{ report.title }}</view>
@@ -190,6 +191,56 @@ export default {
     viewReport(report) {
       uni.navigateTo({
         url: `/pages/ai-report/report-detail?id=${report._id}`
+      })
+    },
+    
+    showReportMenu(report) {
+      uni.showActionSheet({
+        itemList: ['查看详情', '分享报告', '删除报告'],
+        success: (res) => {
+          const actionIndex = res.tapIndex
+          if (actionIndex === 0) {
+            this.viewReport(report)
+          } else if (actionIndex === 1) {
+            this.shareReport(report)
+          } else if (actionIndex === 2) {
+            this.deleteReport(report)
+          }
+        }
+      })
+    },
+    
+    shareReport(report) {
+      // #ifdef MP-WEIXIN
+      uni.showShareMenu({
+        withShareTicket: true
+      })
+      // #endif
+      
+      // #ifndef MP-WEIXIN
+      uni.showToast({
+        title: '分享功能开发中',
+        icon: 'none'
+      })
+      // #endif
+    },
+    
+    deleteReport(report) {
+      uni.showModal({
+        title: '确认删除',
+        content: '确定要删除这份报告吗？删除后无法恢复。',
+        success: (res) => {
+          if (res.confirm) {
+            const index = this.reports.findIndex(item => item._id === report._id)
+            if (index > -1) {
+              this.reports.splice(index, 1)
+              uni.showToast({
+                title: '删除成功',
+                icon: 'success'
+              })
+            }
+          }
+        }
       })
     },
     

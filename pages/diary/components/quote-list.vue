@@ -6,32 +6,37 @@
       <text class="empty-tip">在上方输入框记录宝贝的童言稚语吧</text>
     </view>
     
-    <uni-swipe-action v-else>
-      <uni-swipe-action-item
+    <view v-else>
+      <view
         v-for="(quote, index) in quotes"
         :key="quote._id"
-        :right-options="rightOptions"
-        @click="onSwipeClick($event, quote, index)"
+        class="quote-item"
+        @click="viewQuote(quote)"
+        @longpress="showQuoteMenu(quote, index)"
       >
-        <view class="quote-item">
-          <view class="quote-header">
-            <view class="quote-date">{{ formatDate(quote.create_date) }}</view>
-            <view class="quote-time">{{ formatTime(quote.create_date) }}</view>
-          </view>
-          
-          <view class="quote-content">
-            <text class="quote-text">"{{ quote.content }}"</text>
-            <image 
-              v-if="quote.image_url"
-              :src="quote.image_url"
-              class="quote-image"
-              mode="aspectFill"
-              @click="previewImage(quote.image_url)"
-            />
-          </view>
+        <view class="quote-header">
+          <view class="quote-date">{{ formatDate(quote.create_date) }}</view>
+          <view class="quote-time">{{ formatTime(quote.create_date) }}</view>
         </view>
-      </uni-swipe-action-item>
-    </uni-swipe-action>
+        
+                  <view class="quote-content">
+            <text class="quote-text">"{{ quote.content }}"</text>
+            <view v-if="quote.image_urls && quote.image_urls.length > 0" class="quote-images">
+              <image 
+                v-for="(url, imgIndex) in quote.image_urls.slice(0, 3)"
+                :key="imgIndex"
+                :src="url" lazy-load
+                class="quote-image"
+                mode="aspectFill"
+                @click.stop="previewImage(url, quote.image_urls)"
+              />
+              <view v-if="quote.image_urls.length > 3" class="more-images">
+                +{{ quote.image_urls.length - 3 }}
+              </view>
+            </view>
+          </view>
+      </view>
+    </view>
   </view>
 </template>
 
@@ -46,41 +51,39 @@ export default {
   },
   data() {
     return {
-      rightOptions: [
-        {
-          text: '修改',
-          style: {
-            backgroundColor: '#007aff',
-            color: '#fff'
-          }
-        },
-        {
-          text: '删除',
-          style: {
-            backgroundColor: '#dd524d',
-            color: '#fff'
-          }
-        }
-      ]
+      actionMenuItems: ['查看详情', '编辑', '删除']
     }
   },
   methods: {
-    onSwipeClick(e, quote, index) {
-      const { index: optionIndex } = e
-      
-      if (optionIndex === 0) {
-        // 修改
-        this.$emit('edit', quote)
-      } else if (optionIndex === 1) {
-        // 删除
-        this.$emit('delete', quote)
-      }
+    showQuoteMenu(quote, index) {
+      uni.showActionSheet({
+        itemList: this.actionMenuItems,
+        success: (res) => {
+          const actionIndex = res.tapIndex
+          if (actionIndex === 0) {
+            this.viewQuote(quote)
+          } else if (actionIndex === 1) {
+            this.$emit('edit', quote)
+          } else if (actionIndex === 2) {
+            this.$emit('delete', quote)
+          }
+        }
+      })
     },
     
-    previewImage(url) {
+    viewQuote(quote) {
+      // 查看语录详情
+      uni.showModal({
+        title: '语录详情',
+        content: `"${quote.content}"\n\n时间：${this.formatDate(quote.create_date)} ${this.formatTime(quote.create_date)}`,
+        showCancel: false
+      })
+    },
+    
+    previewImage(current, urls) {
       uni.previewImage({
-        current: url,
-        urls: [url]
+        current,
+        urls: urls || [current]
       })
     },
     
@@ -189,10 +192,29 @@ export default {
   font-style: italic;
 }
 
+.quote-images {
+  display: flex;
+  gap: 10rpx;
+  align-items: center;
+  margin-top: 15rpx;
+}
+
 .quote-image {
   width: 120rpx;
   height: 120rpx;
   border-radius: 8rpx;
   flex-shrink: 0;
+}
+
+.more-images {
+  width: 120rpx;
+  height: 120rpx;
+  border-radius: 8rpx;
+  background-color: #f0f0f0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24rpx;
+  color: #666;
 }
 </style>

@@ -20,8 +20,18 @@ const _sfc_main = {
       quotes: []
     };
   },
-  onLoad() {
+  onLoad(options) {
+    if (options && options.tab) {
+      this.activeTab = options.tab;
+    }
     this.loadMockData();
+  },
+  onShow() {
+    const storedTab = common_vendor.index.getStorageSync("diary_active_tab");
+    if (storedTab) {
+      this.activeTab = storedTab;
+      common_vendor.index.removeStorageSync("diary_active_tab");
+    }
   },
   methods: {
     switchTab(tab) {
@@ -69,7 +79,7 @@ const _sfc_main = {
       this.quotes.unshift({
         _id: "quote_" + Date.now(),
         content: quote.content,
-        image_url: quote.image_url,
+        image_urls: quote.image_urls || [],
         create_date: (/* @__PURE__ */ new Date()).toISOString()
       });
       common_vendor.index.showToast({

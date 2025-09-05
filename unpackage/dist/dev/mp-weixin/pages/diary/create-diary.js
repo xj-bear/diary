@@ -24,7 +24,7 @@ const _sfc_main = {
           this.images.push(...res.tempFilePaths);
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:101", "选择图片失败:", err);
+          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:97", "选择图片失败:", err);
           common_vendor.index.showToast({
             title: "选择图片失败",
             icon: "none"
@@ -64,7 +64,7 @@ const _sfc_main = {
         source: "manual",
         create_date: (/* @__PURE__ */ new Date()).toISOString()
       };
-      common_vendor.index.__f__("log", "at pages/diary/create-diary.vue:147", "保存日记:", diary);
+      common_vendor.index.__f__("log", "at pages/diary/create-diary.vue:143", "保存日记:", diary);
       common_vendor.index.showToast({
         title: "保存成功",
         icon: "success",
@@ -87,40 +87,34 @@ if (!Math) {
 }
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: common_vendor.p({
-      type: "arrowleft",
-      size: "24",
-      color: "#fff"
-    }),
-    b: common_vendor.o((...args) => $options.cancel && $options.cancel(...args)),
-    c: $data.content,
-    d: common_vendor.o(($event) => $data.content = $event.detail.value),
-    e: common_vendor.t($data.content.length),
-    f: common_vendor.f($data.images, (image, index, i0) => {
+    a: $data.content,
+    b: common_vendor.o(($event) => $data.content = $event.detail.value),
+    c: common_vendor.t($data.content.length),
+    d: common_vendor.f($data.images, (image, index, i0) => {
       return {
         a: image,
-        b: "ff3d2981-1-" + i0,
+        b: "ff3d2981-0-" + i0,
         c: common_vendor.o(($event) => $options.removeImage(index), index),
         d: index
       };
     }),
-    g: common_vendor.p({
+    e: common_vendor.p({
       type: "clear",
       size: "16",
       color: "#fff"
     }),
-    h: $data.images.length < 9
+    f: $data.images.length < 9
   }, $data.images.length < 9 ? {
-    i: common_vendor.p({
+    g: common_vendor.p({
       type: "camera",
       size: "32",
       color: "#999"
     }),
-    j: common_vendor.o((...args) => $options.selectImages && $options.selectImages(...args))
+    h: common_vendor.o((...args) => $options.selectImages && $options.selectImages(...args))
   } : {}, {
-    k: common_vendor.o((...args) => $options.cancel && $options.cancel(...args)),
-    l: !$options.canSave,
-    m: common_vendor.o((...args) => $options.saveDiary && $options.saveDiary(...args))
+    i: common_vendor.o((...args) => $options.cancel && $options.cancel(...args)),
+    j: !$options.canSave,
+    k: common_vendor.o((...args) => $options.saveDiary && $options.saveDiary(...args))
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-ff3d2981"]]);

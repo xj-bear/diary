@@ -16,6 +16,9 @@ const _sfc_main = {
     this.loadReport();
   },
   methods: {
+    back() {
+      common_vendor.index.navigateBack();
+    },
     loadReport() {
       this.loading = true;
       setTimeout(() => {
@@ -86,40 +89,52 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       status: "loading"
     })
   } : $data.report ? common_vendor.e({
-    d: common_vendor.t($data.report.title),
-    e: common_vendor.p({
+    d: common_vendor.p({
+      type: "arrowleft",
+      size: "20",
+      color: "#6C5CE7"
+    }),
+    e: common_vendor.o((...args) => $options.back && $options.back(...args)),
+    f: common_vendor.p({
+      type: "redo",
+      size: "20",
+      color: "#6C5CE7"
+    }),
+    g: common_vendor.o((...args) => $options.shareReport && $options.shareReport(...args)),
+    h: common_vendor.t($data.report.title),
+    i: common_vendor.p({
       type: "calendar",
       size: "16",
       color: "#999"
     }),
-    f: common_vendor.t($options.formatDate($data.report.create_date)),
-    g: $data.report.start_date && $data.report.end_date
+    j: common_vendor.t($options.formatDate($data.report.create_date)),
+    k: $data.report.start_date && $data.report.end_date
   }, $data.report.start_date && $data.report.end_date ? {
-    h: common_vendor.p({
+    l: common_vendor.p({
       type: "loop",
       size: "16",
       color: "#999"
     }),
-    i: common_vendor.t($options.formatDateRange($data.report.start_date, $data.report.end_date))
+    m: common_vendor.t($options.formatDateRange($data.report.start_date, $data.report.end_date))
   } : {}, {
-    j: common_vendor.t($data.report.report_type === "manual" ? "手动生成" : "系统推送"),
-    k: $data.report.report_type === "manual" ? 1 : "",
-    l: common_vendor.t($options.formatMarkdownContent($data.report.content)),
-    m: common_vendor.p({
+    n: common_vendor.t($data.report.report_type === "manual" ? "手动生成" : "系统推送"),
+    o: $data.report.report_type === "manual" ? 1 : "",
+    p: common_vendor.t($options.formatMarkdownContent($data.report.content)),
+    q: common_vendor.p({
       type: "redo",
       size: "20",
-      color: "#3cc51f"
+      color: "#fff"
     }),
-    n: common_vendor.o((...args) => $options.shareReport && $options.shareReport(...args)),
-    o: common_vendor.p({
+    r: common_vendor.o((...args) => $options.shareReport && $options.shareReport(...args)),
+    s: common_vendor.p({
       type: "download",
       size: "20",
-      color: "#666"
+      color: "#6C5CE7"
     }),
-    p: common_vendor.o((...args) => $options.downloadReport && $options.downloadReport(...args))
+    t: common_vendor.o((...args) => $options.downloadReport && $options.downloadReport(...args))
   }) : {
-    q: common_assets._imports_0,
-    r: common_vendor.o((...args) => $options.loadReport && $options.loadReport(...args))
+    v: common_assets._imports_0$1,
+    w: common_vendor.o((...args) => $options.loadReport && $options.loadReport(...args))
   }, {
     c: $data.report
   });

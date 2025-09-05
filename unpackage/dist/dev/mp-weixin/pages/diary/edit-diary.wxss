@@ -1,8 +1,10 @@
 
 .edit-diary-page.data-v-d3d8c9b1 {
   min-height: 100vh;
-  background-color: #f5f5f5;
-  padding-bottom: 120rpx; /* 为底部操作栏留出空间 */
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  padding-bottom: 120rpx;
+  position: relative;
+  overflow: hidden;
 }
 .loading-container.data-v-d3d8c9b1 {
   display: flex;
@@ -12,12 +14,22 @@
 }
 .diary-form.data-v-d3d8c9b1 {
   padding: 20rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  margin: 20rpx;
+  -webkit-backdrop-filter: blur(10px);
+          backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.1);
+  position: relative;
+  overflow: hidden;
 }
 .content-section.data-v-d3d8c9b1 {
-  background-color: #fff;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 16rpx;
   padding: 30rpx;
   margin-bottom: 30rpx;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 .content-textarea.data-v-d3d8c9b1 {
   width: 100%;
@@ -43,10 +55,11 @@
   margin-top: 15rpx;
 }
 .image-section.data-v-d3d8c9b1 {
-  background-color: #fff;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 16rpx;
   padding: 30rpx;
   margin-bottom: 30rpx;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 .section-title.data-v-d3d8c9b1 {
   font-size: 32rpx;
@@ -58,11 +71,14 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 20rpx;
+  max-width: 100%;
+  overflow: hidden;
 }
 .image-item.data-v-d3d8c9b1 {
   position: relative;
-  width: 200rpx;
+  width: 100%;
   height: 200rpx;
+  max-width: 200rpx;
 }
 .preview-image.data-v-d3d8c9b1 {
   width: 100%;
@@ -97,9 +113,10 @@
   color: #999;
 }
 .info-section.data-v-d3d8c9b1 {
-  background-color: #fff;
+  background: rgba(255, 255, 255, 0.95);
   border-radius: 16rpx;
   padding: 30rpx;
+  border: 1px solid rgba(255, 255, 255, 0.2);
 }
 .info-item.data-v-d3d8c9b1 {
   display: flex;
@@ -127,8 +144,9 @@
   display: flex;
   gap: 20rpx;
   padding: 30rpx;
-  background-color: #fff;
-  border-top: 1px solid #eee;
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(238, 238, 238, 0.8);
+  box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.1);
   z-index: 999;
 }
 .cancel-btn.data-v-d3d8c9b1,

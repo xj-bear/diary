@@ -11,37 +11,38 @@ const _sfc_main = {
   },
   data() {
     return {
-      rightOptions: [
-        {
-          text: "修改",
-          style: {
-            backgroundColor: "#007aff",
-            color: "#fff"
-          }
-        },
-        {
-          text: "删除",
-          style: {
-            backgroundColor: "#dd524d",
-            color: "#fff"
-          }
-        }
-      ]
+      actionMenuItems: ["查看详情", "编辑", "删除"]
     };
   },
   methods: {
-    onSwipeClick(e, quote, index) {
-      const { index: optionIndex } = e;
-      if (optionIndex === 0) {
-        this.$emit("edit", quote);
-      } else if (optionIndex === 1) {
-        this.$emit("delete", quote);
-      }
+    showQuoteMenu(quote, index) {
+      common_vendor.index.showActionSheet({
+        itemList: this.actionMenuItems,
+        success: (res) => {
+          const actionIndex = res.tapIndex;
+          if (actionIndex === 0) {
+            this.viewQuote(quote);
+          } else if (actionIndex === 1) {
+            this.$emit("edit", quote);
+          } else if (actionIndex === 2) {
+            this.$emit("delete", quote);
+          }
+        }
+      });
     },
-    previewImage(url) {
+    viewQuote(quote) {
+      common_vendor.index.showModal({
+        title: "语录详情",
+        content: `"${quote.content}"
+
+时间：${this.formatDate(quote.create_date)} ${this.formatTime(quote.create_date)}`,
+        showCancel: false
+      });
+    },
+    previewImage(current, urls) {
       common_vendor.index.previewImage({
-        current: url,
-        urls: [url]
+        current,
+        urls: urls || [current]
       });
     },
     formatDate(dateStr) {
@@ -63,34 +64,34 @@ const _sfc_main = {
     }
   }
 };
-if (!Array) {
-  const _component_uni_swipe_action_item = common_vendor.resolveComponent("uni-swipe-action-item");
-  const _component_uni_swipe_action = common_vendor.resolveComponent("uni-swipe-action");
-  (_component_uni_swipe_action_item + _component_uni_swipe_action)();
-}
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $props.quotes.length === 0
   }, $props.quotes.length === 0 ? {
-    b: common_assets._imports_0
+    b: common_assets._imports_0$1
   } : {
     c: common_vendor.f($props.quotes, (quote, index, i0) => {
       return common_vendor.e({
         a: common_vendor.t($options.formatDate(quote.create_date)),
         b: common_vendor.t($options.formatTime(quote.create_date)),
         c: common_vendor.t(quote.content),
-        d: quote.image_url
-      }, quote.image_url ? {
-        e: quote.image_url,
-        f: common_vendor.o(($event) => $options.previewImage(quote.image_url), quote._id)
-      } : {}, {
-        g: quote._id,
-        h: common_vendor.o(($event) => $options.onSwipeClick($event, quote, index), quote._id),
-        i: "753fde3f-1-" + i0 + ",753fde3f-0"
+        d: quote.image_urls && quote.image_urls.length > 0
+      }, quote.image_urls && quote.image_urls.length > 0 ? common_vendor.e({
+        e: common_vendor.f(quote.image_urls.slice(0, 3), (url, imgIndex, i1) => {
+          return {
+            a: imgIndex,
+            b: url,
+            c: common_vendor.o(($event) => $options.previewImage(url, quote.image_urls), imgIndex)
+          };
+        }),
+        f: quote.image_urls.length > 3
+      }, quote.image_urls.length > 3 ? {
+        g: common_vendor.t(quote.image_urls.length - 3)
+      } : {}) : {}, {
+        h: quote._id,
+        i: common_vendor.o(($event) => $options.viewQuote(quote), quote._id),
+        j: common_vendor.o(($event) => $options.showQuoteMenu(quote, index), quote._id)
       });
-    }),
-    d: common_vendor.p({
-      ["right-options"]: $data.rightOptions
     })
   });
 }

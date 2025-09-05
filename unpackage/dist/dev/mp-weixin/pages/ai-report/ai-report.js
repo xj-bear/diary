@@ -73,6 +73,44 @@ const _sfc_main = {
         url: `/pages/ai-report/report-detail?id=${report._id}`
       });
     },
+    showReportMenu(report) {
+      common_vendor.index.showActionSheet({
+        itemList: ["查看详情", "分享报告", "删除报告"],
+        success: (res) => {
+          const actionIndex = res.tapIndex;
+          if (actionIndex === 0) {
+            this.viewReport(report);
+          } else if (actionIndex === 1) {
+            this.shareReport(report);
+          } else if (actionIndex === 2) {
+            this.deleteReport(report);
+          }
+        }
+      });
+    },
+    shareReport(report) {
+      common_vendor.index.showShareMenu({
+        withShareTicket: true
+      });
+    },
+    deleteReport(report) {
+      common_vendor.index.showModal({
+        title: "确认删除",
+        content: "确定要删除这份报告吗？删除后无法恢复。",
+        success: (res) => {
+          if (res.confirm) {
+            const index = this.reports.findIndex((item) => item._id === report._id);
+            if (index > -1) {
+              this.reports.splice(index, 1);
+              common_vendor.index.showToast({
+                title: "删除成功",
+                icon: "success"
+              });
+            }
+          }
+        }
+      });
+    },
     formatDate(dateStr) {
       const date = new Date(dateStr);
       return `${date.getFullYear()}.${String(date.getMonth() + 1).padStart(2, "0")}.${String(date.getDate()).padStart(2, "0")}`;
@@ -111,7 +149,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       } : {}, {
         g: common_vendor.t($options.getPreviewText(report.content)),
         h: report._id,
-        i: common_vendor.o(($event) => $options.viewReport(report), report._id)
+        i: common_vendor.o(($event) => $options.viewReport(report), report._id),
+        j: common_vendor.o(($event) => $options.showReportMenu(report), report._id)
       });
     }),
     c: $data.reports.length === 0

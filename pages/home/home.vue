@@ -296,10 +296,29 @@ export default {
       const basePath = path.split('?')[0];
       
       if (tabBarPaths.includes(basePath)) {
-        // Tab Bar页面使用 switchTab
-        uni.switchTab({
-          url: basePath
-        });
+        // 如果有查询参数，先跳转到tab页面，然后通过事件传递参数
+        if (path.includes('?')) {
+          const params = new URLSearchParams(path.split('?')[1]);
+          const tab = params.get('tab');
+          if (tab) {
+            // 先设置tab参数
+            uni.setStorageSync('diary_active_tab', tab);
+            // 然后跳转到tab页面
+            uni.switchTab({
+              url: basePath
+            });
+          } else {
+            // 没有tab参数，直接跳转
+            uni.switchTab({
+              url: basePath
+            });
+          }
+        } else {
+          // Tab Bar页面使用 switchTab
+          uni.switchTab({
+            url: path
+          });
+        }
       } else {
         // 普通页面使用 navigateTo
         uni.navigateTo({

@@ -11,41 +11,24 @@ const _sfc_main = {
   },
   data() {
     return {
-      rightOptions: [
-        {
-          text: "修改",
-          style: {
-            backgroundColor: "#007aff",
-            color: "#fff"
-          }
-        },
-        {
-          text: "删除",
-          style: {
-            backgroundColor: "#dd524d",
-            color: "#fff"
-          }
-        },
-        {
-          text: "AI总结",
-          style: {
-            backgroundColor: "#3cc51f",
-            color: "#fff"
-          }
-        }
-      ]
+      actionMenuItems: ["修改", "删除", "AI总结"]
     };
   },
   methods: {
-    onSwipeClick(e, diary, index) {
-      const { index: optionIndex } = e;
-      if (optionIndex === 0) {
-        this.$emit("edit", diary);
-      } else if (optionIndex === 1) {
-        this.$emit("delete", diary);
-      } else if (optionIndex === 2) {
-        this.$emit("ai-summary", diary);
-      }
+    showActionMenu(diary, index) {
+      common_vendor.index.showActionSheet({
+        itemList: this.actionMenuItems,
+        success: (res) => {
+          const actionIndex = res.tapIndex;
+          if (actionIndex === 0) {
+            this.$emit("edit", diary);
+          } else if (actionIndex === 1) {
+            this.$emit("delete", diary);
+          } else if (actionIndex === 2) {
+            this.$emit("ai-summary", diary);
+          }
+        }
+      });
     },
     viewDiary(diary) {
       common_vendor.index.navigateTo({
@@ -77,16 +60,11 @@ const _sfc_main = {
     }
   }
 };
-if (!Array) {
-  const _component_uni_swipe_action_item = common_vendor.resolveComponent("uni-swipe-action-item");
-  const _component_uni_swipe_action = common_vendor.resolveComponent("uni-swipe-action");
-  (_component_uni_swipe_action_item + _component_uni_swipe_action)();
-}
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
     a: $props.diaries.length === 0
   }, $props.diaries.length === 0 ? {
-    b: common_assets._imports_0
+    b: common_assets._imports_0$1
   } : {
     c: common_vendor.f($props.diaries, (diary, index, i0) => {
       return common_vendor.e({
@@ -107,14 +85,10 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
       } : {}) : {}, {
         g: common_vendor.t(diary.source === "manual" ? "手动记录" : "自动导入"),
         h: common_vendor.t($options.formatTime(diary.create_date)),
-        i: common_vendor.o(($event) => $options.viewDiary(diary), diary._id),
-        j: diary._id,
-        k: common_vendor.o(($event) => $options.onSwipeClick($event, diary, index), diary._id),
-        l: "42c2f42e-1-" + i0 + ",42c2f42e-0"
+        i: diary._id,
+        j: common_vendor.o(($event) => $options.viewDiary(diary), diary._id),
+        k: common_vendor.o(($event) => $options.showActionMenu(diary, index), diary._id)
       });
-    }),
-    d: common_vendor.p({
-      ["right-options"]: $data.rightOptions
     })
   });
 }

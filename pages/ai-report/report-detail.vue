@@ -5,12 +5,17 @@
     </view>
     
     <view v-else-if="report" class="report-container">
+      <!-- 页面头部导航 -->
       <view class="page-header">
         <view class="back-btn" @click="back">
-          <uni-icons type="arrowleft" size="24" color="#fff" />
+          <uni-icons type="arrowleft" size="20" color="#6C5CE7" />
         </view>
         <text class="page-title">报告详情</text>
-        <view class="placeholder"></view>
+        <view class="header-actions">
+          <button class="action-btn" @click="shareReport">
+            <uni-icons type="redo" size="20" color="#6C5CE7" />
+          </button>
+        </view>
       </view>
       <!-- 报告头部信息 -->
       <view class="report-header">
@@ -43,13 +48,17 @@
 
       <!-- 操作按钮 -->
       <view class="action-buttons">
-        <button class="share-btn" @click="shareReport">
-          <uni-icons type="redo" size="20" color="#3cc51f" />
-          分享报告
+        <button class="btn btn-primary" @click="shareReport">
+          <view class="btn-icon">
+            <uni-icons type="redo" size="20" color="#fff" />
+          </view>
+          <text>分享报告</text>
         </button>
-        <button class="download-btn" @click="downloadReport">
-          <uni-icons type="download" size="20" color="#666" />
-          保存到相册
+        <button class="btn btn-secondary" @click="downloadReport">
+          <view class="btn-icon">
+            <uni-icons type="download" size="20" color="#6C5CE7" />
+          </view>
+          <text>保存相册</text>
         </button>
       </view>
     </view>
@@ -218,28 +227,56 @@ export default {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 10rpx 0 20rpx;
+  padding: 20rpx 0 30rpx;
+  position: relative;
+  z-index: 1;
 }
 
 .back-btn {
   width: 80rpx;
   height: 80rpx;
-  border-radius: 40rpx;
-  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background: rgba(108, 92, 231, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1px solid rgba(108, 92, 231, 0.2);
+  transition: all 0.3s ease;
+}
+
+.back-btn:active {
+  transform: scale(0.95);
+  background: rgba(108, 92, 231, 0.2);
 }
 
 .page-title {
   font-size: 36rpx;
   font-weight: bold;
-  color: #fff;
-  text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.2);
+  color: #333;
+  text-shadow: none;
 }
 
-.placeholder { width: 80rpx; }
+.header-actions {
+  display: flex;
+  gap: 10rpx;
+}
+
+.action-btn {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 30rpx;
+  background: rgba(108, 92, 231, 0.1);
+  border: 1px solid rgba(108, 92, 231, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.3s ease;
+}
+
+.action-btn:active {
+  transform: scale(0.95);
+  background: rgba(108, 92, 231, 0.2);
+}
 
 .report-header {
   background: transparent;
@@ -320,32 +357,69 @@ export default {
 
 .action-buttons {
   display: flex;
-  gap: 20rpx;
-  padding: 0 0 10rpx;
+  gap: 24rpx;
+  padding: 32rpx 40rpx;
+  background: #fff;
+  border-top: 1px solid #f0f0f0;
 }
 
-.share-btn,
-.download-btn {
+.btn {
   flex: 1;
   height: 88rpx;
+  border-radius: 44rpx;
   border: none;
-  border-radius: 12rpx;
-  font-size: 32rpx;
-  font-weight: bold;
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 15rpx;
+  gap: 12rpx;
+  font-size: 28rpx;
+  font-weight: 600;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
 }
 
-.share-btn {
-  background-color: #e6f7ff;
-  color: #3cc51f;
-  border: 2rpx solid #3cc51f;
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), rgba(255,255,255,0.1));
+  opacity: 0;
+  transition: opacity 0.3s ease;
 }
 
-.download-btn {
-  background-color: #f0f0f0;
-  color: #666;
+.btn:active::before {
+  opacity: 1;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+  color: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(108, 92, 231, 0.3);
+}
+
+.btn-primary:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(108, 92, 231, 0.4);
+}
+
+.btn-secondary {
+  background: rgba(108, 92, 231, 0.1);
+  color: #6C5CE7;
+  border: 2rpx solid rgba(108, 92, 231, 0.2);
+}
+
+.btn-secondary:active {
+  background: rgba(108, 92, 231, 0.2);
+  transform: scale(0.98);
+}
+
+.btn-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 </style>
