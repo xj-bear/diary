@@ -292,33 +292,29 @@ export default {
         '/pages/profile/profile'
       ];
       
-      // 去除查询参数
       const basePath = path.split('?')[0];
+      let query = {};
+      if (path.indexOf('?') !== -1) {
+        const qs = path.split('?')[1];
+        qs.split('&').forEach(kv => {
+          const parts = kv.split('=');
+          const k = parts[0];
+          const v = parts.length > 1 ? parts.slice(1).join('=') : '';
+          if (k) {
+            const key = decodeURIComponent(k);
+            const val = v ? decodeURIComponent(v) : '';
+            query[key] = val;
+          }
+        });
+      }
       
       if (tabBarPaths.includes(basePath)) {
-        // 如果有查询参数，先跳转到tab页面，然后通过事件传递参数
-        if (path.includes('?')) {
-          const params = new URLSearchParams(path.split('?')[1]);
-          const tab = params.get('tab');
-          if (tab) {
-            // 先设置tab参数
-            uni.setStorageSync('diary_active_tab', tab);
-            // 然后跳转到tab页面
-            uni.switchTab({
-              url: basePath
-            });
-          } else {
-            // 没有tab参数，直接跳转
-            uni.switchTab({
-              url: basePath
-            });
-          }
-        } else {
-          // Tab Bar页面使用 switchTab
-          uni.switchTab({
-            url: path
-          });
+        if (query.tab) {
+          uni.setStorageSync('diary_active_tab', query.tab);
         }
+        uni.switchTab({
+          url: basePath
+        });
       } else {
         // 普通页面使用 navigateTo
         uni.navigateTo({

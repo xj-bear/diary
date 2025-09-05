@@ -271,38 +271,28 @@ export default {
 }
 
 .chart-tabs {
-  display: flex;
-  margin-bottom: 30rpx;
-  background: linear-gradient(135deg, #f8f9ff, #e8f4fd);
-  border-radius: 12rpx;
-  padding: 0;
-  box-shadow: inset 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
-  width: 100%;
-  overflow: hidden;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12rpx;
+  margin-bottom: 20rpx;
 }
 
 .chart-tab {
-  flex: 1;
   text-align: center;
-  padding: 16rpx 8rpx;
-  font-size: 24rpx;
+  padding: 20rpx 12rpx;
+  font-size: 28rpx;
   color: #666;
-  border-radius: 0;
-  transition: all 0.3s ease;
-  position: relative;
-  min-width: 0;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin: 0;
+  border-radius: 12rpx;
+  transition: all 0.2s ease;
+  background: linear-gradient(135deg, #f8f9ff, #e8f4fd);
+  box-shadow: inset 0 2rpx 8rpx rgba(0, 0, 0, 0.05);
 }
 
-.chart-tab:first-child {
-  border-radius: 12rpx 0 0 12rpx;
-}
-
-.chart-tab:last-child {
-  border-radius: 0 12rpx 12rpx 0;
+.chart-tab.active {
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
+  color: #fff;
+  font-weight: bold;
+  box-shadow: 0 4rpx 16rpx rgba(108, 92, 231, 0.3);
 }
 
 .chart-tab.active {
@@ -314,17 +304,18 @@ export default {
 }
 
 .chart-content {
-  margin-bottom: 30rpx;
+  margin: 0 0 20rpx;
   width: 100%;
 }
 
 .mock-chart {
   width: 100%;
-  height: 400rpx;
+  height: 420rpx;
   border: 2rpx solid #e0e0e0;
-  border-radius: 12rpx;
-  padding: 20rpx;
+  border-radius: 16rpx;
+  padding: 16rpx 16rpx 12rpx;
   position: relative;
+  background: #fff;
 }
 
 .chart-title {
@@ -336,12 +327,13 @@ export default {
 }
 
 .chart-area {
-  display: flex;
-  height: 300rpx;
+  display: grid;
+  grid-template-columns: 80rpx 1fr;
+  height: 320rpx;
+  align-items: stretch;
 }
 
 .y-axis {
-  width: 80rpx;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -355,10 +347,10 @@ export default {
 }
 
 .chart-plot {
-  flex: 1;
   position: relative;
   border-left: 2rpx solid #e0e0e0;
   border-bottom: 2rpx solid #e0e0e0;
+  margin-left: 0;
 }
 
 .smooth-line {
@@ -395,9 +387,11 @@ export default {
 }
 
 .x-axis {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat( auto-fit, minmax(0, 1fr) );
+  gap: 8rpx;
   justify-content: space-between;
-  padding-top: 15rpx;
+  padding-top: 12rpx;
   margin-left: 80rpx;
 }
 
@@ -413,7 +407,7 @@ export default {
   background: linear-gradient(135deg, #fff5f5, #f0f9ff);
   border-radius: 12rpx;
   padding: 30rpx 20rpx;
-  margin-top: 30rpx;
+  margin: 0;
   box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.05);
   width: 100%;
 }

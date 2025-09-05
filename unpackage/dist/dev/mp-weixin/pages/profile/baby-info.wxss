@@ -1,19 +1,77 @@
 
 .baby-info-page.data-v-00ac5b40 {
   min-height: 100vh;
-  background-color: #f5f5f5;
-  padding-bottom: 120rpx; /* 为底部操作栏留出空间 */
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
+  overflow: hidden;
+  padding: 20rpx 20rpx 120rpx;
 }
 .form-container.data-v-00ac5b40 {
   padding: 20rpx;
 }
+.bg-decoration.data-v-00ac5b40 {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+.decoration-circle.data-v-00ac5b40 {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+}
+.circle-1.data-v-00ac5b40 {
+  width: 300rpx;
+  height: 300rpx;
+  top: -150rpx;
+  right: -100rpx;
+  animation: float-00ac5b40 12s ease-in-out infinite;
+}
+.circle-2.data-v-00ac5b40 {
+  width: 200rpx;
+  height: 200rpx;
+  top: 40%;
+  left: -50rpx;
+  animation: float-00ac5b40 16s ease-in-out infinite reverse;
+}
+.circle-3.data-v-00ac5b40 {
+  width: 150rpx;
+  height: 150rpx;
+  bottom: 20%;
+  right: 100rpx;
+  animation: float-00ac5b40 14s ease-in-out infinite;
+}
+@keyframes float-00ac5b40 {
+0%, 100% { transform: translateY(0px) rotate(0deg);
+}
+50% { transform: translateY(-8px) rotate(180deg);
+}
+}
 .avatar-section.data-v-00ac5b40,
 .form-section.data-v-00ac5b40,
 .hobbies-section.data-v-00ac5b40 {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  padding: 32rpx;
   margin-bottom: 30rpx;
+  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(108, 92, 231, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+.avatar-section.data-v-00ac5b40::before,
+.form-section.data-v-00ac5b40::before,
+.hobbies-section.data-v-00ac5b40::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6rpx;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
 }
 .section-title.data-v-00ac5b40 {
   font-size: 32rpx;
@@ -61,7 +119,7 @@
   color: #333;
 }
 .form-input.data-v-00ac5b40:focus {
-  border-color: #3cc51f;
+  border-color: #6C5CE7;
 }
 .picker-input.data-v-00ac5b40 {
   flex: 1;
@@ -119,7 +177,7 @@
   color: #333;
 }
 .hobby-input.data-v-00ac5b40:focus {
-  border-color: #3cc51f;
+  border-color: #6C5CE7;
 }
 .add-hobby-btn.data-v-00ac5b40 {
   height: 80rpx;
@@ -138,9 +196,10 @@
   display: flex;
   gap: 20rpx;
   padding: 30rpx;
-  background-color: #fff;
-  border-top: 1px solid #eee;
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(238, 238, 238, 0.8);
   z-index: 999;
+  box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.1);
 }
 .cancel-btn.data-v-00ac5b40,
 .save-btn.data-v-00ac5b40 {
@@ -159,8 +218,13 @@
   color: #666;
 }
 .save-btn.data-v-00ac5b40 {
-  background-color: #3cc51f;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
   color: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(108, 92, 231, 0.3);
+}
+.save-btn.data-v-00ac5b40:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(108, 92, 231, 0.4);
 }
 .save-btn[disabled].data-v-00ac5b40 {
   background-color: #ccc;

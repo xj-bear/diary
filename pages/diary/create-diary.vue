@@ -7,11 +7,6 @@
       <view class="decoration-circle circle-3"></view>
     </view>
 
-    <!-- 页面标题区域 -->
-    <view class="page-title-section">
-      <text class="page-title">写日记</text>
-    </view>
-
     <view class="diary-form">
       <!-- 内容输入区 -->
       <view class="content-section">
@@ -162,7 +157,7 @@ export default {
   background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   position: relative;
   overflow: hidden;
-  padding-bottom: 120rpx; /* 为底部操作栏留出空间 */
+  padding: 20rpx 20rpx 120rpx;
 }
 
 /* 背景装饰 */

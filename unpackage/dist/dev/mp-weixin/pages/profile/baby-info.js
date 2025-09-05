@@ -32,7 +32,7 @@ const _sfc_main = {
     this.initToday();
     this.loadData();
     if (options.field) {
-      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:158", "编辑字段:", options.field);
+      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:159", "编辑字段:", options.field);
     }
   },
   methods: {
@@ -53,7 +53,7 @@ const _sfc_main = {
           this.formData.avatar = res.tempFilePaths[0];
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/profile/baby-info.vue:182", "选择头像失败:", err);
+          common_vendor.index.__f__("error", "at pages/profile/baby-info.vue:183", "选择头像失败:", err);
           common_vendor.index.showToast({
             title: "选择头像失败",
             icon: "none"
@@ -125,7 +125,7 @@ const _sfc_main = {
         });
         return;
       }
-      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:264", "保存宝贝信息:", this.formData);
+      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:265", "保存宝贝信息:", this.formData);
       common_vendor.index.showToast({
         title: "保存成功",
         icon: "success",

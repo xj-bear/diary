@@ -1,5 +1,6 @@
 <template>
   <view class="baby-info-page">
+    <view class="bg-decoration"><view class="decoration-circle circle-1"></view><view class="decoration-circle circle-2"></view><view class="decoration-circle circle-3"></view></view>
     <view class="form-container">
       <!-- 头像编辑 -->
       <view class="avatar-section">
@@ -280,21 +281,84 @@ export default {
 <style scoped>
 .baby-info-page {
   min-height: 100vh;
-  background-color: #f5f5f5;
-  padding-bottom: 120rpx; /* 为底部操作栏留出空间 */
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  position: relative;
+  overflow: hidden;
+  padding: 20rpx 20rpx 120rpx;
 }
 
 .form-container {
   padding: 20rpx;
 }
 
+.bg-decoration {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  overflow: hidden;
+  z-index: 0;
+}
+
+.decoration-circle {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.circle-1 {
+  width: 300rpx;
+  height: 300rpx;
+  top: -150rpx;
+  right: -100rpx;
+  animation: float 12s ease-in-out infinite;
+}
+
+.circle-2 {
+  width: 200rpx;
+  height: 200rpx;
+  top: 40%;
+  left: -50rpx;
+  animation: float 16s ease-in-out infinite reverse;
+}
+
+.circle-3 {
+  width: 150rpx;
+  height: 150rpx;
+  bottom: 20%;
+  right: 100rpx;
+  animation: float 14s ease-in-out infinite;
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(180deg); }
+}
+
 .avatar-section,
 .form-section,
 .hobbies-section {
-  background-color: #fff;
-  border-radius: 16rpx;
-  padding: 30rpx;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 24rpx;
+  padding: 32rpx;
   margin-bottom: 30rpx;
+  box-shadow: 0 12rpx 40rpx rgba(0, 0, 0, 0.08);
+  border: 1px solid rgba(108, 92, 231, 0.1);
+  position: relative;
+  overflow: hidden;
+}
+
+.avatar-section::before,
+.form-section::before,
+.hobbies-section::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6rpx;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
 }
 
 .section-title {
@@ -351,7 +415,7 @@ export default {
 }
 
 .form-input:focus {
-  border-color: #3cc51f;
+  border-color: #6C5CE7;
 }
 
 .picker-input {
@@ -417,7 +481,7 @@ export default {
 }
 
 .hobby-input:focus {
-  border-color: #3cc51f;
+  border-color: #6C5CE7;
 }
 
 .add-hobby-btn {
@@ -438,9 +502,10 @@ export default {
   display: flex;
   gap: 20rpx;
   padding: 30rpx;
-  background-color: #fff;
-  border-top: 1px solid #eee;
+  background: rgba(255, 255, 255, 0.95);
+  border-top: 1px solid rgba(238, 238, 238, 0.8);
   z-index: 999;
+  box-shadow: 0 -2rpx 16rpx rgba(0, 0, 0, 0.1);
 }
 
 .cancel-btn,
@@ -462,8 +527,14 @@ export default {
 }
 
 .save-btn {
-  background-color: #3cc51f;
+  background: linear-gradient(135deg, #6C5CE7, #A29BFE);
   color: #fff;
+  box-shadow: 0 8rpx 24rpx rgba(108, 92, 231, 0.3);
+}
+
+.save-btn:active {
+  transform: scale(0.98);
+  box-shadow: 0 4rpx 12rpx rgba(108, 92, 231, 0.4);
 }
 
 .save-btn[disabled] {

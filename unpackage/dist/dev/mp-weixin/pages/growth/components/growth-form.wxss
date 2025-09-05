@@ -29,19 +29,7 @@
   position: relative;
 }
 .input-number.data-v-cda18803,
-.input-text.data-v-cda18803 {
-  flex: 1;
-  height: 80rpx;
-  padding: 0 20rpx;
-  border: 2rpx solid #e0e0e0;
-  border-radius: 8rpx;
-  font-size: 32rpx;
-  color: #333;
-}
-.input-number.data-v-cda18803:focus,
-.input-text.data-v-cda18803:focus {
-  border-color: #3cc51f;
-}
+.input-text.data-v-cda18803,
 .date-picker.data-v-cda18803 {
   flex: 1;
   height: 80rpx;
@@ -52,6 +40,10 @@
   color: #333;
   display: flex;
   align-items: center;
+}
+.input-number.data-v-cda18803:focus,
+.input-text.data-v-cda18803:focus {
+  border-color: #6C5CE7;
 }
 .field-unit.data-v-cda18803 {
   font-size: 28rpx;

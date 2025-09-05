@@ -204,21 +204,7 @@ export default {
 }
 
 .input-number,
-.input-text {
-  flex: 1;
-  height: 80rpx;
-  padding: 0 20rpx;
-  border: 2rpx solid #e0e0e0;
-  border-radius: 8rpx;
-  font-size: 32rpx;
-  color: #333;
-}
-
-.input-number:focus,
-.input-text:focus {
-  border-color: #3cc51f;
-}
-
+.input-text,
 .date-picker {
   flex: 1;
   height: 80rpx;
@@ -229,6 +215,11 @@ export default {
   color: #333;
   display: flex;
   align-items: center;
+}
+
+.input-number:focus,
+.input-text:focus {
+  border-color: #6C5CE7;
 }
 
 .field-unit {

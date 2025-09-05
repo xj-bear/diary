@@ -7,15 +7,13 @@
     <view v-else-if="report" class="report-container">
       <!-- 页面头部导航 -->
       <view class="page-header">
-        <view class="back-btn" @click="back">
+        <button class="nav-btn back" @click="back">
           <uni-icons type="arrowleft" size="20" color="#6C5CE7" />
-        </view>
+        </button>
         <text class="page-title">报告详情</text>
-        <view class="header-actions">
-          <button class="action-btn" @click="shareReport">
-            <uni-icons type="redo" size="20" color="#6C5CE7" />
-          </button>
-        </view>
+        <button class="nav-btn share" @click="shareReport">
+          <uni-icons type="redo" size="20" color="#6C5CE7" />
+        </button>
       </view>
       <!-- 报告头部信息 -->
       <view class="report-header">
@@ -224,30 +222,41 @@ export default {
 }
 
 .page-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: 64rpx 1fr 64rpx;
   align-items: center;
-  justify-content: space-between;
-  padding: 20rpx 0 30rpx;
+  padding: 12rpx 0 24rpx;
   position: relative;
   z-index: 1;
 }
 
-.back-btn {
-  width: 80rpx;
-  height: 80rpx;
-  border-radius: 50%;
+.page-title {
+  text-align: center;
+}
+
+.nav-btn {
+  width: 64rpx;
+  height: 64rpx;
+  border-radius: 32rpx;
   background: rgba(108, 92, 231, 0.1);
   display: flex;
   align-items: center;
   justify-content: center;
   border: 1px solid rgba(108, 92, 231, 0.2);
   transition: all 0.3s ease;
+  justify-self: start;
 }
 
-.back-btn:active {
-  transform: scale(0.95);
+.nav-btn.share {
+  justify-self: end;
+}
+
+.nav-btn:active {
+  transform: scale(0.96);
   background: rgba(108, 92, 231, 0.2);
 }
+
+.header-actions { display: none; }
 
 .page-title {
   font-size: 36rpx;
@@ -261,22 +270,6 @@ export default {
   gap: 10rpx;
 }
 
-.action-btn {
-  width: 60rpx;
-  height: 60rpx;
-  border-radius: 30rpx;
-  background: rgba(108, 92, 231, 0.1);
-  border: 1px solid rgba(108, 92, 231, 0.2);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all 0.3s ease;
-}
-
-.action-btn:active {
-  transform: scale(0.95);
-  background: rgba(108, 92, 231, 0.2);
-}
 
 .report-header {
   background: transparent;

@@ -182,7 +182,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     h: common_vendor.o((...args) => $options.toggleSortOrder && $options.toggleSortOrder(...args)),
     i: $data.records.length === 0
   }, $data.records.length === 0 ? {
-    j: common_assets._imports_0
+    j: common_assets._imports_0$1
   } : {
     k: common_vendor.f($options.sortedRecords, (record, index, i0) => {
       return {

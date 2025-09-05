@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const mock_mockData = require("../../mock/mock-data.js");
+const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   name: "Homepage",
   data() {
@@ -70,8 +71,8 @@ const _sfc_main = {
     const originalConsoleError = console.error;
     console.error = function(...args) {
       if (args[0] && args[0].toString().includes("switchTab")) {
-        common_vendor.index.__f__("log", "at pages/home/home.vue:210", "=== switchTab Error Caught ===");
-        common_vendor.index.__f__("log", "at pages/home/home.vue:211", "Error details:", args);
+        common_vendor.index.__f__("log", "at pages/home/home.vue:181", "=== switchTab Error Caught ===");
+        common_vendor.index.__f__("log", "at pages/home/home.vue:182", "Error details:", args);
         console.trace("Error stack trace:");
       }
       originalConsoleError.apply(console, args);
@@ -134,9 +135,26 @@ const _sfc_main = {
     getDefaultAvatar() {
       return this.babyInfo.gender === "male" ? "/static/images/boy.svg" : "/static/images/girl.svg";
     },
+    getActionIcon(actionId) {
+      const iconMap = {
+        diary: "/static/images/diary-icon.png",
+        quote: "/static/images/quote-icon.png",
+        growth: "/static/images/growth-icon.png",
+        report: "/static/images/report-icon.png"
+      };
+      return iconMap[actionId] || "/static/images/default-icon.png";
+    },
+    getActivityIcon(type) {
+      const iconMap = {
+        diary: "/static/images/diary-small.png",
+        quote: "/static/images/quote-small.png",
+        growth: "/static/images/growth-small.png"
+      };
+      return iconMap[type] || "/static/images/default-small.png";
+    },
     navigateToAction(action) {
       if (!action || !action.path) {
-        common_vendor.index.__f__("error", "at pages/home/home.vue:280", "Invalid action:", action);
+        common_vendor.index.__f__("error", "at pages/home/home.vue:270", "Invalid action:", action);
         return;
       }
       const path = action.path;
@@ -147,25 +165,27 @@ const _sfc_main = {
         "/pages/profile/profile"
       ];
       const basePath = path.split("?")[0];
-      if (tabBarPaths.includes(basePath)) {
-        if (path.includes("?")) {
-          const params = new URLSearchParams(path.split("?")[1]);
-          const tab = params.get("tab");
-          if (tab) {
-            common_vendor.index.setStorageSync("diary_active_tab", tab);
-            common_vendor.index.switchTab({
-              url: basePath
-            });
-          } else {
-            common_vendor.index.switchTab({
-              url: basePath
-            });
+      let query = {};
+      if (path.indexOf("?") !== -1) {
+        const qs = path.split("?")[1];
+        qs.split("&").forEach((kv) => {
+          const parts = kv.split("=");
+          const k = parts[0];
+          const v = parts.length > 1 ? parts.slice(1).join("=") : "";
+          if (k) {
+            const key = decodeURIComponent(k);
+            const val = v ? decodeURIComponent(v) : "";
+            query[key] = val;
           }
-        } else {
-          common_vendor.index.switchTab({
-            url: path
-          });
+        });
+      }
+      if (tabBarPaths.includes(basePath)) {
+        if (query.tab) {
+          common_vendor.index.setStorageSync("diary_active_tab", query.tab);
         }
+        common_vendor.index.switchTab({
+          url: basePath
+        });
       } else {
         common_vendor.index.navigateTo({
           url: path
@@ -203,82 +223,47 @@ const _sfc_main = {
     }
   }
 };
-if (!Array) {
-  const _easycom_uni_icons2 = common_vendor.resolveComponent("uni-icons");
-  _easycom_uni_icons2();
-}
-const _easycom_uni_icons = () => "../../uni_modules/uni-icons/components/uni-icons/uni-icons.js";
-if (!Math) {
-  _easycom_uni_icons();
-}
 function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   return common_vendor.e({
-    a: !$data.babyInfo.avatar
-  }, !$data.babyInfo.avatar ? {
-    b: $options.getDefaultAvatar()
-  } : {
+    a: common_vendor.t($options.getGreeting()),
+    b: $data.babyInfo.avatar
+  }, $data.babyInfo.avatar ? {
     c: $data.babyInfo.avatar
+  } : {
+    d: $options.getDefaultAvatar()
   }, {
-    d: common_vendor.t($options.getGreeting()),
-    e: common_vendor.t($data.babyInfo.nickname || "小宝贝"),
+    e: common_vendor.t($data.babyInfo.nickname || "小芝麻"),
     f: common_vendor.t($options.formatAge($data.babyInfo.dob)),
-    g: common_vendor.p({
-      type: "star-filled",
-      size: "20",
-      color: "#FFB800"
-    }),
+    g: common_assets._imports_0,
     h: common_vendor.f($data.quickActions, (action, k0, i0) => {
       return {
-        a: "07e72d3c-1-" + i0,
-        b: common_vendor.p({
-          type: action.icon,
-          size: "32",
-          color: "#fff"
-        }),
-        c: common_vendor.t(action.title),
-        d: common_vendor.t(action.subtitle),
-        e: action.id,
-        f: common_vendor.n(`action-${action.id}`),
-        g: common_vendor.o(($event) => $options.navigateToAction(action), action.id)
+        a: $options.getActionIcon(action.id),
+        b: common_vendor.t(action.title),
+        c: common_vendor.t(action.subtitle),
+        d: action.id,
+        e: common_vendor.n(`action-${action.id}`),
+        f: common_vendor.o(($event) => $options.navigateToAction(action), action.id)
       };
     }),
-    i: common_vendor.p({
-      type: "calendar",
-      size: "20",
-      color: "#FF6B6B"
-    }),
+    i: common_assets._imports_1,
     j: common_vendor.t($data.todayStats.diaries),
     k: common_vendor.o(($event) => $options.navigateToStat("diaries")),
     l: common_vendor.t($data.todayStats.quotes),
     m: common_vendor.o(($event) => $options.navigateToStat("quotes")),
     n: common_vendor.t($data.todayStats.growth),
     o: common_vendor.o(($event) => $options.navigateToStat("growth")),
-    p: common_vendor.p({
-      type: "clock",
-      size: "20",
-      color: "#4ECDC4"
-    }),
+    p: common_assets._imports_2,
     q: common_vendor.f($data.recentActivities, (activity, k0, i0) => {
       return {
-        a: common_vendor.t(activity.emoji),
+        a: $options.getActivityIcon(activity.type),
         b: common_vendor.t(activity.title),
         c: common_vendor.t($options.formatTime(activity.time)),
-        d: "07e72d3c-4-" + i0,
-        e: activity.id,
-        f: common_vendor.o(($event) => $options.viewActivity(activity), activity.id)
+        d: activity.id,
+        e: common_vendor.o(($event) => $options.viewActivity(activity), activity.id)
       };
     }),
-    r: common_vendor.p({
-      type: "arrowright",
-      size: "16",
-      color: "#ccc"
-    }),
-    s: common_vendor.p({
-      type: "arrowright",
-      size: "20",
-      color: "#fff"
-    }),
-    t: common_vendor.o((...args) => $options.enterMainApp && $options.enterMainApp(...args))
+    r: common_assets._imports_3,
+    s: common_vendor.o((...args) => $options.enterMainApp && $options.enterMainApp(...args))
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-07e72d3c"]]);

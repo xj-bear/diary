@@ -223,6 +223,7 @@
 		"loginPage": "uni_modules/uni-id-pages/pages/login/login-withoutpwd",
 		"needLogin": [
 			"pages/diary/diary",
+			"pages/diary/create-diary",
 			"pages/growth/growth",
 			"pages/ai-report/ai-report",
 			"pages/profile/profile",

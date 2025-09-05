@@ -11,30 +11,41 @@
         @blur="onBlur"
       />
       
+      <view class="char-count top">{{ content.length }}/200</view>
+
       <view class="input-actions">
         <view class="image-section">
-          <view v-if="imageUrl" class="selected-image">
-            <image :src="imageUrl" class="preview-image" mode="aspectFill" />
-            <view class="remove-image" @click="removeImage">
-              <uni-icons type="clear" size="16" color="#fff" />
+          <view class="image-grid">
+            <view 
+              v-for="(image, index) in images"
+              :key="index"
+              class="image-item"
+            >
+              <image :src="image" class="preview-image" mode="aspectFill" />
+              <view class="remove-image" @click="removeImage(index)">
+                <uni-icons type="clear" size="16" color="#fff" />
+              </view>
+            </view>
+            
+            <view 
+              v-if="images.length < 9"
+              class="add-image-btn"
+              @click="selectImages"
+            >
+              <uni-icons type="camera" size="32" color="#999" />
+              <text class="add-text">添加图片</text>
             </view>
           </view>
-          <button v-else class="image-btn" @click="selectImage">
-            <uni-icons type="image" size="20" color="#3cc51f" />
-            <text>添加图片</text>
+
+          <button 
+            class="save-btn block"
+            :disabled="!content.trim() && images.length === 0"
+            @click="saveQuote"
+          >
+            保存
           </button>
         </view>
-        
-        <button 
-          class="save-btn"
-          :disabled="!content.trim()"
-          @click="saveQuote"
-        >
-          保存
-        </button>
       </view>
-      
-      <view class="char-count">{{ content.length }}/200</view>
     </view>
   </view>
 </template>
@@ -45,7 +56,7 @@ export default {
   data() {
     return {
       content: '',
-      imageUrl: ''
+      images: []
     }
   },
   methods: {
@@ -53,13 +64,14 @@ export default {
       // 处理输入框失去焦点
     },
     
-    selectImage() {
+    selectImages() {
+      const remainCount = 9 - this.images.length
       uni.chooseImage({
-        count: 1,
+        count: remainCount,
         sizeType: ['compressed'],
         sourceType: ['album', 'camera'],
         success: (res) => {
-          this.imageUrl = res.tempFilePaths[0]
+          this.images.push(...res.tempFilePaths)
         },
         fail: (err) => {
           console.error('选择图片失败:', err)
@@ -71,8 +83,8 @@ export default {
       })
     },
     
-    removeImage() {
-      this.imageUrl = ''
+    removeImage(index) {
+      this.images.splice(index, 1)
     },
     
     saveQuote() {
@@ -86,14 +98,13 @@ export default {
       
       const quote = {
         content: this.content.trim(),
-        image_url: this.imageUrl
+        image_urls: [...this.images]
       }
       
       this.$emit('add', quote)
       
-      // 清空输入
       this.content = ''
-      this.imageUrl = ''
+      this.images = []
     }
   }
 }
@@ -149,16 +160,23 @@ export default {
   flex: 1;
 }
 
-.selected-image {
+.image-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20rpx;
+}
+
+.image-item {
   position: relative;
-  width: 120rpx;
-  height: 120rpx;
+  width: 200rpx;
+  height: 200rpx;
 }
 
 .preview-image {
   width: 100%;
   height: 100%;
-  border-radius: 8rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.1);
 }
 
 .remove-image {
@@ -167,23 +185,37 @@ export default {
   right: -10rpx;
   width: 40rpx;
   height: 40rpx;
-  background-color: #dd524d;
+  background: linear-gradient(135deg, #FF6B6B, #FF8E53);
   border-radius: 20rpx;
   display: flex;
   align-items: center;
   justify-content: center;
+  box-shadow: 0 4rpx 12rpx rgba(255, 107, 107, 0.4);
 }
 
-.image-btn {
+.add-image-btn {
+  width: 200rpx;
+  height: 200rpx;
+  border: 2rpx dashed rgba(78, 205, 196, 0.6);
+  border-radius: 16rpx;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10rpx;
-  background: transparent;
-  border: 2rpx dashed #3cc51f;
-  border-radius: 8rpx;
-  padding: 20rpx;
-  font-size: 28rpx;
-  color: #3cc51f;
+  justify-content: center;
+  gap: 15rpx;
+  background: linear-gradient(135deg, rgba(78, 205, 196, 0.1), rgba(68, 160, 141, 0.1));
+  transition: all 0.3s ease;
+}
+
+.add-image-btn:active {
+  transform: scale(0.98);
+  background: linear-gradient(135deg, rgba(78, 205, 196, 0.2), rgba(68, 160, 141, 0.2));
+}
+
+.add-text {
+  font-size: 24rpx;
+  color: #4ECDC4;
+  font-weight: 500;
 }
 
 .save-btn {
@@ -191,11 +223,16 @@ export default {
   color: #fff;
   border: none;
   border-radius: 16rpx;
-  padding: 24rpx 40rpx;
+  height: 72rpx;
   font-size: 28rpx;
   font-weight: bold;
   box-shadow: 0 6rpx 20rpx rgba(78, 205, 196, 0.3);
   transition: all 0.3s ease;
+}
+
+.save-btn.block {
+  width: 100%;
+  margin: 16rpx 0 0;
 }
 
 .save-btn:active {
@@ -214,5 +251,9 @@ export default {
   font-size: 24rpx;
   color: #999;
   margin-top: 10rpx;
+}
+
+.char-count.top {
+  margin: 10rpx 0 16rpx;
 }
 </style>
