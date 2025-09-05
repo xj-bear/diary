@@ -83,7 +83,7 @@
 </template>
 
 <script>
-import { mockDiaries } from '@/mock/mock-data.js'
+// import { mockDiaries } from "@/mock/mock-data.js" // 已清空，准备使用真实API
 
 export default {
   name: 'EditDiary',
@@ -116,7 +116,7 @@ export default {
     },
     loadDiary() {
       // 从Mock数据中查找日记
-      const diary = mockDiaries.find(d => d._id === this.diaryId)
+      // const diary = mockDiaries.find(d => d._id === this.diaryId)
       
       if (diary) {
         this.content = diary.content

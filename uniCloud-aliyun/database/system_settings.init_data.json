@@ -1,0 +1,18 @@
+[
+  {
+    "key": "lsky_pro_endpoint",
+    "value": ""
+  },
+  {
+    "key": "lsky_pro_token",
+    "value": ""
+  },
+  {
+    "key": "enableImageApi",
+    "value": false
+  },
+  {
+    "key": "shareImageCleanupDelayMs",
+    "value": 60000
+  }
+]

@@ -1,0 +1,9 @@
+{
+  "name": "growth-manager",
+  "version": "1.0.0",
+  "description": "成长记录管理云函数",
+  "main": "index.js",
+  "dependencies": {},
+  "author": "芝麻日记团队",
+  "license": "MIT"
+}

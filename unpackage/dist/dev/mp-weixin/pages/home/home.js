@@ -1,6 +1,5 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const mock_mockData = require("../../mock/mock-data.js");
 const _sfc_main = {
   name: "Homepage",
   data() {
@@ -11,7 +10,6 @@ const _sfc_main = {
         title: "写日记",
         subtitle: "记录美好时光",
         icon: "/static/tabbar/diary-active.png",
-        // 使用设计稿中的图标
         color: "#D4F7E8",
         path: "/pages/diary/create-diary"
       }, {
@@ -19,7 +17,6 @@ const _sfc_main = {
         title: "记语录",
         subtitle: "童言稚语",
         icon: "/static/tabbar/growth-active.png",
-        // 借用图标
         color: "#E0F3FF",
         path: "/pages/diary/diary?tab=quote"
       }, {
@@ -27,7 +24,6 @@ const _sfc_main = {
         title: "成长记录",
         subtitle: "身高体重",
         icon: "/static/tabbar/ai-report-active.png",
-        // 借用图标
         color: "#FFF6D1",
         path: "/pages/growth/growth"
       }, {
@@ -35,37 +31,15 @@ const _sfc_main = {
         title: "AI报告",
         subtitle: "智能分析",
         icon: "/static/tabbar/profile-active.png",
-        // 借用图标
         color: "#F0EAFE",
         path: "/pages/ai-report/ai-report"
       }],
       todayStats: {
-        diaries: 2,
-        quotes: 1,
+        diaries: 0,
+        quotes: 0,
         growth: 0
       },
-      recentActivities: [{
-        id: 1,
-        title: "今天学会了新儿歌《小星星》",
-        time: "2024-01-15T10:30:00.000Z",
-        icon: "/static/tabbar/diary.png",
-        bgColor: "#FFF0E1",
-        type: "diary"
-      }, {
-        id: 2,
-        title: "“妈妈，我长大了要当太阳”",
-        time: "2024-01-15T18:30:00.000Z",
-        icon: "/static/tabbar/growth.png",
-        bgColor: "#E0F3FF",
-        type: "quote"
-      }, {
-        id: 3,
-        title: "身高测量：95.5cm",
-        time: "2024-01-15T09:00:00.000Z",
-        icon: "/static/tabbar/ai-report.png",
-        bgColor: "#D4F7E8",
-        type: "growth"
-      }]
+      recentActivities: []
     };
   },
   onLoad() {
@@ -73,9 +47,7 @@ const _sfc_main = {
   },
   methods: {
     loadData() {
-      this.babyInfo = {
-        ...mock_mockData.mockBabyInfo
-      };
+      this.babyInfo = {};
     },
     getGreeting() {
       const hour = (/* @__PURE__ */ new Date()).getHours();
@@ -127,7 +99,7 @@ const _sfc_main = {
     },
     navigateToAction(action) {
       if (!action || !action.path) {
-        common_vendor.index.__f__("error", "at pages/home/home.vue:214", "Invalid action:", action);
+        common_vendor.index.__f__("error", "at pages/home/home.vue:192", "Invalid action:", action);
         return;
       }
       const path = action.path;

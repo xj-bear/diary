@@ -1,6 +1,5 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const mock_mockData = require("../../mock/mock-data.js");
 const _sfc_main = {
   name: "ProfilePage",
   data() {
@@ -16,7 +15,6 @@ const _sfc_main = {
   },
   methods: {
     loadMockData() {
-      this.babyInfo = { ...mock_mockData.mockBabyInfo };
     },
     editBabyInfo() {
       common_vendor.index.navigateTo({

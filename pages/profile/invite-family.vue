@@ -16,7 +16,7 @@
 </template>
 
 <script>
-import { mockBabyInfo } from '@/mock/mock-data.js'
+// import { mockBabyInfo } from '@/mock/mock-data.js'
 
 export default {
   data() {
@@ -25,7 +25,7 @@ export default {
     }
   },
   onLoad() {
-    this.babyInfo = { ...mockBabyInfo }
+    // this.babyInfo = { ...mockBabyInfo }
   },
   onShareAppMessage() {
     const shareTitle = `${this.babyInfo.nickname}的家人邀请您一同记录宝贝的成长`;

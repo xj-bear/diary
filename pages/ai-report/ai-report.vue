@@ -104,7 +104,7 @@
 </template>
 
 <script>
-import { mockAiReports } from '@/mock/mock-data.js'
+// import { mockAiReports } from "@/mock/mock-data.js" // 已清空，准备使用真实API
 
 export default {
   name: 'AiReportPage',
@@ -129,9 +129,9 @@ export default {
     },
 
     loadMockData() {
-      this.reports = mockAiReports.sort((a, b) => 
-        new Date(b.create_date) - new Date(a.create_date)
-      )
+      this.reports = [] // mockAiReports.sort((a, b) =>
+        // new Date(b.create_date) - new Date(a.create_date)
+      // )
     },
     
     showDatePicker() {

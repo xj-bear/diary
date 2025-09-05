@@ -1,6 +1,5 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const mock_mockData = require("../../mock/mock-data.js");
 const _sfc_main = {
   name: "EditDiary",
   data() {
@@ -31,7 +30,6 @@ const _sfc_main = {
       this.readonly = false;
     },
     loadDiary() {
-      const diary = mock_mockData.mockDiaries.find((d) => d._id === this.diaryId);
       if (diary) {
         this.content = diary.content;
         this.images = [...diary.image_urls];

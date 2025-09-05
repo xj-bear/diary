@@ -1,6 +1,5 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const mock_mockData = require("../../mock/mock-data.js");
 const _sfc_main = {
   name: "BabyInfo",
   data() {
@@ -41,8 +40,6 @@ const _sfc_main = {
       this.today = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
     },
     loadData() {
-      this.formData = { ...mock_mockData.mockBabyInfo };
-      this.originalData = { ...mock_mockData.mockBabyInfo };
     },
     changeAvatar() {
       common_vendor.index.chooseImage({

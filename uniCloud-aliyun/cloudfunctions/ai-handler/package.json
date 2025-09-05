@@ -1,0 +1,11 @@
+{
+  "name": "ai-handler",
+  "version": "1.0.0",
+  "description": "AI报告生成云函数",
+  "main": "index.js",
+  "dependencies": {
+    "axios": "^1.4.0"
+  },
+  "author": "芝麻日记团队",
+  "license": "MIT"
+}

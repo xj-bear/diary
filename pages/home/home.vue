@@ -95,9 +95,9 @@
 
 <script>
 	import {
-		mockBabyInfo,
-		mockDiaries,
-		mockQuotes
+		// mockBabyInfo, // 已清空
+		// mockDiaries, // 已清空
+		// mockQuotes // 已清空
 	} from '@/mock/mock-data.js'
 
 	export default {
@@ -109,58 +109,37 @@
 					id: 'diary',
 					title: '写日记',
 					subtitle: '记录美好时光',
-					icon: '/static/tabbar/diary-active.png', // 使用设计稿中的图标
+					icon: '/static/tabbar/diary-active.png',
 					color: '#D4F7E8',
 					path: '/pages/diary/create-diary'
 				}, {
 					id: 'quote',
 					title: '记语录',
 					subtitle: '童言稚语',
-					icon: '/static/tabbar/growth-active.png', // 借用图标
+					icon: '/static/tabbar/growth-active.png',
 					color: '#E0F3FF',
 					path: '/pages/diary/diary?tab=quote'
 				}, {
 					id: 'growth',
 					title: '成长记录',
 					subtitle: '身高体重',
-					icon: '/static/tabbar/ai-report-active.png', // 借用图标
+					icon: '/static/tabbar/ai-report-active.png',
 					color: '#FFF6D1',
 					path: '/pages/growth/growth'
 				}, {
 					id: 'report',
 					title: 'AI报告',
 					subtitle: '智能分析',
-					icon: '/static/tabbar/profile-active.png', // 借用图标
+					icon: '/static/tabbar/profile-active.png',
 					color: '#F0EAFE',
 					path: '/pages/ai-report/ai-report'
 				}],
 				todayStats: {
-					diaries: 2,
-					quotes: 1,
+					diaries: 0,
+					quotes: 0,
 					growth: 0
 				},
-				recentActivities: [{
-					id: 1,
-					title: '今天学会了新儿歌《小星星》',
-					time: '2024-01-15T10:30:00.000Z',
-					icon: '/static/tabbar/diary.png',
-					bgColor: '#FFF0E1',
-					type: 'diary'
-				}, {
-					id: 2,
-					title: '“妈妈，我长大了要当太阳”',
-					time: '2024-01-15T18:30:00.000Z',
-					icon: '/static/tabbar/growth.png',
-					bgColor: '#E0F3FF',
-					type: 'quote'
-				}, {
-					id: 3,
-					title: '身高测量：95.5cm',
-					time: '2024-01-15T09:00:00.000Z',
-					icon: '/static/tabbar/ai-report.png',
-					bgColor: '#D4F7E8',
-					type: 'growth'
-				}]
+				recentActivities: []
 			}
 		},
 		onLoad() {
@@ -168,8 +147,7 @@
 		},
 		methods: {
 			loadData() {
-				this.babyInfo = { ...mockBabyInfo
-				}
+				this.babyInfo = {} // 使用真实API获取数据
 			},
 			getGreeting() {
 				const hour = new Date().getHours()
@@ -321,8 +299,8 @@
 
 	.main-content {
 		position: fixed;
-		top: 250rpx; /* header-background height - overlap */
-		bottom: 180rpx; /* space for main action button */
+		top: 250rpx;
+		bottom: 180rpx;
 		left: 0;
 		right: 0;
 		z-index: 2;

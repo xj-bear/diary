@@ -120,7 +120,7 @@
 </template>
 
 <script>
-import { mockBabyInfo } from '@/mock/mock-data.js'
+// import { mockBabyInfo } from '@/mock/mock-data.js'
 
 export default {
   name: 'BabyInfo',
@@ -167,8 +167,8 @@ export default {
     
     loadData() {
       // 从Mock数据加载
-      this.formData = { ...mockBabyInfo }
-      this.originalData = { ...mockBabyInfo }
+      // this.formData = { ...mockBabyInfo }
+      // this.originalData = { ...mockBabyInfo }
     },
     
     changeAvatar() {

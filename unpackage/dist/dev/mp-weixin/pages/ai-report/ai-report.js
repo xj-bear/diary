@@ -1,6 +1,5 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const mock_mockData = require("../../mock/mock-data.js");
 const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   name: "AiReportPage",
@@ -23,9 +22,7 @@ const _sfc_main = {
       });
     },
     loadMockData() {
-      this.reports = mock_mockData.mockAiReports.sort(
-        (a, b) => new Date(b.create_date) - new Date(a.create_date)
-      );
+      this.reports = [];
     },
     showDatePicker() {
       this.$refs.datePopup.open();

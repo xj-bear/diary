@@ -55,7 +55,7 @@
 </template>
 
 <script>
-import { mockAiReports } from '@/mock/mock-data.js'
+// import { mockAiReports } from "@/mock/mock-data.js" // 已清空，准备使用真实API
 import { IMAGE_CARD_DEFAULTS, buildImageCardPayload, generateImageBase64 } from '@/apis/image.js'
 import { CONFIG } from '@/common/config.js'
 const SHARE_IMAGE_CLEANUP_DELAY_MS = CONFIG.shareImageCleanupDelayMs
@@ -93,7 +93,7 @@ export default {
 
 			// 模拟加载延迟
 			setTimeout(() => {
-				const report = mockAiReports.find(r => r._id === this.reportId)
+				// const report = mockAiReports.find(r => r._id === this.reportId)
 
 				if (report) {
 					this.report = report

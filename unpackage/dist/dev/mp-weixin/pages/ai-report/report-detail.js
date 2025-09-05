@@ -1,6 +1,5 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const mock_mockData = require("../../mock/mock-data.js");
 const apis_image = require("../../apis/image.js");
 const common_config = require("../../common/config.js");
 const common_assets = require("../../common/assets.js");
@@ -37,7 +36,6 @@ const _sfc_main = {
     loadReport() {
       this.loading = true;
       setTimeout(() => {
-        const report = mock_mockData.mockAiReports.find((r) => r._id === this.reportId);
         if (report) {
           this.report = report;
           common_vendor.index.setNavigationBarTitle({

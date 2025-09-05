@@ -1,0 +1,18 @@
+[
+  {
+    "key": "height",
+    "label": "身高",
+    "unit": "cm",
+    "input_type": "number",
+    "sort_order": 10,
+    "active": 1
+  },
+  {
+    "key": "weight",
+    "label": "体重",
+    "unit": "kg",
+    "input_type": "number",
+    "sort_order": 20,
+    "active": 1
+  }
+]

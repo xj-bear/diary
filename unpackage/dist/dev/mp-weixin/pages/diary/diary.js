@@ -1,6 +1,5 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const mock_mockData = require("../../mock/mock-data.js");
 const DiaryList = () => "./components/diary-list.js";
 const QuoteInput = () => "./components/quote-input.js";
 const QuoteList = () => "./components/quote-list.js";
@@ -39,8 +38,6 @@ const _sfc_main = {
       this.activeTab = tab;
     },
     loadMockData() {
-      this.diaries = mock_mockData.mockDiaries;
-      this.quotes = mock_mockData.mockQuotes;
     },
     createDiary() {
       common_vendor.index.navigateTo({

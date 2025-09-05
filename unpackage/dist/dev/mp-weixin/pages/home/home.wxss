@@ -53,8 +53,8 @@
 }
 .main-content.data-v-07e72d3c {
 		position: fixed;
-		top: 250rpx; /* header-background height - overlap */
-		bottom: 180rpx; /* space for main action button */
+		top: 250rpx;
+		bottom: 180rpx;
 		left: 0;
 		right: 0;
 		z-index: 2;

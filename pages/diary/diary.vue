@@ -33,7 +33,7 @@
 </template>
 
 <script>
-	import { mockDiaries, mockQuotes } from '@/mock/mock-data.js'
+	// import { mockDiaries, mockQuotes } from "@/mock/mock-data.js" // 已清空，准备使用真实API
 	import DiaryList from './components/diary-list.vue'
 	import QuoteInput from './components/quote-input.vue'
 	import QuoteList from './components/quote-list.vue'
@@ -73,8 +73,8 @@
 				this.activeTab = tab
 			},
 			loadMockData() {
-				this.diaries = mockDiaries
-				this.quotes = mockQuotes
+				// this.diaries = mockDiaries
+				// this.quotes = mockQuotes
 			},
 			createDiary() {
 				uni.navigateTo({

@@ -1,6 +1,5 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
-const mock_mockData = require("../../mock/mock-data.js");
 const common_assets = require("../../common/assets.js");
 const GrowthForm = () => "./components/growth-form.js";
 const GrowthChart = () => "./components/growth-chart.js";
@@ -35,8 +34,7 @@ const _sfc_main = {
   methods: {
     loadMockData() {
       const allowed = ["height", "weight"];
-      this.recordTypes = mock_mockData.mockGrowthTypes.filter((t) => allowed.includes(t.key));
-      this.records = mock_mockData.mockGrowthRecords.map((r) => ({
+      this.recordTypes = mockGrowthTypes.filter((t) => allowed.includes(t.key)).map((r) => ({
         ...r,
         records: Object.fromEntries(Object.entries(r.records).filter(([k]) => allowed.includes(k)))
       })).sort((a, b) => new Date(b.record_date) - new Date(a.record_date));

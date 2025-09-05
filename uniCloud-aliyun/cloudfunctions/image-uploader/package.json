@@ -1,0 +1,12 @@
+{
+  "name": "image-uploader",
+  "version": "1.0.0",
+  "description": "图片上传云函数 - 兰空图床集成",
+  "main": "index.js",
+  "dependencies": {
+    "form-data": "^4.0.0",
+    "axios": "^1.4.0"
+  },
+  "author": "芝麻日记团队",
+  "license": "MIT"
+}

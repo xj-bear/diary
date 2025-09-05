@@ -1,5 +1,4 @@
 "use strict";
-const mock_mockData = require("../../mock/mock-data.js");
 const common_vendor = require("../../common/vendor.js");
 const _sfc_main = {
   data() {
@@ -8,7 +7,6 @@ const _sfc_main = {
     };
   },
   onLoad() {
-    this.babyInfo = { ...mock_mockData.mockBabyInfo };
   },
   onShareAppMessage() {
     const shareTitle = `${this.babyInfo.nickname}的家人邀请您一同记录宝贝的成长`;

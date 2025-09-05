@@ -117,7 +117,7 @@
 </template>
 
 <script>
-import { mockBabyInfo } from '@/mock/mock-data.js'
+// import { mockBabyInfo } from '@/mock/mock-data.js'
 
 export default {
   name: 'ProfilePage',
@@ -136,7 +136,7 @@ export default {
   methods: {
     
     loadMockData() {
-      this.babyInfo = { ...mockBabyInfo }
+      // this.babyInfo = { ...mockBabyInfo }
     },
     
     editBabyInfo() {

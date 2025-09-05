@@ -80,7 +80,7 @@
 </template>
 
 <script>
-import { mockGrowthTypes, mockGrowthRecords } from '@/mock/mock-data.js'
+// import { mockGrowthTypes, mockGrowthRecords } from "@/mock/mock-data.js" // 已清空，准备使用真实API
 import GrowthForm from './components/growth-form.vue'
 import GrowthChart from './components/growth-chart.vue'
 
@@ -115,7 +115,7 @@ export default {
 		loadMockData() {
 			const allowed = ['height', 'weight']
 			this.recordTypes = mockGrowthTypes.filter(t => allowed.includes(t.key))
-			this.records = mockGrowthRecords
+			// this.records = mockGrowthRecords
 				.map(r => ({
 					...r,
 					records: Object.fromEntries(Object.entries(r.records).filter(([k]) => allowed.includes(k)))
