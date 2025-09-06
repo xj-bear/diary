@@ -1,5 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const apis_growth = require("../../apis/growth.js");
+const common_utils = require("../../common/utils.js");
 const common_assets = require("../../common/assets.js");
 const GrowthForm = () => "./components/growth-form.js";
 const GrowthChart = () => "./components/growth-chart.js";
@@ -15,8 +17,9 @@ const _sfc_main = {
       records: [],
       chartView: "line",
       // 'line' or 'bar'
-      sortOrder: "desc"
+      sortOrder: "desc",
       // 'asc' or 'desc'
+      loading: false
     };
   },
   computed: {
@@ -29,32 +32,94 @@ const _sfc_main = {
     }
   },
   onLoad() {
-    this.loadMockData();
+    this.loadRecordTypes();
+    this.loadGrowthRecords();
+  },
+  onShow() {
+    this.loadGrowthRecords();
   },
   methods: {
-    loadMockData() {
-      const allowed = ["height", "weight"];
-      this.recordTypes = mockGrowthTypes.filter((t) => allowed.includes(t.key)).map((r) => ({
-        ...r,
-        records: Object.fromEntries(Object.entries(r.records).filter(([k]) => allowed.includes(k)))
-      })).sort((a, b) => new Date(b.record_date) - new Date(a.record_date));
+    // 加载成长记录类型
+    async loadRecordTypes() {
+      if (this.loading)
+        return;
+      this.loading = true;
+      try {
+        const result = await apis_growth.growthAPI.getRecordTypes();
+        if (result.success) {
+          this.recordTypes = result.data.types || [];
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/growth/growth.vue:132", "加载记录类型失败:", error);
+        common_vendor.index.showToast({
+          title: "加载记录类型失败",
+          icon: "none"
+        });
+      } finally {
+        this.loading = false;
+      }
     },
-    saveRecord(recordData) {
-      const newRecord = {
-        _id: "record_" + Date.now(),
-        baby_id: "baby_001",
-        user_id: "user_001",
-        records: recordData.records,
-        record_date: recordData.date
-      };
-      this.records.unshift(newRecord);
-      this.records.sort(
-        (a, b) => new Date(b.record_date) - new Date(a.record_date)
-      );
-      common_vendor.index.showToast({
-        title: "保存成功",
-        icon: "success"
-      });
+    // 加载成长记录数据
+    async loadGrowthRecords() {
+      if (this.loading)
+        return;
+      this.loading = true;
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          return;
+        }
+        const babyId = await common_utils.getCurrentBabyId();
+        const result = await apis_growth.growthAPI.getGrowthRecords({
+          baby_id: babyId,
+          page: 1,
+          limit: 100
+        });
+        if (result.success) {
+          this.records = result.data.list || [];
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/growth/growth.vue:165", "加载成长记录失败:", error);
+        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+          common_vendor.index.showToast({
+            title: "加载成长记录失败",
+            icon: "none"
+          });
+        }
+      } finally {
+        this.loading = false;
+      }
+    },
+    async saveRecord(recordData) {
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          common_utils.showLoginPrompt("请先登录后再添加成长记录");
+          return;
+        }
+        common_vendor.index.showLoading({ title: "保存中..." });
+        const babyId = await common_utils.getCurrentBabyId();
+        const result = await apis_growth.growthAPI.createGrowthRecord({
+          baby_id: babyId,
+          records: recordData.records,
+          record_date: recordData.date
+        });
+        common_vendor.index.hideLoading();
+        if (result.success) {
+          common_vendor.index.showToast({
+            title: "保存成功",
+            icon: "success"
+          });
+          this.loadGrowthRecords();
+        }
+      } catch (error) {
+        common_vendor.index.hideLoading();
+        common_vendor.index.__f__("error", "at pages/growth/growth.vue:207", "保存成长记录失败:", error);
+        common_vendor.index.showToast({
+          title: error.message || "保存失败",
+          icon: "none"
+        });
+      }
     },
     toggleChartView() {
       this.chartView = this.chartView === "line" ? "bar" : "line";
@@ -91,19 +156,29 @@ ${Object.entries(record.records).map(([key, value]) => `${this.getTypeLabelByKey
         icon: "none"
       });
     },
-    deleteRecord(record) {
+    async deleteRecord(record) {
       common_vendor.index.showModal({
         title: "确认删除",
         content: "确定要删除这条记录吗？",
-        success: (res) => {
+        success: async (res) => {
           if (res.confirm) {
-            const index = this.records.findIndex((item) => item._id === record._id);
-            if (index > -1) {
-              this.records.splice(index, 1);
-              common_vendor.index.showToast({
-                title: "删除成功",
-                icon: "success"
+            try {
+              common_vendor.index.showLoading({ title: "删除中..." });
+              const result = await apis_growth.growthAPI.deleteGrowthRecord({
+                record_id: record._id
               });
+              if (result.success) {
+                common_vendor.index.showToast({ title: "删除成功", icon: "success" });
+                this.loadGrowthRecords();
+              }
+            } catch (error) {
+              common_vendor.index.__f__("error", "at pages/growth/growth.vue:272", "删除成长记录失败:", error);
+              common_vendor.index.showToast({
+                title: "删除失败",
+                icon: "none"
+              });
+            } finally {
+              common_vendor.index.hideLoading();
             }
           }
         }

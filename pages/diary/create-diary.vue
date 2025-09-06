@@ -51,22 +51,26 @@
       <button class="cancel-btn" @click="cancel">取消</button>
       <button 
         class="save-btn"
-        :disabled="!canSave"
+        :disabled="!canSave || saving"
         @click="saveDiary"
       >
-        保存
+        {{ saving ? '保存中...' : '保存' }}
       </button>
     </view>
   </view>
 </template>
 
 <script>
+import { diaryAPI } from '@/apis/diary.js'
+import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
+
 export default {
   name: 'CreateDiary',
   data() {
     return {
       content: '',
-      images: []
+      images: [],
+      saving: false
     }
   },
   computed: {
@@ -115,7 +119,7 @@ export default {
       }
     },
     
-    saveDiary() {
+    async saveDiary() {
       if (!this.canSave) {
         uni.showToast({
           title: '请输入日记内容或添加图片',
@@ -124,24 +128,54 @@ export default {
         return
       }
       
-      const diary = {
-        content: this.content.trim(),
-        image_urls: [...this.images],
-        source: 'manual',
-        create_date: new Date().toISOString()
-      }
+      if (this.saving) return
+      this.saving = true
       
-      console.log('保存日记:', diary)
+      // 显示加载中
+      uni.showLoading({ title: '保存中...' })
       
-      uni.showToast({
-        title: '保存成功',
-        icon: 'success',
-        success: () => {
+      try {
+        // 检查登录状态
+        const isLoggedIn = await checkLoginStatus()
+        if (!isLoggedIn) {
+          uni.hideLoading()
+          showLoginPrompt('请先登录后再创建日记')
+          return
+        }
+        
+        // 获取当前宝贝ID
+        const babyId = await getCurrentBabyId()
+        
+        // 调用API创建日记
+        const params = {
+          baby_id: babyId,
+          content: this.content.trim(),
+          image_urls: this.images
+        }
+        
+        const result = await diaryAPI.createDiary(params)
+        
+        uni.hideLoading()
+        
+        if (result.success) {
+          uni.showToast({
+            title: '保存成功',
+            icon: 'success'
+          })
           setTimeout(() => {
             uni.navigateBack()
           }, 1500)
         }
-      })
+      } catch (error) {
+        uni.hideLoading()
+        console.error('保存日记失败:', error)
+        uni.showToast({
+          title: error.message || '保存失败，请重试',
+          icon: 'none'
+        })
+      } finally {
+        this.saving = false
+      }
     }
   }
 }

@@ -1,5 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const apis_diary = require("../../apis/diary.js");
+const common_utils = require("../../common/utils.js");
 const DiaryList = () => "./components/diary-list.js";
 const QuoteInput = () => "./components/quote-input.js";
 const QuoteList = () => "./components/quote-list.js";
@@ -17,14 +19,16 @@ const _sfc_main = {
       activeTab: "diary",
       diaries: [],
       quotes: [],
-      editingQuote: null
+      editingQuote: null,
+      loading: false
     };
   },
   onLoad(options) {
     if (options && options.tab) {
       this.activeTab = options.tab;
     }
-    this.loadMockData();
+    this.loadDiariesData();
+    this.loadQuotesData();
   },
   onShow() {
     const storedTab = common_vendor.index.getStorageSync("diary_active_tab");
@@ -32,12 +36,72 @@ const _sfc_main = {
       this.activeTab = storedTab;
       common_vendor.index.removeStorageSync("diary_active_tab");
     }
+    this.loadDiariesData();
+    this.loadQuotesData();
   },
   methods: {
     switchTab(tab) {
       this.activeTab = tab;
     },
-    loadMockData() {
+    async loadDiariesData() {
+      if (this.loading)
+        return;
+      this.loading = true;
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          return;
+        }
+        const babyId = await common_utils.getCurrentBabyId();
+        const result = await apis_diary.diaryAPI.getDiaries({
+          baby_id: babyId,
+          page: 1,
+          limit: 50
+        });
+        if (result.success) {
+          this.diaries = result.data.list || [];
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/diary/diary.vue:105", "加载日记列表失败:", error);
+        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+          common_vendor.index.showToast({
+            title: "加载日记失败",
+            icon: "none"
+          });
+        }
+      } finally {
+        this.loading = false;
+      }
+    },
+    async loadQuotesData() {
+      if (this.loading)
+        return;
+      this.loading = true;
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          return;
+        }
+        const babyId = await common_utils.getCurrentBabyId();
+        const result = await apis_diary.quoteAPI.getQuotes({
+          baby_id: babyId,
+          page: 1,
+          limit: 50
+        });
+        if (result.success) {
+          this.quotes = result.data.list || [];
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/diary/diary.vue:139", "加载语录列表失败:", error);
+        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+          common_vendor.index.showToast({
+            title: "加载语录失败",
+            icon: "none"
+          });
+        }
+      } finally {
+        this.loading = false;
+      }
     },
     createDiary() {
       common_vendor.index.navigateTo({
@@ -49,19 +113,29 @@ const _sfc_main = {
         url: `/pages/diary/edit-diary?id=${diary._id}`
       });
     },
-    deleteDiary(diary) {
+    async deleteDiary(diary) {
       common_vendor.index.showModal({
         title: "确认删除",
         content: "确定要删除这条日记吗？",
-        success: (res) => {
+        success: async (res) => {
           if (res.confirm) {
-            const index = this.diaries.findIndex((item) => item._id === diary._id);
-            if (index > -1) {
-              this.diaries.splice(index, 1);
-              common_vendor.index.showToast({
-                title: "删除成功",
-                icon: "success"
+            try {
+              common_vendor.index.showLoading({ title: "删除中..." });
+              const result = await apis_diary.diaryAPI.deleteDiary({
+                diary_id: diary._id
               });
+              if (result.success) {
+                common_vendor.index.showToast({ title: "删除成功", icon: "success" });
+                this.loadDiariesData();
+              }
+            } catch (error) {
+              common_vendor.index.__f__("error", "at pages/diary/diary.vue:178", "删除日记失败:", error);
+              common_vendor.index.showToast({
+                title: "删除失败",
+                icon: "none"
+              });
+            } finally {
+              common_vendor.index.hideLoading();
             }
           }
         }
@@ -74,45 +148,38 @@ const _sfc_main = {
       });
     },
     addQuote(quote) {
-      this.quotes.unshift({
-        _id: "quote_" + Date.now(),
-        content: quote.content,
-        image_urls: quote.image_urls || [],
-        create_date: (/* @__PURE__ */ new Date()).toISOString()
-      });
-      common_vendor.index.showToast({
-        title: "添加成功",
-        icon: "success"
-      });
+      this.loadQuotesData();
     },
     editQuote(quote) {
       this.editingQuote = { ...quote };
     },
     updateQuote(payload) {
-      const idx = this.quotes.findIndex((i) => i._id === payload._id);
-      if (idx > -1) {
-        this.quotes.splice(idx, 1, {
-          ...this.quotes[idx],
-          content: payload.content,
-          image_urls: payload.image_urls
-        });
-        this.editingQuote = null;
-        common_vendor.index.showToast({ title: "更新成功", icon: "success" });
-      }
+      this.loadQuotesData();
+      this.editingQuote = null;
     },
-    deleteQuote(quote) {
+    async deleteQuote(quote) {
       common_vendor.index.showModal({
         title: "确认删除",
         content: "确定要删除这条语录吗？",
-        success: (res) => {
+        success: async (res) => {
           if (res.confirm) {
-            const index = this.quotes.findIndex((item) => item._id === quote._id);
-            if (index > -1) {
-              this.quotes.splice(index, 1);
-              common_vendor.index.showToast({
-                title: "删除成功",
-                icon: "success"
+            try {
+              common_vendor.index.showLoading({ title: "删除中..." });
+              const result = await apis_diary.quoteAPI.deleteQuote({
+                quote_id: quote._id
               });
+              if (result.success) {
+                common_vendor.index.showToast({ title: "删除成功", icon: "success" });
+                this.loadQuotesData();
+              }
+            } catch (error) {
+              common_vendor.index.__f__("error", "at pages/diary/diary.vue:228", "删除语录失败:", error);
+              common_vendor.index.showToast({
+                title: "删除失败",
+                icon: "none"
+              });
+            } finally {
+              common_vendor.index.hideLoading();
             }
           }
         }

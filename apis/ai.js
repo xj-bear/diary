@@ -19,6 +19,13 @@ export const aiAPI = {
   },
 
   /**
+   * 生成AI报告（别名方法，保持向后兼容）
+   */
+  async generateAiReport(params) {
+    return await this.generateReport(params);
+  },
+
+  /**
    * 获取AI报告列表
    * @param {object} params 查询参数
    * @param {string} params.baby_id 宝贝ID
@@ -28,6 +35,13 @@ export const aiAPI = {
    */
   async getReports(params) {
     return await callCloudFunction('ai-handler', 'getReports', params);
+  },
+
+  /**
+   * 获取AI报告列表（别名方法，保持向后兼容）
+   */
+  async getAiReports(params) {
+    return await this.getReports(params);
   },
 
   /**

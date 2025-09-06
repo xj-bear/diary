@@ -1,5 +1,7 @@
 "use strict";
 const common_vendor = require("../../../common/vendor.js");
+const apis_diary = require("../../../apis/diary.js");
+const common_utils = require("../../../common/utils.js");
 const _sfc_main = {
   name: "QuoteInput",
   props: {
@@ -23,7 +25,8 @@ const _sfc_main = {
   data() {
     return {
       content: "",
-      images: []
+      images: [],
+      submitting: false
     };
   },
   watch: {
@@ -56,25 +59,65 @@ const _sfc_main = {
     removeImage(index) {
       this.images.splice(index, 1);
     },
-    onSubmit() {
+    async onSubmit() {
       if (!this.content.trim()) {
         common_vendor.index.showToast({ title: "请输入语录内容", icon: "none" });
         return;
       }
-      if (this.editing) {
-        this.$emit("update", {
-          _id: this.editingId,
+      if (this.submitting)
+        return;
+      this.submitting = true;
+      common_vendor.index.showLoading({ title: "保存中..." });
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          common_vendor.index.hideLoading();
+          common_utils.showLoginPrompt("请先登录后再添加语录");
+          return;
+        }
+        const babyId = await common_utils.getCurrentBabyId();
+        const params = {
+          baby_id: babyId,
           content: this.content.trim(),
-          image_urls: [...this.images]
+          image_urls: this.images
+        };
+        if (this.editing) {
+          params.quote_id = this.editingId;
+          const result = await apis_diary.quoteAPI.updateQuote(params);
+          if (result.success) {
+            this.$emit("update", {
+              _id: this.editingId,
+              content: this.content.trim(),
+              image_urls: this.images,
+              ...result.data
+            });
+            common_vendor.index.showToast({ title: "更新成功", icon: "success" });
+          }
+        } else {
+          const result = await apis_diary.quoteAPI.createQuote(params);
+          if (result.success) {
+            this.$emit("add", {
+              _id: result.data._id,
+              content: this.content.trim(),
+              image_urls: this.images,
+              create_date: (/* @__PURE__ */ new Date()).getTime(),
+              baby_id: babyId
+            });
+            common_vendor.index.showToast({ title: "保存成功", icon: "success" });
+          }
+        }
+        this.content = "";
+        this.images = [];
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/diary/components/quote-input.vue:171", "保存语录失败:", error);
+        common_vendor.index.showToast({
+          title: error.message || "保存失败",
+          icon: "none"
         });
-      } else {
-        this.$emit("add", {
-          content: this.content.trim(),
-          image_urls: [...this.images]
-        });
+      } finally {
+        common_vendor.index.hideLoading();
+        this.submitting = false;
       }
-      this.content = "";
-      this.images = [];
     }
   }
 };
@@ -101,8 +144,8 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
   } : {}, {
     f: common_vendor.o((...args) => $options.selectImages && $options.selectImages(...args)),
     g: common_vendor.t($data.content.length),
-    h: common_vendor.t($props.editing ? "更新" : "保存"),
-    i: !$data.content.trim(),
+    h: common_vendor.t($data.submitting ? "保存中..." : $props.editing ? "更新" : "保存"),
+    i: !$data.content.trim() || $data.submitting,
     j: common_vendor.o((...args) => $options.onSubmit && $options.onSubmit(...args)),
     k: $data.images.length > 0
   }, $data.images.length > 0 ? {

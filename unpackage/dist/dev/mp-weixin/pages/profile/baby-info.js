@@ -1,12 +1,15 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const apis_baby = require("../../apis/baby.js");
+const common_utils = require("../../common/utils.js");
 const _sfc_main = {
   name: "BabyInfo",
   data() {
     return {
       formData: {
         nickname: "",
-        gender: "",
+        gender: 0,
+        // 0-未知 1-男 2-女
         dob: "",
         kindergarten_date: "",
         hobbies: [],
@@ -14,9 +17,11 @@ const _sfc_main = {
       },
       originalData: {},
       newHobby: "",
-      genderOptions: ["男", "女"],
-      genderValues: ["male", "female"],
-      today: ""
+      genderOptions: ["未设置", "男", "女"],
+      genderValues: [0, 1, 2],
+      today: "",
+      loading: false,
+      babyId: null
     };
   },
   computed: {
@@ -29,9 +34,9 @@ const _sfc_main = {
   },
   onLoad(options) {
     this.initToday();
-    this.loadData();
+    this.loadBabyData();
     if (options.field) {
-      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:159", "编辑字段:", options.field);
+      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:162", "编辑字段:", options.field);
     }
   },
   methods: {
@@ -50,7 +55,7 @@ const _sfc_main = {
           this.formData.avatar = res.tempFilePaths[0];
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/profile/baby-info.vue:183", "选择头像失败:", err);
+          common_vendor.index.__f__("error", "at pages/profile/baby-info.vue:186", "选择头像失败:", err);
           common_vendor.index.showToast({
             title: "选择头像失败",
             icon: "none"
@@ -114,7 +119,7 @@ const _sfc_main = {
         common_vendor.index.navigateBack();
       }
     },
-    saveInfo() {
+    async saveInfo() {
       if (!this.canSave) {
         common_vendor.index.showToast({
           title: "请输入宝贝昵称",
@@ -122,16 +127,56 @@ const _sfc_main = {
         });
         return;
       }
-      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:265", "保存宝贝信息:", this.formData);
-      common_vendor.index.showToast({
-        title: "保存成功",
-        icon: "success",
-        success: () => {
+      if (this.loading)
+        return;
+      this.loading = true;
+      common_vendor.index.showLoading({ title: "保存中..." });
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          common_vendor.index.hideLoading();
+          common_utils.showLoginPrompt("请先登录后再保存宝贝信息");
+          return;
+        }
+        const saveData = {
+          nickname: this.formData.nickname.trim(),
+          gender: this.formData.gender,
+          dob: this.formData.dob,
+          hobbies: this.formData.hobbies,
+          avatar: this.formData.avatar
+        };
+        let result;
+        if (this.babyId) {
+          saveData.baby_id = this.babyId;
+          result = await apis_baby.babyAPI.updateBaby(saveData);
+        } else {
+          result = await apis_baby.babyAPI.createBaby(saveData);
+          if (result.success) {
+            this.babyId = result.data._id;
+            common_vendor.index.setStorageSync("current_baby_id", this.babyId);
+          }
+        }
+        common_vendor.index.hideLoading();
+        if (result.success) {
+          common_vendor.index.showToast({
+            title: "保存成功",
+            icon: "success"
+          });
+          this.originalData = JSON.parse(JSON.stringify(this.formData));
           setTimeout(() => {
             common_vendor.index.navigateBack();
           }, 1500);
         }
-      });
+      } catch (error) {
+        common_vendor.index.hideLoading();
+        common_vendor.index.__f__("error", "at pages/profile/baby-info.vue:322", "保存宝贝信息失败:", error);
+        common_vendor.index.showToast({
+          title: error.message || "保存失败，请重试",
+          icon: "none"
+        });
+      } finally {
+        this.loading = false;
+      }
     }
   }
 };

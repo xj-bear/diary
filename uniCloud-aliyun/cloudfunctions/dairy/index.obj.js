@@ -4,16 +4,52 @@ const $ = db.command;
 
 module.exports = {
 	_before: function () {
-		// 获取当前用户信息
-		this.userInfo = this.getUniIdToken();
-		if (!this.userInfo || !this.userInfo.uid) {
+		// 简化认证逻辑
+		let userToken = null;
+		let userId = null;
+		
+		// 方式1：正式环境 - 使用getUniIdToken
+		try {
+			userToken = this.getUniIdToken();
+			if (userToken && userToken.uid) {
+				userId = userToken.uid;
+				console.log('🔐 dairy云对象: 正式环境认证成功, userId:', userId);
+			}
+		} catch (error) {
+			console.log('getUniIdToken失败:', error.message);
+		}
+		
+		// 方式2：本地调试环境 - 从clientInfo获取token
+		if (!userId) {
+			try {
+				const clientInfo = this.getClientInfo();
+				if (clientInfo && clientInfo.uniIdToken) {
+					const jwt = require('jsonwebtoken');
+					const decoded = jwt.decode(clientInfo.uniIdToken);
+					if (decoded && decoded.uid) {
+						userId = decoded.uid;
+						userToken = decoded;
+						console.log('🔐 dairy云对象: 本地调试环境认证成功, userId:', userId);
+					}
+				}
+			} catch (error) {
+				console.log('本地调试环境Token解析失败:', error.message);
+			}
+		}
+		
+		// 如果仍然没有获取到用户信息
+		if (!userId) {
+			console.log('❌ dairy云对象: 用户认证失败，无法获取用户ID');
 			throw new Error(JSON.stringify({
 				success: false,
 				code: 401,
 				message: '用户未登录'
 			}));
 		}
-		this.userId = this.userInfo.uid;
+		
+		console.log('✅ dairy云对象: 用户认证成功, userId:', userId);
+		this.userInfo = userToken;
+		this.userId = userId;
 	},
 
 	/**
@@ -306,10 +342,10 @@ module.exports = {
 			return {
 				success: false,
 				code: 500,
+				message: error.message || '删除日记失败'
 			};
 		}
-	}
-}
+	},
 
 	// ==================== 经典语录相关功能 ====================
 

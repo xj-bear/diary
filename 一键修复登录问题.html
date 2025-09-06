@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>芝麻日记 - 一键修复登录问题</title>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', Microsoft YaHei, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        .title {
+            color: #667eea;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 24px;
+            font-weight: bold;
+        }
+        .step {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 15px 0;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        .step-title {
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .step-content {
+            color: #666;
+            line-height: 1.6;
+        }
+        .btn {
+            background: #667eea;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 10px 5px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #5a6fd8;
+            transform: translateY(-2px);
+        }
+        .btn-danger {
+            background: #e74c3c;
+        }
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+        .console-output {
+            background: #2c3e50;
+            color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            max-height: 300px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+        }
+        .status {
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+            font-weight: bold;
+        }
+        .status-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        .status-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        .status-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🔧 芝麻日记登录问题一键修复工具</h1>
+        
+        <div class="step">
+            <div class="step-title">📋 问题诊断</div>
+            <div class="step-content">
+                根据您的描述："随便一操作就提示登录过期"，这是典型的登录Token失效问题。
+                <br><br>
+                <strong>常见原因：</strong>
+                <ul>
+                    <li>登录Token已过期</li>
+                    <li>Token格式不正确</li>
+                    <li>本地存储数据损坏</li>
+                    <li>云函数认证配置问题</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-title">🎯 解决方案</div>
+            <div class="step-content">
+                点击下面的按钮来修复登录问题：
+                <br><br>
+                <button class="btn" onclick="diagnoseLogin()">🔍 诊断登录状态</button>
+                <button class="btn btn-danger" onclick="clearLoginData()">🗑️ 清除登录数据</button>
+                <button class="btn" onclick="testCloudFunction()">☁️ 测试云函数</button>
+            </div>
+        </div>
+
+        <div id="output" class="console-output" style="display: none;"></div>
+        <div id="status"></div>
+
+        <div class="step">
+            <div class="step-title">📱 操作步骤</div>
+            <div class="step-content">
+                <ol>
+                    <li><strong>点击"诊断登录状态"</strong> - 检查当前登录数据</li>
+                    <li><strong>查看诊断结果</strong> - 根据输出判断问题</li>
+                    <li><strong>如果发现问题，点击"清除登录数据"</strong> - 清理无效数据</li>
+                    <li><strong>重新登录</strong> - 使用微信登录重新进入系统</li>
+                    <li><strong>测试功能</strong> - 尝试访问个人中心等功能</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const status = document.getElementById('status');
+
+        function log(message, type = 'log') {
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌' : type === 'success' ? '✅' : type === 'warning' ? '⚠️' : '🔍';
+            const logMessage = `[${timestamp}] ${prefix} ${message}\n`;
+            
+            output.style.display = 'block';
+            output.textContent += logMessage;
+            output.scrollTop = output.scrollHeight;
+            
+            console.log(message);
+        }
+
+        function setStatus(message, type = 'info') {
+            status.innerHTML = `<div class="status status-${type}">${message}</div>`;
+        }
+
+        function clearOutput() {
+            output.textContent = '';
+            output.style.display = 'none';
+            status.innerHTML = '';
+        }
+
+        // 模拟uni对象（在浏览器环境中）
+        if (typeof uni === 'undefined') {
+            window.uni = {
+                getStorageSync: function(key) {
+                    try {
+                        const value = localStorage.getItem(key);
+                        return value ? JSON.parse(value) : null;
+                    } catch (e) {
+                        return localStorage.getItem(key);
+                    }
+                },
+                setStorageSync: function(key, value) {
+                    localStorage.setItem(key, typeof value === 'string' ? value : JSON.stringify(value));
+                },
+                removeStorageSync: function(key) {
+                    localStorage.removeItem(key);
+                },
+                showModal: function(options) {
+                    if (confirm(options.content)) {
+                        if (options.success) options.success({ confirm: true });
+                    } else {
+                        if (options.success) options.success({ confirm: false });
+                    }
+                },
+                showToast: function(options) {
+                    alert(options.title);
+                }
+            };
+        }
+
+        function diagnoseLogin() {
+            clearOutput();
+            log('开始诊断登录状态...', 'log');
+            
+            const tokenKeys = [
+                'uni_id_token',
+                'uni_id_token_expired',
+                'userInfo',
+                'uniIdToken',
+                'uni-id-pages-userInfo'
+            ];
+            
+            const loginData = {};
+            let hasValidToken = false;
+            
+            tokenKeys.forEach(key => {
+                try {
+                    const value = uni.getStorageSync(key);
+                    loginData[key] = value;
+                    
+                    if (value) {
+                        log(`✅ ${key}: 存在`, 'success');
+                        if (key === 'uni_id_token' && typeof value === 'string') {
+                            log(`   Token长度: ${value.length}`);
+                            log(`   Token前缀: ${value.substring(0, 20)}...`);
+                            
+                            // 检查Token格式
+                            const parts = value.split('.');
+                            if (parts.length === 3) {
+                                log('   Token格式: 有效的JWT格式', 'success');
+                                hasValidToken = true;
+                            } else {
+                                log('   Token格式: 无效格式', 'error');
+                            }
+                        }
+                    } else {
+                        log(`❌ ${key}: 不存在`, 'error');
+                    }
+                } catch (error) {
+                    log(`❌ ${key}: 读取失败 - ${error.message}`, 'error');
+                }
+            });
+            
+            // 检查过期时间
+            if (loginData.uni_id_token_expired) {
+                const now = Date.now();
+                const expired = loginData.uni_id_token_expired;
+                
+                if (now > expired) {
+                    log('❌ Token已过期', 'error');
+                    log(`   当前时间: ${new Date(now).toLocaleString()}`);
+                    log(`   过期时间: ${new Date(expired).toLocaleString()}`);
+                    hasValidToken = false;
+                } else {
+                    const remainingTime = expired - now;
+                    log('✅ Token未过期', 'success');
+                    log(`   剩余有效时间: ${Math.round(remainingTime / (1000 * 60))} 分钟`);
+                }
+            }
+            
+            // 诊断结果
+            if (hasValidToken && loginData.uni_id_token) {
+                setStatus('🎉 诊断完成：登录数据看起来正常，但可能存在云函数认证问题', 'warning');
+                log('💡 建议：尝试测试云函数或清除登录数据重新登录', 'warning');
+            } else {
+                setStatus('❌ 诊断完成：发现登录数据问题，建议清除数据并重新登录', 'error');
+                log('💡 建议：点击"清除登录数据"按钮，然后重新登录', 'error');
+            }
+        }
+
+        function clearLoginData() {
+            clearOutput();
+            log('开始清除登录数据...', 'log');
+            
+            const keysToRemove = [
+                'uni_id_token',
+                'uni_id_token_expired',
+                'userInfo',
+                'uniIdToken',
+                'uni-id-pages-userInfo',
+                'current_baby_id'
+            ];
+            
+            let clearedCount = 0;
+            
+            keysToRemove.forEach(key => {
+                try {
+                    const existed = uni.getStorageSync(key);
+                    uni.removeStorageSync(key);
+                    
+                    if (existed) {
+                        log(`✅ 已清除: ${key}`, 'success');
+                        clearedCount++;
+                    } else {
+                        log(`ℹ️ 跳过: ${key} (不存在)`);
+                    }
+                } catch (error) {
+                    log(`❌ 清除失败: ${key} - ${error.message}`, 'error');
+                }
+            });
+            
+            if (clearedCount > 0) {
+                setStatus('✅ 登录数据清除完成！请重新登录', 'success');
+                log('🎉 清除完成！', 'success');
+                log('💡 下一步：关闭此页面，在应用中重新登录', 'warning');
+                
+                // 提示用户重新登录
+                setTimeout(() => {
+                    uni.showModal({
+                        title: '清除完成',
+                        content: '登录数据已清除，请重新登录应用',
+                        showCancel: false,
+                        confirmText: '知道了',
+                        success: () => {
+                            log('提示：请关闭此页面，返回应用重新登录');
+                        }
+                    });
+                }, 1000);
+            } else {
+                setStatus('ℹ️ 没有找到需要清除的登录数据', 'warning');
+                log('💡 可能数据已经被清除，或者不存在登录数据');
+            }
+        }
+
+        function testCloudFunction() {
+            clearOutput();
+            log('开始测试云函数...', 'log');
+            
+            // 在实际环境中才能测试云函数
+            if (typeof uniCloud === 'undefined') {
+                log('❌ 无法测试：当前不在uni-app环境中', 'error');
+                log('💡 请在应用的浏览器控制台中运行诊断脚本', 'warning');
+                setStatus('⚠️ 需要在uni-app环境中才能测试云函数', 'warning');
+                return;
+            }
+            
+            log('🔍 测试baby-manager云函数...');
+            
+            uniCloud.callFunction({
+                name: 'baby-manager',
+                data: { action: 'getBabies', data: {} }
+            }).then(result => {
+                log('云函数返回结果:', result.result);
+                
+                if (result.result.code === 401) {
+                    log('❌ 云函数认证失败 - 用户未登录', 'error');
+                    setStatus('❌ 云函数认证失败，请清除登录数据并重新登录', 'error');
+                } else if (result.result.success) {
+                    log('✅ 云函数认证成功', 'success');
+                    setStatus('✅ 云函数认证正常，登录状态有效', 'success');
+                } else {
+                    log(`⚠️ 云函数返回其他错误: ${result.result.message}`, 'warning');
+                    setStatus('⚠️ 云函数有其他问题，请查看详细日志', 'warning');
+                }
+            }).catch(error => {
+                log(`❌ 云函数调用失败: ${error.message}`, 'error');
+                setStatus('❌ 云函数调用失败，可能是网络问题或云函数未部署', 'error');
+            });
+        }
+
+        // 页面加载时显示欢迎信息
+        window.onload = function() {
+            log('🎉 登录问题修复工具已加载');
+            log('💡 请点击上方按钮开始诊断');
+        };
+    </script>
+</body>
+</html>

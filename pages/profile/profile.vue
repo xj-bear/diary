@@ -35,10 +35,10 @@
       <view class="info-section">
         <view class="section-title">基本信息</view>
         <view class="info-list">
-          <view class="info-item" @click="editField('gender')">
-            <text class="info-label">性别</text>
-            <view class="info-value">
-              <text class="value-text">{{ babyInfo.gender === 'male' ? '男' : babyInfo.gender === 'female' ? '女' : '未设置' }}</text>
+            <view class="info-item" @click="editField('gender')">
+              <text class="info-label">性别</text>
+              <view class="info-value">
+                <text class="value-text">{{ babyInfo.gender === 1 ? '男' : babyInfo.gender === 2 ? '女' : '未设置' }}</text>
               <uni-icons type="arrowright" size="16" color="#ccc" />
             </view>
           </view>
@@ -117,7 +117,8 @@
 </template>
 
 <script>
-// import { mockBabyInfo } from '@/mock/mock-data.js'
+import { babyAPI } from '@/apis/baby.js'
+import { checkLoginStatus } from '@/common/utils.js'
 
 export default {
   name: 'ProfilePage',
@@ -127,16 +128,41 @@ export default {
     }
   },
   onLoad() {
-    this.loadMockData()
+    this.loadBabyData()
   },
   onShow() {
     // 从编辑页面返回时重新加载数据
-    this.loadMockData()
+    this.loadBabyData()
   },
   methods: {
-    
-    loadMockData() {
-      // this.babyInfo = { ...mockBabyInfo }
+    // 加载宝贝信息
+    async loadBabyData() {
+      try {
+        // 检查登录状态
+        const isLoggedIn = await checkLoginStatus()
+        if (!isLoggedIn) {
+          return
+        }
+        
+        // 获取宝贝列表
+        const result = await babyAPI.getBabies()
+        if (result.success && result.data.list && result.data.list.length > 0) {
+          this.babyInfo = result.data.list[0]
+          // 缓存宝贝ID
+          uni.setStorageSync('current_baby_id', this.babyInfo._id)
+        } else {
+          // 没有宝贝信息，初始化为空
+          this.babyInfo = {}
+        }
+      } catch (error) {
+        console.error('加载宝贝信息失败:', error)
+        if (error.message && !error.message.includes('没有找到宝贝信息')) {
+          uni.showToast({
+            title: '加载宝贝信息失败',
+            icon: 'none'
+          })
+        }
+      }
     },
     
     editBabyInfo() {

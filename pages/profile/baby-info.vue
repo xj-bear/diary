@@ -120,7 +120,8 @@
 </template>
 
 <script>
-// import { mockBabyInfo } from '@/mock/mock-data.js'
+import { babyAPI } from '@/apis/baby.js'
+import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
 
 export default {
   name: 'BabyInfo',
@@ -128,7 +129,7 @@ export default {
     return {
       formData: {
         nickname: '',
-        gender: '',
+        gender: 0, // 0-未知 1-男 2-女
         dob: '',
         kindergarten_date: '',
         hobbies: [],
@@ -136,9 +137,11 @@ export default {
       },
       originalData: {},
       newHobby: '',
-      genderOptions: ['男', '女'],
-      genderValues: ['male', 'female'],
-      today: ''
+      genderOptions: ['未设置', '男', '女'],
+      genderValues: [0, 1, 2],
+      today: '',
+      loading: false,
+      babyId: null
     }
   },
   computed: {
@@ -152,7 +155,7 @@ export default {
   },
   onLoad(options) {
     this.initToday()
-    this.loadData()
+    this.loadBabyData()
     
     // 如果传入了特定字段，可以定位到该字段
     if (options.field) {
@@ -253,7 +256,7 @@ export default {
       }
     },
     
-    saveInfo() {
+    async saveInfo() {
       if (!this.canSave) {
         uni.showToast({
           title: '请输入宝贝昵称',
@@ -262,17 +265,68 @@ export default {
         return
       }
       
-      console.log('保存宝贝信息:', this.formData)
+      if (this.loading) return
+      this.loading = true
       
-      uni.showToast({
-        title: '保存成功',
-        icon: 'success',
-        success: () => {
+      uni.showLoading({ title: '保存中...' })
+      
+      try {
+        // 检查登录状态
+        const isLoggedIn = await checkLoginStatus()
+        if (!isLoggedIn) {
+          uni.hideLoading()
+          showLoginPrompt('请先登录后再保存宝贝信息')
+          return
+        }
+        
+        // 准备数据
+        const saveData = {
+          nickname: this.formData.nickname.trim(),
+          gender: this.formData.gender,
+          dob: this.formData.dob,
+          hobbies: this.formData.hobbies,
+          avatar: this.formData.avatar
+        }
+        
+        let result
+        if (this.babyId) {
+          // 更新存在的宝贝信息
+          saveData.baby_id = this.babyId
+          result = await babyAPI.updateBaby(saveData)
+        } else {
+          // 创建新的宝贝信息
+          result = await babyAPI.createBaby(saveData)
+          if (result.success) {
+            this.babyId = result.data._id
+            uni.setStorageSync('current_baby_id', this.babyId)
+          }
+        }
+        
+        uni.hideLoading()
+        
+        if (result.success) {
+          uni.showToast({
+            title: '保存成功',
+            icon: 'success'
+          })
+          
+          // 更新原始数据
+          this.originalData = JSON.parse(JSON.stringify(this.formData))
+          
           setTimeout(() => {
             uni.navigateBack()
           }, 1500)
         }
-      })
+      } catch (error) {
+        uni.hideLoading()
+        console.error('保存宝贝信息失败:', error)
+        uni.showToast({
+          title: error.message || '保存失败，请重试',
+          icon: 'none'
+        })
+      } finally {
+        this.loading = false
+      }
     }
   }
 }

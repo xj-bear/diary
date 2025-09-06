@@ -33,7 +33,8 @@
 </template>
 
 <script>
-	// import { mockDiaries, mockQuotes } from "@/mock/mock-data.js" // 已清空，准备使用真实API
+	import { diaryAPI, quoteAPI } from '@/apis/diary.js'
+	import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
 	import DiaryList from './components/diary-list.vue'
 	import QuoteInput from './components/quote-input.vue'
 	import QuoteList from './components/quote-list.vue'
@@ -52,14 +53,17 @@
 				activeTab: 'diary',
 				diaries: [],
 				quotes: [],
-				editingQuote: null
+				editingQuote: null,
+				loading: false
 			}
 		},
 		onLoad(options) {
 			if (options && options.tab) {
 				this.activeTab = options.tab
 			}
-			this.loadMockData()
+			// 加载数据
+			this.loadDiariesData()
+			this.loadQuotesData()
 		},
 		onShow() {
 			const storedTab = uni.getStorageSync('diary_active_tab')
@@ -67,14 +71,81 @@
 				this.activeTab = storedTab
 				uni.removeStorageSync('diary_active_tab')
 			}
+			// 页面显示时刷新数据
+			this.loadDiariesData()
+			this.loadQuotesData()
 		},
 		methods: {
 			switchTab(tab) {
 				this.activeTab = tab
 			},
-			loadMockData() {
-				// this.diaries = mockDiaries
-				// this.quotes = mockQuotes
+			
+			async loadDiariesData() {
+				if (this.loading) return
+				this.loading = true
+				
+				try {
+					// 检查登录状态
+					const isLoggedIn = await checkLoginStatus()
+					if (!isLoggedIn) {
+						return
+					}
+					
+					const babyId = await getCurrentBabyId()
+					const result = await diaryAPI.getDiaries({
+						baby_id: babyId,
+						page: 1,
+						limit: 50
+					})
+					
+					if (result.success) {
+						this.diaries = result.data.list || []
+					}
+				} catch (error) {
+					console.error('加载日记列表失败:', error)
+					if (error.message && !error.message.includes('没有找到宝贝信息')) {
+						uni.showToast({
+							title: '加载日记失败',
+							icon: 'none'
+						})
+					}
+				} finally {
+					this.loading = false
+				}
+			},
+			
+			async loadQuotesData() {
+				if (this.loading) return
+				this.loading = true
+				
+				try {
+					// 检查登录状态
+					const isLoggedIn = await checkLoginStatus()
+					if (!isLoggedIn) {
+						return
+					}
+					
+					const babyId = await getCurrentBabyId()
+					const result = await quoteAPI.getQuotes({
+						baby_id: babyId,
+						page: 1,
+						limit: 50
+					})
+					
+					if (result.success) {
+						this.quotes = result.data.list || []
+					}
+				} catch (error) {
+					console.error('加载语录列表失败:', error)
+					if (error.message && !error.message.includes('没有找到宝贝信息')) {
+						uni.showToast({
+							title: '加载语录失败',
+							icon: 'none'
+						})
+					}
+				} finally {
+					this.loading = false
+				}
 			},
 			createDiary() {
 				uni.navigateTo({
@@ -86,19 +157,31 @@
 					url: `/pages/diary/edit-diary?id=${diary._id}`
 				})
 			},
-			deleteDiary(diary) {
+			
+			async deleteDiary(diary) {
 				uni.showModal({
 					title: '确认删除',
 					content: '确定要删除这条日记吗？',
-					success: (res) => {
+					success: async (res) => {
 						if (res.confirm) {
-							const index = this.diaries.findIndex(item => item._id === diary._id)
-							if (index > -1) {
-								this.diaries.splice(index, 1)
-								uni.showToast({
-									title: '删除成功',
-									icon: 'success'
+							try {
+								uni.showLoading({ title: '删除中...' })
+								const result = await diaryAPI.deleteDiary({
+									diary_id: diary._id
 								})
+								
+								if (result.success) {
+									uni.showToast({ title: '删除成功', icon: 'success' })
+									this.loadDiariesData() // 重新加载数据
+								}
+							} catch (error) {
+								console.error('删除日记失败:', error)
+								uni.showToast({
+									title: '删除失败',
+									icon: 'none'
+								})
+							} finally {
+								uni.hideLoading()
 							}
 						}
 					}
@@ -111,45 +194,44 @@
 				})
 			},
 			addQuote(quote) {
-				this.quotes.unshift({
-					_id: 'quote_' + Date.now(),
-					content: quote.content,
-					image_urls: quote.image_urls || [],
-					create_date: new Date().toISOString()
-				})
-				uni.showToast({
-					title: '添加成功',
-					icon: 'success'
-				})
+				// 不再手动添加到数组，而是重新加载数据
+				this.loadQuotesData()
 			},
+			
 			editQuote(quote) {
 				this.editingQuote = { ...quote }
 			},
+			
 			updateQuote(payload) {
-				const idx = this.quotes.findIndex(i => i._id === payload._id)
-				if (idx > -1) {
-					this.quotes.splice(idx, 1, {
-						...this.quotes[idx],
-						content: payload.content,
-						image_urls: payload.image_urls
-					})
-					this.editingQuote = null
-					uni.showToast({ title: '更新成功', icon: 'success' })
-				}
+				// 重新加载数据以确保同步
+				this.loadQuotesData()
+				this.editingQuote = null
 			},
-			deleteQuote(quote) {
+			
+			async deleteQuote(quote) {
 				uni.showModal({
 					title: '确认删除',
 					content: '确定要删除这条语录吗？',
-					success: (res) => {
+					success: async (res) => {
 						if (res.confirm) {
-							const index = this.quotes.findIndex(item => item._id === quote._id)
-							if (index > -1) {
-								this.quotes.splice(index, 1)
-								uni.showToast({
-									title: '删除成功',
-									icon: 'success'
+							try {
+								uni.showLoading({ title: '删除中...' })
+								const result = await quoteAPI.deleteQuote({
+									quote_id: quote._id
 								})
+								
+								if (result.success) {
+									uni.showToast({ title: '删除成功', icon: 'success' })
+									this.loadQuotesData() // 重新加载数据
+								}
+							} catch (error) {
+								console.error('删除语录失败:', error)
+								uni.showToast({
+									title: '删除失败',
+									icon: 'none'
+								})
+							} finally {
+								uni.hideLoading()
 							}
 						}
 					}

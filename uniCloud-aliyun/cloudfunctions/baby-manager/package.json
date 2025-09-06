@@ -3,7 +3,9 @@
   "version": "1.0.0",
   "description": "宝贝信息管理云函数",
   "main": "index.js",
-  "dependencies": {},
+  "dependencies": {
+    "jsonwebtoken": "^9.0.0"
+  },
   "author": "芝麻日记团队",
   "license": "MIT"
 }

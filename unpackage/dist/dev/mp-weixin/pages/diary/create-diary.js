@@ -1,11 +1,14 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const apis_diary = require("../../apis/diary.js");
+const common_utils = require("../../common/utils.js");
 const _sfc_main = {
   name: "CreateDiary",
   data() {
     return {
       content: "",
-      images: []
+      images: [],
+      saving: false
     };
   },
   computed: {
@@ -24,7 +27,7 @@ const _sfc_main = {
           this.images.push(...res.tempFilePaths);
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:88", "选择图片失败:", err);
+          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:92", "选择图片失败:", err);
           common_vendor.index.showToast({
             title: "选择图片失败",
             icon: "none"
@@ -50,7 +53,7 @@ const _sfc_main = {
         common_vendor.index.navigateBack();
       }
     },
-    saveDiary() {
+    async saveDiary() {
       if (!this.canSave) {
         common_vendor.index.showToast({
           title: "请输入日记内容或添加图片",
@@ -58,22 +61,44 @@ const _sfc_main = {
         });
         return;
       }
-      const diary = {
-        content: this.content.trim(),
-        image_urls: [...this.images],
-        source: "manual",
-        create_date: (/* @__PURE__ */ new Date()).toISOString()
-      };
-      common_vendor.index.__f__("log", "at pages/diary/create-diary.vue:134", "保存日记:", diary);
-      common_vendor.index.showToast({
-        title: "保存成功",
-        icon: "success",
-        success: () => {
+      if (this.saving)
+        return;
+      this.saving = true;
+      common_vendor.index.showLoading({ title: "保存中..." });
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          common_vendor.index.hideLoading();
+          common_utils.showLoginPrompt("请先登录后再创建日记");
+          return;
+        }
+        const babyId = await common_utils.getCurrentBabyId();
+        const params = {
+          baby_id: babyId,
+          content: this.content.trim(),
+          image_urls: this.images
+        };
+        const result = await apis_diary.diaryAPI.createDiary(params);
+        common_vendor.index.hideLoading();
+        if (result.success) {
+          common_vendor.index.showToast({
+            title: "保存成功",
+            icon: "success"
+          });
           setTimeout(() => {
             common_vendor.index.navigateBack();
           }, 1500);
         }
-      });
+      } catch (error) {
+        common_vendor.index.hideLoading();
+        common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:171", "保存日记失败:", error);
+        common_vendor.index.showToast({
+          title: error.message || "保存失败，请重试",
+          icon: "none"
+        });
+      } finally {
+        this.saving = false;
+      }
     }
   }
 };
@@ -113,8 +138,9 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     h: common_vendor.o((...args) => $options.selectImages && $options.selectImages(...args))
   } : {}, {
     i: common_vendor.o((...args) => $options.cancel && $options.cancel(...args)),
-    j: !$options.canSave,
-    k: common_vendor.o((...args) => $options.saveDiary && $options.saveDiary(...args))
+    j: common_vendor.t($data.saving ? "保存中..." : "保存"),
+    k: !$options.canSave || $data.saving,
+    l: common_vendor.o((...args) => $options.saveDiary && $options.saveDiary(...args))
   });
 }
 const MiniProgramPage = /* @__PURE__ */ common_vendor._export_sfc(_sfc_main, [["render", _sfc_render], ["__scopeId", "data-v-ff3d2981"]]);

@@ -80,7 +80,8 @@
 </template>
 
 <script>
-// import { mockGrowthTypes, mockGrowthRecords } from "@/mock/mock-data.js" // 已清空，准备使用真实API
+import { growthAPI } from '@/apis/growth.js'
+import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
 import GrowthForm from './components/growth-form.vue'
 import GrowthChart from './components/growth-chart.vue'
 
@@ -95,7 +96,8 @@ export default {
 			recordTypes: [],
 			records: [],
 			chartView: 'line', // 'line' or 'bar'
-			sortOrder: 'desc' // 'asc' or 'desc'
+			sortOrder: 'desc', // 'asc' or 'desc'
+			loading: false
 		}
 	},
 	computed: {
@@ -108,39 +110,106 @@ export default {
 		}
 	},
 	onLoad() {
-		this.loadMockData()
+		this.loadRecordTypes()
+		this.loadGrowthRecords()
+	},
+	onShow() {
+		// 页面显示时刷新数据
+		this.loadGrowthRecords()
 	},
 	methods: {
-
-		loadMockData() {
-			const allowed = ['height', 'weight']
-			this.recordTypes = mockGrowthTypes.filter(t => allowed.includes(t.key))
-			// this.records = mockGrowthRecords
-				.map(r => ({
-					...r,
-					records: Object.fromEntries(Object.entries(r.records).filter(([k]) => allowed.includes(k)))
-				}))
-				.sort((a, b) => new Date(b.record_date) - new Date(a.record_date))
+		// 加载成长记录类型
+		async loadRecordTypes() {
+			if (this.loading) return
+			this.loading = true
+			
+			try {
+				const result = await growthAPI.getRecordTypes()
+				if (result.success) {
+					this.recordTypes = result.data.types || []
+				}
+			} catch (error) {
+				console.error('加载记录类型失败:', error)
+				uni.showToast({
+					title: '加载记录类型失败',
+					icon: 'none'
+				})
+			} finally {
+				this.loading = false
+			}
+		},
+		
+		// 加载成长记录数据
+		async loadGrowthRecords() {
+			if (this.loading) return
+			this.loading = true
+			
+			try {
+				// 检查登录状态
+				const isLoggedIn = await checkLoginStatus()
+				if (!isLoggedIn) {
+					return
+				}
+				
+				const babyId = await getCurrentBabyId()
+				const result = await growthAPI.getGrowthRecords({
+					baby_id: babyId,
+					page: 1,
+					limit: 100
+				})
+				
+				if (result.success) {
+					this.records = result.data.list || []
+				}
+			} catch (error) {
+				console.error('加载成长记录失败:', error)
+				if (error.message && !error.message.includes('没有找到宝贝信息')) {
+					uni.showToast({
+						title: '加载成长记录失败',
+						icon: 'none'
+					})
+				}
+			} finally {
+				this.loading = false
+			}
 		},
 
-		saveRecord(recordData) {
-			const newRecord = {
-				_id: 'record_' + Date.now(),
-				baby_id: 'baby_001',
-				user_id: 'user_001',
-				records: recordData.records,
-				record_date: recordData.date
+		async saveRecord(recordData) {
+			try {
+				// 检查登录状态
+				const isLoggedIn = await checkLoginStatus()
+				if (!isLoggedIn) {
+					showLoginPrompt('请先登录后再添加成长记录')
+					return
+				}
+				
+				uni.showLoading({ title: '保存中...' })
+				
+				const babyId = await getCurrentBabyId()
+				const result = await growthAPI.createGrowthRecord({
+					baby_id: babyId,
+					records: recordData.records,
+					record_date: recordData.date
+				})
+				
+				uni.hideLoading()
+				
+				if (result.success) {
+					uni.showToast({
+						title: '保存成功',
+						icon: 'success'
+					})
+					// 重新加载数据
+					this.loadGrowthRecords()
+				}
+			} catch (error) {
+				uni.hideLoading()
+				console.error('保存成长记录失败:', error)
+				uni.showToast({
+					title: error.message || '保存失败',
+					icon: 'none'
+				})
 			}
-
-			this.records.unshift(newRecord)
-			this.records.sort((a, b) =>
-				new Date(b.record_date) - new Date(a.record_date)
-			)
-
-			uni.showToast({
-				title: '保存成功',
-				icon: 'success'
-			})
 		},
 
 		toggleChartView() {
@@ -183,19 +252,30 @@ export default {
 			})
 		},
 
-		deleteRecord(record) {
+		async deleteRecord(record) {
 			uni.showModal({
 				title: '确认删除',
 				content: '确定要删除这条记录吗？',
-				success: (res) => {
+				success: async (res) => {
 					if (res.confirm) {
-						const index = this.records.findIndex(item => item._id === record._id)
-						if (index > -1) {
-							this.records.splice(index, 1)
-							uni.showToast({
-								title: '删除成功',
-								icon: 'success'
+						try {
+							uni.showLoading({ title: '删除中...' })
+							const result = await growthAPI.deleteGrowthRecord({
+								record_id: record._id
 							})
+							
+							if (result.success) {
+								uni.showToast({ title: '删除成功', icon: 'success' })
+								this.loadGrowthRecords() // 重新加载数据
+							}
+						} catch (error) {
+							console.error('删除成长记录失败:', error)
+							uni.showToast({
+								title: '删除失败',
+								icon: 'none'
+							})
+						} finally {
+							uni.hideLoading()
 						}
 					}
 				}

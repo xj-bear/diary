@@ -1,5 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const apis_baby = require("../../apis/baby.js");
+const common_utils = require("../../common/utils.js");
 const _sfc_main = {
   name: "ProfilePage",
   data() {
@@ -8,13 +10,35 @@ const _sfc_main = {
     };
   },
   onLoad() {
-    this.loadMockData();
+    this.loadBabyData();
   },
   onShow() {
-    this.loadMockData();
+    this.loadBabyData();
   },
   methods: {
-    loadMockData() {
+    // 加载宝贝信息
+    async loadBabyData() {
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          return;
+        }
+        const result = await apis_baby.babyAPI.getBabies();
+        if (result.success && result.data.list && result.data.list.length > 0) {
+          this.babyInfo = result.data.list[0];
+          common_vendor.index.setStorageSync("current_baby_id", this.babyInfo._id);
+        } else {
+          this.babyInfo = {};
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/profile/profile.vue:158", "加载宝贝信息失败:", error);
+        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+          common_vendor.index.showToast({
+            title: "加载宝贝信息失败",
+            icon: "none"
+          });
+        }
+      }
     },
     editBabyInfo() {
       common_vendor.index.navigateTo({
@@ -109,7 +133,7 @@ function _sfc_render(_ctx, _cache, $props, $setup, $data, $options) {
     d: common_vendor.t($data.babyInfo.nickname || "请设置宝贝昵称"),
     e: common_vendor.t($options.formatAge($data.babyInfo.dob)),
     f: common_vendor.o((...args) => $options.editBabyInfo && $options.editBabyInfo(...args)),
-    g: common_vendor.t($data.babyInfo.gender === "male" ? "男" : $data.babyInfo.gender === "female" ? "女" : "未设置"),
+    g: common_vendor.t($data.babyInfo.gender === 1 ? "男" : $data.babyInfo.gender === 2 ? "女" : "未设置"),
     h: common_vendor.p({
       type: "arrowright",
       size: "16",

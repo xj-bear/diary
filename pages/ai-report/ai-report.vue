@@ -104,7 +104,8 @@
 </template>
 
 <script>
-// import { mockAiReports } from "@/mock/mock-data.js" // 已清空，准备使用真实API
+import { aiAPI } from '@/apis/ai.js'
+import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
 
 export default {
   name: 'AiReportPage',
@@ -113,25 +114,51 @@ export default {
       reports: [],
       startDate: '',
       endDate: '',
-      fullScreenDatePopup: true
+      fullScreenDatePopup: true,
+      loading: false
     }
   },
   onLoad() {
-    this.loadMockData()
+    this.loadAiReports()
+  },
+  onShow() {
+    // 页面显示时刷新数据
+    this.loadAiReports()
   },
   methods: {
-    
-    showTopMenu() {
-      uni.showToast({
-        title: '菜单功能开发中',
-        icon: 'none'
-      });
-    },
-
-    loadMockData() {
-      this.reports = [] // mockAiReports.sort((a, b) =>
-        // new Date(b.create_date) - new Date(a.create_date)
-      // )
+    // 加载AI报告列表
+    async loadAiReports() {
+      if (this.loading) return
+      this.loading = true
+      
+      try {
+        // 检查登录状态
+        const isLoggedIn = await checkLoginStatus()
+        if (!isLoggedIn) {
+          return
+        }
+        
+        const babyId = await getCurrentBabyId()
+        const result = await aiAPI.getAiReports({
+          baby_id: babyId,
+          page: 1,
+          limit: 50
+        })
+        
+        if (result.success) {
+          this.reports = result.data.list || []
+        }
+      } catch (error) {
+        console.error('加载AI报告失败:', error)
+        if (error.message && !error.message.includes('没有找到宝贝信息')) {
+          uni.showToast({
+            title: '加载AI报告失败',
+            icon: 'none'
+          })
+        }
+      } finally {
+        this.loading = false
+      }
     },
     
     showDatePicker() {
@@ -150,7 +177,7 @@ export default {
       this.endDate = e.detail.value
     },
     
-    generateReport() {
+    async generateReport() {
       if (!this.startDate || !this.endDate) {
         uni.showToast({
           title: '请选择完整的时间范围',
@@ -167,33 +194,47 @@ export default {
         return
       }
       
-      this.closeDatePicker()
-      this.$refs.loadingPopup.open()
-      
-      // 模拟生成报告
-      setTimeout(() => {
-        const newReport = {
-          _id: 'report_' + Date.now(),
-          title: `${this.formatDate(this.startDate)}至${this.formatDate(this.endDate)}成长报告`,
-          content: '# 成长亮点\n\n本期小芝麻在各方面都有显著进步...',
-          report_type: 'manual',
-          start_date: this.startDate,
-          end_date: this.endDate,
-          create_date: new Date().toISOString()
+      try {
+        // 检查登录状态
+        const isLoggedIn = await checkLoginStatus()
+        if (!isLoggedIn) {
+          showLoginPrompt('请先登录后再生成AI报告')
+          return
         }
         
-        this.reports.unshift(newReport)
-        this.$refs.loadingPopup.close()
+        this.closeDatePicker()
+        this.$refs.loadingPopup.open()
         
-        uni.showToast({
-          title: '报告生成成功',
-          icon: 'success'
+        const babyId = await getCurrentBabyId()
+        const result = await aiAPI.generateAiReport({
+          baby_id: babyId,
+          start_date: this.startDate,
+          end_date: this.endDate
         })
         
-        // 重置日期
-        this.startDate = ''
-        this.endDate = ''
-      }, 2000)
+        this.$refs.loadingPopup.close()
+        
+        if (result.success) {
+          uni.showToast({
+            title: '报告生成成功',
+            icon: 'success'
+          })
+          
+          // 重新加载数据
+          this.loadAiReports()
+          
+          // 重置日期
+          this.startDate = ''
+          this.endDate = ''
+        }
+      } catch (error) {
+        this.$refs.loadingPopup.close()
+        console.error('生成AI报告失败:', error)
+        uni.showToast({
+          title: error.message || '生成报告失败',
+          icon: 'none'
+        })
+      }
     },
     
     viewReport(report) {
@@ -236,16 +277,27 @@ export default {
     deleteReport(report) {
       uni.showModal({
         title: '确认删除',
-        content: '确定要删除这份报告吗？删除后无法恢复。',
-        success: (res) => {
+        content: '确定要删除这份AI报告吗？删除后无法恢复。',
+        success: async (res) => {
           if (res.confirm) {
-            const index = this.reports.findIndex(item => item._id === report._id)
-            if (index > -1) {
-              this.reports.splice(index, 1)
-              uni.showToast({
-                title: '删除成功',
-                icon: 'success'
+            try {
+              uni.showLoading({ title: '删除中...' })
+              const result = await aiAPI.deleteAiReport({
+                report_id: report._id
               })
+              
+              if (result.success) {
+                uni.showToast({ title: '删除成功', icon: 'success' })
+                this.loadAiReports() // 重新加载数据
+              }
+            } catch (error) {
+              console.error('删除AI报告失败:', error)
+              uni.showToast({
+                title: '删除失败',
+                icon: 'none'
+              })
+            } finally {
+              uni.hideLoading()
             }
           }
         }

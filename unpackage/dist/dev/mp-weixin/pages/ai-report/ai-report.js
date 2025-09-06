@@ -1,5 +1,7 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
+const apis_ai = require("../../apis/ai.js");
+const common_utils = require("../../common/utils.js");
 const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   name: "AiReportPage",
@@ -8,21 +10,47 @@ const _sfc_main = {
       reports: [],
       startDate: "",
       endDate: "",
-      fullScreenDatePopup: true
+      fullScreenDatePopup: true,
+      loading: false
     };
   },
   onLoad() {
-    this.loadMockData();
+    this.loadAiReports();
+  },
+  onShow() {
+    this.loadAiReports();
   },
   methods: {
-    showTopMenu() {
-      common_vendor.index.showToast({
-        title: "菜单功能开发中",
-        icon: "none"
-      });
-    },
-    loadMockData() {
-      this.reports = [];
+    // 加载AI报告列表
+    async loadAiReports() {
+      if (this.loading)
+        return;
+      this.loading = true;
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          return;
+        }
+        const babyId = await common_utils.getCurrentBabyId();
+        const result = await apis_ai.aiAPI.getAiReports({
+          baby_id: babyId,
+          page: 1,
+          limit: 50
+        });
+        if (result.success) {
+          this.reports = result.data.list || [];
+        }
+      } catch (error) {
+        common_vendor.index.__f__("error", "at pages/ai-report/ai-report.vue:152", "加载AI报告失败:", error);
+        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+          common_vendor.index.showToast({
+            title: "加载AI报告失败",
+            icon: "none"
+          });
+        }
+      } finally {
+        this.loading = false;
+      }
     },
     showDatePicker() {
       this.$refs.datePopup.open();
@@ -36,7 +64,7 @@ const _sfc_main = {
     onEndDateChange(e) {
       this.endDate = e.detail.value;
     },
-    generateReport() {
+    async generateReport() {
       if (!this.startDate || !this.endDate) {
         common_vendor.index.showToast({
           title: "请选择完整的时间范围",
@@ -51,27 +79,38 @@ const _sfc_main = {
         });
         return;
       }
-      this.closeDatePicker();
-      this.$refs.loadingPopup.open();
-      setTimeout(() => {
-        const newReport = {
-          _id: "report_" + Date.now(),
-          title: `${this.formatDate(this.startDate)}至${this.formatDate(this.endDate)}成长报告`,
-          content: "# 成长亮点\n\n本期小芝麻在各方面都有显著进步...",
-          report_type: "manual",
+      try {
+        const isLoggedIn = await common_utils.checkLoginStatus();
+        if (!isLoggedIn) {
+          common_utils.showLoginPrompt("请先登录后再生成AI报告");
+          return;
+        }
+        this.closeDatePicker();
+        this.$refs.loadingPopup.open();
+        const babyId = await common_utils.getCurrentBabyId();
+        const result = await apis_ai.aiAPI.generateAiReport({
+          baby_id: babyId,
           start_date: this.startDate,
-          end_date: this.endDate,
-          create_date: (/* @__PURE__ */ new Date()).toISOString()
-        };
-        this.reports.unshift(newReport);
-        this.$refs.loadingPopup.close();
-        common_vendor.index.showToast({
-          title: "报告生成成功",
-          icon: "success"
+          end_date: this.endDate
         });
-        this.startDate = "";
-        this.endDate = "";
-      }, 2e3);
+        this.$refs.loadingPopup.close();
+        if (result.success) {
+          common_vendor.index.showToast({
+            title: "报告生成成功",
+            icon: "success"
+          });
+          this.loadAiReports();
+          this.startDate = "";
+          this.endDate = "";
+        }
+      } catch (error) {
+        this.$refs.loadingPopup.close();
+        common_vendor.index.__f__("error", "at pages/ai-report/ai-report.vue:232", "生成AI报告失败:", error);
+        common_vendor.index.showToast({
+          title: error.message || "生成报告失败",
+          icon: "none"
+        });
+      }
     },
     viewReport(report) {
       common_vendor.index.navigateTo({
@@ -101,16 +140,26 @@ const _sfc_main = {
     deleteReport(report) {
       common_vendor.index.showModal({
         title: "确认删除",
-        content: "确定要删除这份报告吗？删除后无法恢复。",
-        success: (res) => {
+        content: "确定要删除这份AI报告吗？删除后无法恢复。",
+        success: async (res) => {
           if (res.confirm) {
-            const index = this.reports.findIndex((item) => item._id === report._id);
-            if (index > -1) {
-              this.reports.splice(index, 1);
-              common_vendor.index.showToast({
-                title: "删除成功",
-                icon: "success"
+            try {
+              common_vendor.index.showLoading({ title: "删除中..." });
+              const result = await apis_ai.aiAPI.deleteAiReport({
+                report_id: report._id
               });
+              if (result.success) {
+                common_vendor.index.showToast({ title: "删除成功", icon: "success" });
+                this.loadAiReports();
+              }
+            } catch (error) {
+              common_vendor.index.__f__("error", "at pages/ai-report/ai-report.vue:294", "删除AI报告失败:", error);
+              common_vendor.index.showToast({
+                title: "删除失败",
+                icon: "none"
+              });
+            } finally {
+              common_vendor.index.hideLoading();
             }
           }
         }

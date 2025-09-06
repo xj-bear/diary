@@ -23,10 +23,10 @@
 				<text class="char-count">{{ content.length }}/200</text>
 				<button 
 					class="save-btn"
-					:disabled="!content.trim()"
+					:disabled="!content.trim() || submitting"
 					@click="onSubmit"
 				>
-					{{ editing ? '更新' : '保存' }}
+					{{ submitting ? '保存中...' : (editing ? '更新' : '保存') }}
 				</button>
 			</view>
 		</view>
@@ -44,6 +44,9 @@
 </template>
 
 <script>
+import { quoteAPI } from '@/apis/diary.js'
+import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
+
 export default {
   name: 'QuoteInput',
   props: {
@@ -67,7 +70,8 @@ export default {
   data() {
     return {
       content: '',
-      images: []
+      images: [],
+      submitting: false
     }
   },
   watch: {
@@ -100,25 +104,79 @@ export default {
     removeImage(index) {
       this.images.splice(index, 1)
     },
-    onSubmit() {
+    async onSubmit() {
       if (!this.content.trim()) {
-        uni.showToast({ title: '请输入语录内容', icon: 'none' });
-        return;
+        uni.showToast({ title: '请输入语录内容', icon: 'none' })
+        return
       }
-      if (this.editing) {
-        this.$emit('update', {
-          _id: this.editingId,
+      
+      if (this.submitting) return
+      this.submitting = true
+      
+      uni.showLoading({ title: '保存中...' })
+      
+      try {
+        // 检查登录状态
+        const isLoggedIn = await checkLoginStatus()
+        if (!isLoggedIn) {
+          uni.hideLoading()
+          showLoginPrompt('请先登录后再添加语录')
+          return
+        }
+        
+        // 获取当前宝贝ID
+        const babyId = await getCurrentBabyId()
+        
+        const params = {
+          baby_id: babyId,
           content: this.content.trim(),
-          image_urls: [...this.images]
+          image_urls: this.images
+        }
+        
+        if (this.editing) {
+          // 更新语录
+          params.quote_id = this.editingId
+          const result = await quoteAPI.updateQuote(params)
+          
+          if (result.success) {
+            this.$emit('update', {
+              _id: this.editingId,
+              content: this.content.trim(),
+              image_urls: this.images,
+              ...result.data
+            })
+            uni.showToast({ title: '更新成功', icon: 'success' })
+          }
+        } else {
+          // 创建语录
+          const result = await quoteAPI.createQuote(params)
+          
+          if (result.success) {
+            this.$emit('add', {
+              _id: result.data._id,
+              content: this.content.trim(),
+              image_urls: this.images,
+              create_date: new Date().getTime(),
+              baby_id: babyId
+            })
+            uni.showToast({ title: '保存成功', icon: 'success' })
+          }
+        }
+        
+        // 重置表单
+        this.content = ''
+        this.images = []
+        
+      } catch (error) {
+        console.error('保存语录失败:', error)
+        uni.showToast({
+          title: error.message || '保存失败',
+          icon: 'none'
         })
-      } else {
-        this.$emit('add', {
-          content: this.content.trim(),
-          image_urls: [...this.images]
-        })
+      } finally {
+        uni.hideLoading()
+        this.submitting = false
       }
-      this.content = ''
-      this.images = []
     }
   }
 }

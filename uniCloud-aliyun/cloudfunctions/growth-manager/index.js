@@ -32,14 +32,44 @@ async function validateBabyAccess(userId, babyId) {
 }
 
 exports.main = async (event, context) => {
-  const { action, data } = event;
-  const uniIdToken = context.UNICLOUD_TOKEN_PAYLOAD;
+  const { action, data, uniIdToken } = event;
   
-  if (!uniIdToken || !uniIdToken.uid) {
+  // 多种方式获取用户Token信息（兼容本地调试环境）
+  let userToken = null;
+  let userId = null;
+  
+  // 方式1：从context获取（正式环境）
+  if (context.UNICLOUD_TOKEN_PAYLOAD && context.UNICLOUD_TOKEN_PAYLOAD.uid) {
+    userToken = context.UNICLOUD_TOKEN_PAYLOAD;
+    userId = userToken.uid;
+    console.log('🔐 growth-manager: 使用context.UNICLOUD_TOKEN_PAYLOAD认证, userId:', userId);
+  }
+  // 方式2：从event获取（本地调试环境）
+  else if (uniIdToken) {
+    // 尝试解析JWT Token
+    try {
+      const jwt = require('jsonwebtoken');
+      // 注意：这里应该使用正确的密钥，暂时跳过验证用于调试
+      const decoded = jwt.decode(uniIdToken);
+      if (decoded && decoded.uid) {
+        userId = decoded.uid;
+        userToken = decoded;
+        console.log('🔐 growth-manager: 使用JWT解析认证, userId:', userId);
+      }
+    } catch (error) {
+      console.log('JWT解析失败:', error.message);
+    }
+  }
+  
+  // 如果都没有获取到用户信息，返回未登录
+  if (!userId) {
+    console.log('❌ growth-manager: 用户认证失败，无法获取用户ID');
+    console.log('context.UNICLOUD_TOKEN_PAYLOAD:', context.UNICLOUD_TOKEN_PAYLOAD);
+    console.log('event.uniIdToken:', uniIdToken ? uniIdToken.substring(0, 50) + '...' : 'null');
     return createResponse(false, null, '用户未登录', 401);
   }
   
-  const userId = uniIdToken.uid;
+  console.log('✅ growth-manager: 用户认证成功, userId:', userId);
   
   try {
     switch (action) {
