@@ -1,5 +1,5 @@
 // 芝麻日记 - 宝贝信息API封装
-import { callCloudFunction } from './common.js';
+import { callCloudFunction } from './uni-api-manager.js';
 
 /**
  * 宝贝管理相关API

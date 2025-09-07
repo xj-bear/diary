@@ -2,9 +2,11 @@
 const common_vendor = require("../../common/vendor.js");
 const apis_ai = require("../../apis/ai.js");
 const common_utils = require("../../common/utils.js");
+const common_mixins_uniAuthMixin = require("../../common/mixins/uni-auth-mixin.js");
 const common_assets = require("../../common/assets.js");
 const _sfc_main = {
   name: "AiReportPage",
+  mixins: [common_mixins_uniAuthMixin.authMixin],
   data() {
     return {
       reports: [],
@@ -15,20 +17,26 @@ const _sfc_main = {
     };
   },
   onLoad() {
-    this.loadAiReports();
   },
   onShow() {
-    this.loadAiReports();
+    if (this.isUserAuthenticated()) {
+      this.loadAiReports();
+    }
   },
   methods: {
+    // 认证成功回调
+    async onAuthSuccess() {
+      common_vendor.index.__f__("log", "at pages/ai-report/ai-report.vue:135", "✅ AI报告页面认证成功，加载数据");
+      await this.loadAiReports();
+    },
     // 加载AI报告列表
     async loadAiReports() {
       if (this.loading)
         return;
       this.loading = true;
       try {
-        const isLoggedIn = await common_utils.checkLoginStatus();
-        if (!isLoggedIn) {
+        if (!this.isUserAuthenticated()) {
+          common_vendor.index.__f__("log", "at pages/ai-report/ai-report.vue:146", "⚠️ 用户未认证，跳过加载数据");
           return;
         }
         const babyId = await common_utils.getCurrentBabyId();
@@ -41,8 +49,8 @@ const _sfc_main = {
           this.reports = result.data.list || [];
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/ai-report/ai-report.vue:152", "加载AI报告失败:", error);
-        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+        common_vendor.index.__f__("error", "at pages/ai-report/ai-report.vue:161", "加载AI报告失败:", error);
+        if (!error.message || !error.message.includes("用户未登录")) {
           common_vendor.index.showToast({
             title: "加载AI报告失败",
             icon: "none"
@@ -80,9 +88,8 @@ const _sfc_main = {
         return;
       }
       try {
-        const isLoggedIn = await common_utils.checkLoginStatus();
-        if (!isLoggedIn) {
-          common_utils.showLoginPrompt("请先登录后再生成AI报告");
+        const isAuthenticated = await this.ensureLoggedIn("请先登录后再生成AI报告");
+        if (!isAuthenticated) {
           return;
         }
         this.closeDatePicker();
@@ -105,7 +112,7 @@ const _sfc_main = {
         }
       } catch (error) {
         this.$refs.loadingPopup.close();
-        common_vendor.index.__f__("error", "at pages/ai-report/ai-report.vue:232", "生成AI报告失败:", error);
+        common_vendor.index.__f__("error", "at pages/ai-report/ai-report.vue:241", "生成AI报告失败:", error);
         common_vendor.index.showToast({
           title: error.message || "生成报告失败",
           icon: "none"
@@ -153,7 +160,7 @@ const _sfc_main = {
                 this.loadAiReports();
               }
             } catch (error) {
-              common_vendor.index.__f__("error", "at pages/ai-report/ai-report.vue:294", "删除AI报告失败:", error);
+              common_vendor.index.__f__("error", "at pages/ai-report/ai-report.vue:303", "删除AI报告失败:", error);
               common_vendor.index.showToast({
                 title: "删除失败",
                 icon: "none"

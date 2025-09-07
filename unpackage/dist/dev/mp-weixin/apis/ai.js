@@ -1,5 +1,5 @@
 "use strict";
-const apis_common = require("./common.js");
+const apis_uniApiManager = require("./uni-api-manager.js");
 const aiAPI = {
   /**
    * 生成AI报告
@@ -11,7 +11,7 @@ const aiAPI = {
    * @returns {Promise<object>} 生成结果
    */
   async generateReport(params) {
-    return await apis_common.callCloudFunction("ai-handler", "generateReport", params);
+    return await apis_uniApiManager.callCloudFunction("ai-handler", "generateReport", params);
   },
   /**
    * 生成AI报告（别名方法，保持向后兼容）
@@ -28,7 +28,7 @@ const aiAPI = {
    * @returns {Promise<object>} 报告列表
    */
   async getReports(params) {
-    return await apis_common.callCloudFunction("ai-handler", "getReports", params);
+    return await apis_uniApiManager.callCloudFunction("ai-handler", "getReports", params);
   },
   /**
    * 获取AI报告列表（别名方法，保持向后兼容）
@@ -43,7 +43,7 @@ const aiAPI = {
    * @returns {Promise<object>} 报告详情
    */
   async getReportDetail(params) {
-    return await apis_common.callCloudFunction("ai-handler", "getReportDetail", params);
+    return await apis_uniApiManager.callCloudFunction("ai-handler", "getReportDetail", params);
   },
   /**
    * 删除AI报告
@@ -52,7 +52,7 @@ const aiAPI = {
    * @returns {Promise<object>} 删除结果
    */
   async deleteReport(params) {
-    return await apis_common.callCloudFunction("ai-handler", "deleteReport", params);
+    return await apis_uniApiManager.callCloudFunction("ai-handler", "deleteReport", params);
   }
 };
 exports.aiAPI = aiAPI;

@@ -1,9 +1,11 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const apis_baby = require("../../apis/baby.js");
-const common_utils = require("../../common/utils.js");
+require("../../common/utils.js");
+const common_mixins_uniAuthMixin = require("../../common/mixins/uni-auth-mixin.js");
 const _sfc_main = {
   name: "BabyInfo",
+  mixins: [common_mixins_uniAuthMixin.authMixin],
   data() {
     return {
       formData: {
@@ -36,7 +38,7 @@ const _sfc_main = {
     this.initToday();
     this.loadBabyData();
     if (options.field) {
-      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:162", "编辑字段:", options.field);
+      common_vendor.index.__f__("log", "at pages/profile/baby-info.vue:164", "编辑字段:", options.field);
     }
   },
   methods: {
@@ -55,7 +57,7 @@ const _sfc_main = {
           this.formData.avatar = res.tempFilePaths[0];
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/profile/baby-info.vue:186", "选择头像失败:", err);
+          common_vendor.index.__f__("error", "at pages/profile/baby-info.vue:188", "选择头像失败:", err);
           common_vendor.index.showToast({
             title: "选择头像失败",
             icon: "none"
@@ -132,10 +134,9 @@ const _sfc_main = {
       this.loading = true;
       common_vendor.index.showLoading({ title: "保存中..." });
       try {
-        const isLoggedIn = await common_utils.checkLoginStatus();
-        if (!isLoggedIn) {
+        const isAuthenticated = await this.ensureLoggedIn("请先登录后再保存宝贝信息");
+        if (!isAuthenticated) {
           common_vendor.index.hideLoading();
-          common_utils.showLoginPrompt("请先登录后再保存宝贝信息");
           return;
         }
         const saveData = {
@@ -169,7 +170,7 @@ const _sfc_main = {
         }
       } catch (error) {
         common_vendor.index.hideLoading();
-        common_vendor.index.__f__("error", "at pages/profile/baby-info.vue:322", "保存宝贝信息失败:", error);
+        common_vendor.index.__f__("error", "at pages/profile/baby-info.vue:323", "保存宝贝信息失败:", error);
         common_vendor.index.showToast({
           title: error.message || "保存失败，请重试",
           icon: "none"

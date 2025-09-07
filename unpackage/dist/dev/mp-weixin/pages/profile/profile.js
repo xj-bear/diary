@@ -1,26 +1,33 @@
 "use strict";
 const common_vendor = require("../../common/vendor.js");
 const apis_baby = require("../../apis/baby.js");
-const common_utils = require("../../common/utils.js");
+const common_mixins_uniAuthMixin = require("../../common/mixins/uni-auth-mixin.js");
 const _sfc_main = {
   name: "ProfilePage",
+  mixins: [common_mixins_uniAuthMixin.authMixin],
   data() {
     return {
       babyInfo: {}
     };
   },
   onLoad() {
-    this.loadBabyData();
   },
   onShow() {
-    this.loadBabyData();
+    if (this.isUserAuthenticated()) {
+      this.loadBabyData();
+    }
   },
   methods: {
+    // 认证成功回调
+    async onAuthSuccess() {
+      common_vendor.index.__f__("log", "at pages/profile/profile.vue:143", "✅ 个人资料页面认证成功，加载数据");
+      await this.loadBabyData();
+    },
     // 加载宝贝信息
     async loadBabyData() {
       try {
-        const isLoggedIn = await common_utils.checkLoginStatus();
-        if (!isLoggedIn) {
+        if (!this.isUserAuthenticated()) {
+          common_vendor.index.__f__("log", "at pages/profile/profile.vue:151", "⚠️ 用户未认证，跳过加载数据");
           return;
         }
         const result = await apis_baby.babyAPI.getBabies();
@@ -31,8 +38,8 @@ const _sfc_main = {
           this.babyInfo = {};
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/profile/profile.vue:158", "加载宝贝信息失败:", error);
-        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+        common_vendor.index.__f__("error", "at pages/profile/profile.vue:166", "加载宝贝信息失败:", error);
+        if (!error.message || !error.message.includes("用户未登录")) {
           common_vendor.index.showToast({
             title: "加载宝贝信息失败",
             icon: "none"

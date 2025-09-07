@@ -3,6 +3,7 @@ const axios = require('axios');
 const db = uniCloud.database();
 const $ = db.command;
 const createConfig = require('uni-config-center');
+const uniID = require('uni-id-common');
 
 /**
  * 统一错误处理和响应格式
@@ -15,6 +16,8 @@ function createResponse(success, data = null, message = '', code = 200) {
     data
   };
 }
+
+// 移除复杂的认证中间件，简化认证逻辑
 
 /**
  * 验证用户权限
@@ -401,15 +404,45 @@ async function deleteReport(userId, params) {
 
 exports.main = async (event, context) => {
   const { action, data } = event;
-  const uniIdToken = context.UNICLOUD_TOKEN_PAYLOAD;
-  
-  if (!uniIdToken || !uniIdToken.uid) {
-    return createResponse(false, null, '用户未登录', 401);
-  }
-  
-  const userId = uniIdToken.uid;
   
   try {
+    // 🔧 修复认证逻辑：使用标准化的Token检查机制
+    console.log('🔍 ai-handler认证检查开始...');
+    
+    // 方式1：检查context中的token payload
+    let userId = null;
+    if (context.UNICLOUD_TOKEN_PAYLOAD && context.UNICLOUD_TOKEN_PAYLOAD.uid) {
+      userId = context.UNICLOUD_TOKEN_PAYLOAD.uid;
+      console.log('✅ ai-handler从 context获取用户ID:', userId);
+    } else {
+      // 方式2：手动解析token（兼容性处理）
+      try {
+        const uniID = require('uni-id-common');
+        const uniIdInstance = uniID.createInstance({ context });
+        
+        // 从clientInfo获取token
+        const clientInfo = uniIdInstance.getClientInfo && uniIdInstance.getClientInfo() || {};
+        const token = clientInfo.uniIdToken || clientInfo.token;
+        
+        if (token) {
+          const checkResult = await uniIdInstance.checkToken(token);
+          if (!checkResult.errCode && checkResult.uid) {
+            userId = checkResult.uid;
+            console.log('✅ ai-handler手动解析获取用户ID:', userId);
+          }
+        }
+      } catch (parseError) {
+        console.log('⚠️ ai-handler手动解析token失败:', parseError.message);
+      }
+    }
+    
+    if (!userId) {
+      console.log('❌ ai-handler认证失败: 未获取到有效用户ID');
+      return createResponse(false, null, '用户未登录', 401);
+    }
+    
+    console.log('✅ ai-handler认证成功:', userId);
+    
     switch (action) {
       case 'generateReport':
         return await generateReport(userId, data);

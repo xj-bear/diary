@@ -1,5 +1,5 @@
 "use strict";
-const apis_common = require("./common.js");
+const apis_uniApiManager = require("./uni-api-manager.js");
 const diaryAPI = {
   /**
    * 获取日记列表
@@ -10,7 +10,7 @@ const diaryAPI = {
    * @returns {Promise<object>} 日记列表
    */
   async getDiaries(params) {
-    return await apis_common.callCloudObject("dairy", "getDiaries", params);
+    return await apis_uniApiManager.callCloudObject("dairy", "getDiaries", params);
   },
   /**
    * 创建日记
@@ -21,7 +21,7 @@ const diaryAPI = {
    * @returns {Promise<object>} 创建结果
    */
   async createDiary(params) {
-    return await apis_common.callCloudObject("dairy", "createDiary", params);
+    return await apis_uniApiManager.callCloudObject("dairy", "createDiary", params);
   },
   /**
    * 更新日记
@@ -32,7 +32,7 @@ const diaryAPI = {
    * @returns {Promise<object>} 更新结果
    */
   async updateDiary(params) {
-    return await apis_common.callCloudObject("dairy", "updateDiary", params);
+    return await apis_uniApiManager.callCloudObject("dairy", "updateDiary", params);
   },
   /**
    * 删除日记
@@ -41,7 +41,7 @@ const diaryAPI = {
    * @returns {Promise<object>} 删除结果
    */
   async deleteDiary(params) {
-    return await apis_common.callCloudObject("dairy", "deleteDiary", params);
+    return await apis_uniApiManager.callCloudObject("dairy", "deleteDiary", params);
   }
 };
 const quoteAPI = {
@@ -54,7 +54,7 @@ const quoteAPI = {
    * @returns {Promise<object>} 语录列表
    */
   async getQuotes(params) {
-    return await apis_common.callCloudObject("dairy", "getQuotes", params);
+    return await apis_uniApiManager.callCloudObject("dairy", "getQuotes", params);
   },
   /**
    * 创建语录
@@ -65,7 +65,7 @@ const quoteAPI = {
    * @returns {Promise<object>} 创建结果
    */
   async createQuote(params) {
-    return await apis_common.callCloudObject("dairy", "createQuote", params);
+    return await apis_uniApiManager.callCloudObject("dairy", "createQuote", params);
   },
   /**
    * 更新语录
@@ -76,7 +76,7 @@ const quoteAPI = {
    * @returns {Promise<object>} 更新结果
    */
   async updateQuote(params) {
-    return await apis_common.callCloudObject("dairy", "updateQuote", params);
+    return await apis_uniApiManager.callCloudObject("dairy", "updateQuote", params);
   },
   /**
    * 删除语录
@@ -85,7 +85,7 @@ const quoteAPI = {
    * @returns {Promise<object>} 删除结果
    */
   async deleteQuote(params) {
-    return await apis_common.callCloudObject("dairy", "deleteQuote", params);
+    return await apis_uniApiManager.callCloudObject("dairy", "deleteQuote", params);
   }
 };
 exports.diaryAPI = diaryAPI;

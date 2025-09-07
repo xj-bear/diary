@@ -2,8 +2,10 @@
 const common_vendor = require("../../common/vendor.js");
 const apis_diary = require("../../apis/diary.js");
 const common_utils = require("../../common/utils.js");
+const common_mixins_uniAuthMixin = require("../../common/mixins/uni-auth-mixin.js");
 const _sfc_main = {
   name: "CreateDiary",
+  mixins: [common_mixins_uniAuthMixin.authMixin],
   data() {
     return {
       content: "",
@@ -27,7 +29,7 @@ const _sfc_main = {
           this.images.push(...res.tempFilePaths);
         },
         fail: (err) => {
-          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:92", "选择图片失败:", err);
+          common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:94", "选择图片失败:", err);
           common_vendor.index.showToast({
             title: "选择图片失败",
             icon: "none"
@@ -66,10 +68,9 @@ const _sfc_main = {
       this.saving = true;
       common_vendor.index.showLoading({ title: "保存中..." });
       try {
-        const isLoggedIn = await common_utils.checkLoginStatus();
-        if (!isLoggedIn) {
+        const isAuthenticated = await this.ensureLoggedIn("请先登录后再创建日记");
+        if (!isAuthenticated) {
           common_vendor.index.hideLoading();
-          common_utils.showLoginPrompt("请先登录后再创建日记");
           return;
         }
         const babyId = await common_utils.getCurrentBabyId();
@@ -91,7 +92,7 @@ const _sfc_main = {
         }
       } catch (error) {
         common_vendor.index.hideLoading();
-        common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:171", "保存日记失败:", error);
+        common_vendor.index.__f__("error", "at pages/diary/create-diary.vue:172", "保存日记失败:", error);
         common_vendor.index.showToast({
           title: error.message || "保存失败，请重试",
           icon: "none"

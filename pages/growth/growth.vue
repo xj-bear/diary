@@ -80,44 +80,53 @@
 </template>
 
 <script>
-import { growthAPI } from '@/apis/growth.js'
-import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
-import GrowthForm from './components/growth-form.vue'
-import GrowthChart from './components/growth-chart.vue'
+	import { growthAPI } from '@/apis/growth.js'
+	import { getCurrentBabyId } from '@/common/utils.js'
+	import authMixin from '@/common/mixins/uni-auth-mixin.js'
+	import GrowthForm from './components/growth-form.vue'
+	import GrowthChart from './components/growth-chart.vue'
 
-export default {
-	name: 'GrowthPage',
-	components: {
-		GrowthForm,
-		GrowthChart
-	},
-	data() {
-		return {
-			recordTypes: [],
-			records: [],
-			chartView: 'line', // 'line' or 'bar'
-			sortOrder: 'desc', // 'asc' or 'desc'
-			loading: false
-		}
-	},
-	computed: {
-		sortedRecords() {
-			return [...this.records].sort((a, b) => {
-				const dateA = new Date(a.record_date)
-				const dateB = new Date(b.record_date)
-				return this.sortOrder === 'desc' ? dateB - dateA : dateA - dateB
-			})
-		}
-	},
-	onLoad() {
-		this.loadRecordTypes()
-		this.loadGrowthRecords()
-	},
-	onShow() {
-		// 页面显示时刷新数据
-		this.loadGrowthRecords()
-	},
-	methods: {
+	export default {
+		name: 'GrowthPage',
+		mixins: [authMixin],
+		components: {
+			GrowthForm,
+			GrowthChart
+		},
+		data() {
+			return {
+				recordTypes: [],
+				records: [],
+				chartView: 'line', // 'line' or 'bar'
+				sortOrder: 'desc', // 'asc' or 'desc'
+				loading: false
+			}
+		},
+		computed: {
+			sortedRecords() {
+				return [...this.records].sort((a, b) => {
+					const dateA = new Date(a.record_date)
+					const dateB = new Date(b.record_date)
+					return this.sortOrder === 'desc' ? dateB - dateA : dateA - dateB
+				})
+			}
+		},
+		onLoad() {
+			// 加载数据将在onAuthSuccess中执行
+			this.loadRecordTypes()
+		},
+		onShow() {
+			// 页面显示时刷新数据（在认证成功后）
+			if (this.isUserAuthenticated()) {
+				this.loadGrowthRecords()
+			}
+		},
+		methods: {
+			// 认证成功回调
+			async onAuthSuccess() {
+				console.log('✅ 成长页面认证成功，加载数据')
+				await this.loadGrowthRecords()
+			},
 		// 加载成长记录类型
 		async loadRecordTypes() {
 			if (this.loading) return
@@ -145,9 +154,9 @@ export default {
 			this.loading = true
 			
 			try {
-				// 检查登录状态
-				const isLoggedIn = await checkLoginStatus()
-				if (!isLoggedIn) {
+				// 使用新的认证系统，不需要手动检查登录状态
+				if (!this.isUserAuthenticated()) {
+					console.log('⚠️ 用户未认证，跳过加载成长记录')
 					return
 				}
 				
@@ -160,10 +169,12 @@ export default {
 				
 				if (result.success) {
 					this.records = result.data.list || []
+					console.log('✅ 成长记录数据加载成功，数量:', this.records.length)
 				}
 			} catch (error) {
 				console.error('加载成长记录失败:', error)
-				if (error.message && !error.message.includes('没有找到宝贝信息')) {
+				// 认证错误已由API层处理，这里只处理其他错误
+				if (!error.message || !error.message.includes('用户未登录')) {
 					uni.showToast({
 						title: '加载成长记录失败',
 						icon: 'none'
@@ -176,10 +187,9 @@ export default {
 
 		async saveRecord(recordData) {
 			try {
-				// 检查登录状态
-				const isLoggedIn = await checkLoginStatus()
-				if (!isLoggedIn) {
-					showLoginPrompt('请先登录后再添加成长记录')
+				// 使用新的认证系统检查登录状态
+				const isAuthenticated = await this.ensureLoggedIn('请先登录后再添加成长记录')
+				if (!isAuthenticated) {
 					return
 				}
 				
@@ -205,10 +215,13 @@ export default {
 			} catch (error) {
 				uni.hideLoading()
 				console.error('保存成长记录失败:', error)
-				uni.showToast({
-					title: error.message || '保存失败',
-					icon: 'none'
-				})
+				// 认证错误已由API层处理，这里只处理其他错误
+				if (!error.message || !error.message.includes('用户未登录')) {
+					uni.showToast({
+						title: '保存失败',
+						icon: 'none'
+					})
+				}
 			}
 		},
 

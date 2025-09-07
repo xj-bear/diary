@@ -2,11 +2,13 @@
 const common_vendor = require("../../common/vendor.js");
 const apis_growth = require("../../apis/growth.js");
 const common_utils = require("../../common/utils.js");
+const common_mixins_uniAuthMixin = require("../../common/mixins/uni-auth-mixin.js");
 const common_assets = require("../../common/assets.js");
 const GrowthForm = () => "./components/growth-form.js";
 const GrowthChart = () => "./components/growth-chart.js";
 const _sfc_main = {
   name: "GrowthPage",
+  mixins: [common_mixins_uniAuthMixin.authMixin],
   components: {
     GrowthForm,
     GrowthChart
@@ -33,12 +35,18 @@ const _sfc_main = {
   },
   onLoad() {
     this.loadRecordTypes();
-    this.loadGrowthRecords();
   },
   onShow() {
-    this.loadGrowthRecords();
+    if (this.isUserAuthenticated()) {
+      this.loadGrowthRecords();
+    }
   },
   methods: {
+    // 认证成功回调
+    async onAuthSuccess() {
+      common_vendor.index.__f__("log", "at pages/growth/growth.vue:127", "✅ 成长页面认证成功，加载数据");
+      await this.loadGrowthRecords();
+    },
     // 加载成长记录类型
     async loadRecordTypes() {
       if (this.loading)
@@ -50,7 +58,7 @@ const _sfc_main = {
           this.recordTypes = result.data.types || [];
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/growth/growth.vue:132", "加载记录类型失败:", error);
+        common_vendor.index.__f__("error", "at pages/growth/growth.vue:141", "加载记录类型失败:", error);
         common_vendor.index.showToast({
           title: "加载记录类型失败",
           icon: "none"
@@ -65,8 +73,8 @@ const _sfc_main = {
         return;
       this.loading = true;
       try {
-        const isLoggedIn = await common_utils.checkLoginStatus();
-        if (!isLoggedIn) {
+        if (!this.isUserAuthenticated()) {
+          common_vendor.index.__f__("log", "at pages/growth/growth.vue:159", "⚠️ 用户未认证，跳过加载成长记录");
           return;
         }
         const babyId = await common_utils.getCurrentBabyId();
@@ -77,10 +85,11 @@ const _sfc_main = {
         });
         if (result.success) {
           this.records = result.data.list || [];
+          common_vendor.index.__f__("log", "at pages/growth/growth.vue:172", "✅ 成长记录数据加载成功，数量:", this.records.length);
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/growth/growth.vue:165", "加载成长记录失败:", error);
-        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+        common_vendor.index.__f__("error", "at pages/growth/growth.vue:175", "加载成长记录失败:", error);
+        if (!error.message || !error.message.includes("用户未登录")) {
           common_vendor.index.showToast({
             title: "加载成长记录失败",
             icon: "none"
@@ -92,9 +101,8 @@ const _sfc_main = {
     },
     async saveRecord(recordData) {
       try {
-        const isLoggedIn = await common_utils.checkLoginStatus();
-        if (!isLoggedIn) {
-          common_utils.showLoginPrompt("请先登录后再添加成长记录");
+        const isAuthenticated = await this.ensureLoggedIn("请先登录后再添加成长记录");
+        if (!isAuthenticated) {
           return;
         }
         common_vendor.index.showLoading({ title: "保存中..." });
@@ -114,11 +122,13 @@ const _sfc_main = {
         }
       } catch (error) {
         common_vendor.index.hideLoading();
-        common_vendor.index.__f__("error", "at pages/growth/growth.vue:207", "保存成长记录失败:", error);
-        common_vendor.index.showToast({
-          title: error.message || "保存失败",
-          icon: "none"
-        });
+        common_vendor.index.__f__("error", "at pages/growth/growth.vue:217", "保存成长记录失败:", error);
+        if (!error.message || !error.message.includes("用户未登录")) {
+          common_vendor.index.showToast({
+            title: "保存失败",
+            icon: "none"
+          });
+        }
       }
     },
     toggleChartView() {
@@ -172,7 +182,7 @@ ${Object.entries(record.records).map(([key, value]) => `${this.getTypeLabelByKey
                 this.loadGrowthRecords();
               }
             } catch (error) {
-              common_vendor.index.__f__("error", "at pages/growth/growth.vue:272", "删除成长记录失败:", error);
+              common_vendor.index.__f__("error", "at pages/growth/growth.vue:285", "删除成长记录失败:", error);
               common_vendor.index.showToast({
                 title: "删除失败",
                 icon: "none"

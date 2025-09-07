@@ -118,29 +118,37 @@
 
 <script>
 import { babyAPI } from '@/apis/baby.js'
-import { checkLoginStatus } from '@/common/utils.js'
+import authMixin from '@/common/mixins/uni-auth-mixin.js'
 
 export default {
   name: 'ProfilePage',
+  mixins: [authMixin],
   data() {
     return {
       babyInfo: {}
     }
   },
   onLoad() {
-    this.loadBabyData()
+    // 加载数据将在认证成功后执行
   },
   onShow() {
-    // 从编辑页面返回时重新加载数据
-    this.loadBabyData()
+    // 页面显示时刷新数据（在认证成功后）
+    if (this.isUserAuthenticated()) {
+      this.loadBabyData()
+    }
   },
   methods: {
+    // 认证成功回调
+    async onAuthSuccess() {
+      console.log('✅ 个人资料页面认证成功，加载数据')
+      await this.loadBabyData()
+    },
     // 加载宝贝信息
     async loadBabyData() {
       try {
-        // 检查登录状态
-        const isLoggedIn = await checkLoginStatus()
-        if (!isLoggedIn) {
+        // 使用统一认证系统，不需要手动检查登录状态
+        if (!this.isUserAuthenticated()) {
+          console.log('⚠️ 用户未认证，跳过加载数据')
           return
         }
         
@@ -156,7 +164,8 @@ export default {
         }
       } catch (error) {
         console.error('加载宝贝信息失败:', error)
-        if (error.message && !error.message.includes('没有找到宝贝信息')) {
+        // 认证错误已由API层处理，这里只处理其他错误
+        if (!error.message || !error.message.includes('用户未登录')) {
           uni.showToast({
             title: '加载宝贝信息失败',
             icon: 'none'

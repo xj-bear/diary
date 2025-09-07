@@ -1,5 +1,5 @@
 // 芝麻日记 - 成长记录API封装
-import { callCloudFunction } from './common.js';
+import { callCloudFunction } from './uni-api-manager.js';
 
 /**
  * 成长记录相关API

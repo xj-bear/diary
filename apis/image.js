@@ -60,7 +60,7 @@ export function generateImageBase64(payload) {
   })
 }
 // 芝麻日记 - 云函数图片上传API封装
-import { callCloudFunction } from './common.js';
+import { callCloudFunction } from './uni-api-manager.js';
 
 /**
  * 图片上传相关API

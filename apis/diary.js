@@ -1,5 +1,5 @@
 // 芝麻日记 - 日记和语录API封装
-import { callCloudObject } from './common.js';
+import { callCloudObject } from './uni-api-manager.js';
 
 /**
  * 日记相关API

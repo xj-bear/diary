@@ -1,172 +1,173 @@
-// 芝麻日记 - 通用API调用封装
+// 芝麻日记 - 统一API调用管理器
+// 集成新的认证系统，标准化云函数和云对象调用
+
+import AuthManager from '@/common/auth.js'
 
 /**
- * 处理认证错误
+ * 统一API调用管理器
+ * 提供标准化的云函数和云对象调用接口
  */
-async function handleAuthError() {
-  console.log('🔑 处理认证错误，清除登录状态')
-  
-  try {
-    // 清除登录相关存储
-    const keysToRemove = [
-      'uni_id_token',
-      'uni_id_token_expired',
-      'userInfo',
-      'uniIdToken',
-      'uni-id-pages-userInfo'
-    ]
-    
-    keysToRemove.forEach(key => {
-      try {
-        uni.removeStorageSync(key)
-      } catch (error) {
-        console.error(`清除存储失败: ${key}`, error)
-      }
-    })
-    
-    // 显示登录提示
-    uni.showModal({
-      title: '登录已过期',
-      content: '请重新登录后继续操作',
-      showCancel: false,
-      confirmText: '去登录',
-      success: () => {
-        uni.reLaunch({
-          url: '/uni_modules/uni-id-pages/pages/login/login-withoutpwd'
-        })
-      }
-    })
-  } catch (error) {
-    console.error('处理认证错误失败:', error)
-  }
-}
-
-/**
- * 统一云函数调用方法
- * @param {string} functionName 云函数名称
- * @param {string} action 操作名称
- * @param {object} data 请求数据
- * @returns {Promise<object>} 返回结果
- */
-export async function callCloudFunction(functionName, action, data = {}) {
-  try {
-    console.log(`🔄 调用云函数: ${functionName}/${action}`, data)
-    
-    const result = await uniCloud.callFunction({
-      name: functionName,
-      data: { action, data }
-    });
-    
-    console.log(`📝 云函数返回: ${functionName}/${action}`, result.result)
-    
-    if (result.result && result.result.success) {
-      return result.result;
-    } else {
-      const errorMsg = (result.result && result.result.message) || '操作失败';
+export class ApiManager {
+  /**
+   * 统一云函数调用
+   * @param {string} functionName 云函数名称 
+   * @param {string} action 操作名称
+   * @param {object} data 请求数据
+   * @param {object} options 调用选项
+   * @returns {Promise<object>} 返回结果
+   */
+  static async callCloudFunction(functionName, action, data = {}, options = {}) {
+    try {
+      console.log(`🔄 调用云函数: ${functionName}/${action}`, data)
       
-      // 检查是否是认证错误
-      if (result.result && result.result.code === 401) {
-        console.error('❌ 认证失败:', errorMsg)
-        await handleAuthError()
-        throw new Error('用户未登录')
+      // 预先检查登录状态（可选）
+      if (options.checkAuth !== false) {
+        const authResult = await AuthManager.checkLoginStatus()
+        if (!authResult.valid) {
+          console.log('❌ 预检查认证失败:', authResult.reason)
+          AuthManager.handleLoginInvalid(authResult.reason)
+          throw new Error('用户未登录')
+        }
       }
       
-      uni.showToast({ title: errorMsg, icon: 'none' });
-      throw new Error(errorMsg);
+      const result = await uniCloud.callFunction({
+        name: functionName,
+        data: { action, data }
+      })
+      
+      console.log(`📝 云函数返回: ${functionName}/${action}`, result.result)
+      return this.handleResponse(result.result, `${functionName}/${action}`)
+      
+    } catch (error) {
+      console.error(`❌ 云函数调用异常: ${functionName}/${action}`, error)
+      return this.handleError(error, `${functionName}/${action}`)
     }
-  } catch (error) {
-    console.error(`callCloudFunction error [${functionName}/${action}]:`, error);
-    
-    // 检查是否是认证相关错误
-    if (error.message && (
-      error.message.includes('用户未登录') ||
-      error.message.includes('TOKEN_INVALID') ||
-      error.message.includes('INVALID_TOKEN')
-    )) {
-      await handleAuthError()
-    } else if (error.code === 'TOKEN_INVALID' || error.code === 'INVALID_TOKEN') {
-      await handleAuthError()
-    } else if (error.message && error.message !== '用户未登录') {
-      uni.showToast({ title: error.message, icon: 'none' });
-    }
-    
-    throw error;
   }
-}
-
-/**
- * 统一云对象调用方法
- * @param {string} objectName 云对象名称
- * @param {string} method 方法名称
- * @param {object} params 请求参数
- * @returns {Promise<object>} 返回结果
- */
-export async function callCloudObject(objectName, method, params = {}) {
-  console.log(`[API调用] ${objectName}.${method}`, params)
   
-  try {
-    const cloudObject = uniCloud.importObject(objectName);
-    const result = await cloudObject[method](params);
+  /**
+   * 统一云对象调用
+   * @param {string} objectName 云对象名称
+   * @param {string} method 方法名称
+   * @param {object} params 请求参数
+   * @param {object} options 调用选项
+   * @returns {Promise<object>} 返回结果
+   */
+  static async callCloudObject(objectName, method, params = {}, options = {}) {
+    try {
+      console.log(`🔄 调用云对象: ${objectName}.${method}`, params)
+      
+      // 预先检查登录状态（可选）
+      if (options.checkAuth !== false) {
+        const authResult = await AuthManager.checkLoginStatus()
+        if (!authResult.valid) {
+          console.log('❌ 预检查认证失败:', authResult.reason)
+          AuthManager.handleLoginInvalid(authResult.reason)
+          throw new Error('用户未登录')
+        }
+      }
+      
+      const cloudObject = uniCloud.importObject(objectName)
+      const result = await cloudObject[method](params)
+      
+      console.log(`📝 云对象返回: ${objectName}.${method}`, result)
+      return this.handleResponse(result, `${objectName}.${method}`)
+      
+    } catch (error) {
+      console.error(`❌ 云对象调用异常: ${objectName}.${method}`, error)
+      return this.handleError(error, `${objectName}.${method}`)
+    }
+  }
+  
+  /**
+   * 统一响应处理
+   * @param {object} result 响应结果
+   * @param {string} apiName API名称（用于日志）
+   * @returns {object} 处理后的结果
+   */
+  static handleResponse(result, apiName) {
+    // 检查是否是认证错误
+    if (result && result.success === false && result.code === 401) {
+      console.log(`🚫 API认证失败: ${apiName}`, result)
+      AuthManager.handleLoginInvalid('API_AUTH_FAILED')
+      throw new Error('认证失败')
+    }
     
-    console.log(`[API结果] ${objectName}.${method}:`, result)
-    
-    if (result && result.success) {
-      return result;
-    } else {
-      // 处理业务错误
-      const errorMsg = result?.message || '操作失败'
-      console.error(`[API错误] ${objectName}.${method}:`, result)
+    // 检查业务逻辑错误
+    if (result && result.success === false) {
+      const errorMsg = result.message || '操作失败'
+      console.log(`⚠️ API业务错误: ${apiName}`, result)
       
       // 根据错误码进行特殊处理
-      if (result?.code === 401) {
-        uni.showModal({
-          title: '登录已过期',
-          content: '请重新登录后继续操作',
-          showCancel: false,
-          success: () => {
-            uni.navigateTo({ 
-              url: '/uni_modules/uni-id-pages/pages/login/login-withoutpwd' 
-            })
+      switch (result.code) {
+        case 403:
+          uni.showToast({ title: '无权限操作', icon: 'none' })
+          break
+        case 404:
+          uni.showToast({ title: '资源不存在', icon: 'none' })
+          break
+        default:
+          if (result.code !== 400) { // 400通常是参数错误，由调用方处理
+            uni.showToast({ title: errorMsg, icon: 'none' })
           }
-        })
-      } else if (result?.code === 403) {
-        uni.showToast({ 
-          title: '无权限操作', 
-          icon: 'none' 
-        })
-      } else {
-        uni.showToast({ 
-          title: errorMsg, 
-          icon: 'none' 
-        })
       }
       
-      throw new Error(errorMsg);
+      throw new Error(errorMsg)
     }
-  } catch (error) {
-    console.error(`[API异常] ${objectName}.${method}:`, error);
     
-    // 网络错误处理
-    if (error.message && error.message.includes('网络')) {
+    return result
+  }
+  
+  /**
+   * 统一错误处理
+   * @param {Error} error 错误对象
+   * @param {string} apiName API名称（用于日志）
+   * @throws {Error} 重新抛出处理后的错误
+   */
+  static handleError(error, apiName) {
+    console.error(`🚨 API调用错误: ${apiName}`, error)
+    
+    // 检查是否是认证相关错误
+    const authErrorKeywords = [
+      '用户未登录',
+      'TOKEN_INVALID', 
+      'INVALID_TOKEN',
+      'TOKEN_EXPIRED',
+      '认证失败',
+      'unauthorized'
+    ]
+    
+    const isAuthError = authErrorKeywords.some(keyword => 
+      error.message && error.message.toLowerCase().includes(keyword.toLowerCase())
+    )
+    
+    if (isAuthError || error.code === 'TOKEN_INVALID') {
+      console.log(`🔐 检测到认证错误: ${apiName}`)
+      AuthManager.handleLoginInvalid('API_TOKEN_INVALID')
+    } else if (error.message && error.message.includes('网络')) {
+      // 网络错误
       uni.showToast({
         title: '网络连接失败，请检查网络',
         icon: 'none'
       })
-    } else if (error.message && (error.message.includes('TOKEN_INVALID') || error.message.includes('用户未登录'))) {
-      uni.showModal({
-        title: '登录已过期',
-        content: '请重新登录后继续操作',
-        showCancel: false,
-        success: () => {
-          uni.navigateTo({ 
-            url: '/uni_modules/uni-id-pages/pages/login/login-withoutpwd' 
-          })
-        }
+    } else if (error.message && !error.message.includes('用户取消')) {
+      // 其他错误（排除用户主动取消的操作）
+      uni.showToast({ 
+        title: error.message || '操作失败', 
+        icon: 'none' 
       })
     }
     
-    throw error;
+    throw error
   }
+}
+
+// 向后兼容的导出函数
+export async function callCloudFunction(functionName, action, data = {}) {
+  return ApiManager.callCloudFunction(functionName, action, data)
+}
+
+export async function callCloudObject(objectName, method, params = {}) {
+  return ApiManager.callCloudObject(objectName, method, params)
 }
 
 /**

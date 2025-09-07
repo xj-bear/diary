@@ -1,5 +1,5 @@
 // 芝麻日记 - AI报告API封装
-import { callCloudFunction } from './common.js';
+import { callCloudFunction } from './uni-api-manager.js';
 
 /**
  * AI报告相关API

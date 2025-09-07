@@ -1,12 +1,12 @@
 "use strict";
-const apis_common = require("./common.js");
+const apis_uniApiManager = require("./uni-api-manager.js");
 const babyAPI = {
   /**
    * 获取宝贝列表
    * @returns {Promise<object>} 宝贝列表
    */
   async getBabies() {
-    return await apis_common.callCloudFunction("baby-manager", "getBabies");
+    return await apis_uniApiManager.callCloudFunction("baby-manager", "getBabies");
   },
   /**
    * 创建宝贝档案
@@ -19,7 +19,7 @@ const babyAPI = {
    * @returns {Promise<object>} 创建结果
    */
   async createBaby(params) {
-    return await apis_common.callCloudFunction("baby-manager", "createBaby", params);
+    return await apis_uniApiManager.callCloudFunction("baby-manager", "createBaby", params);
   },
   /**
    * 更新宝贝信息
@@ -33,7 +33,7 @@ const babyAPI = {
    * @returns {Promise<object>} 更新结果
    */
   async updateBaby(params) {
-    return await apis_common.callCloudFunction("baby-manager", "updateBaby", params);
+    return await apis_uniApiManager.callCloudFunction("baby-manager", "updateBaby", params);
   },
   /**
    * 生成家庭邀请码
@@ -42,7 +42,7 @@ const babyAPI = {
    * @returns {Promise<object>} 邀请码
    */
   async inviteFamily(params) {
-    return await apis_common.callCloudFunction("baby-manager", "inviteFamily", params);
+    return await apis_uniApiManager.callCloudFunction("baby-manager", "inviteFamily", params);
   },
   /**
    * 加入家庭
@@ -51,7 +51,7 @@ const babyAPI = {
    * @returns {Promise<object>} 加入结果
    */
   async joinFamily(params) {
-    return await apis_common.callCloudFunction("baby-manager", "joinFamily", params);
+    return await apis_uniApiManager.callCloudFunction("baby-manager", "joinFamily", params);
   },
   /**
    * 获取家庭成员列表
@@ -60,7 +60,7 @@ const babyAPI = {
    * @returns {Promise<object>} 家庭成员列表
    */
   async getFamilyMembers(params) {
-    return await apis_common.callCloudFunction("baby-manager", "getFamilyMembers", params);
+    return await apis_uniApiManager.callCloudFunction("baby-manager", "getFamilyMembers", params);
   }
 };
 exports.babyAPI = babyAPI;

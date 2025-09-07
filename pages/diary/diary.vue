@@ -34,7 +34,8 @@
 
 <script>
 	import { diaryAPI, quoteAPI } from '@/apis/diary.js'
-	import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
+	import { getCurrentBabyId } from '@/common/utils.js'
+	import authMixin from '@/common/mixins/uni-auth-mixin.js'
 	import DiaryList from './components/diary-list.vue'
 	import QuoteInput from './components/quote-input.vue'
 	import QuoteList from './components/quote-list.vue'
@@ -42,6 +43,7 @@
 
 	export default {
 		name: 'DiaryPage',
+		mixins: [authMixin],
 		components: {
 			DiaryList,
 			QuoteInput,
@@ -61,9 +63,7 @@
 			if (options && options.tab) {
 				this.activeTab = options.tab
 			}
-			// 加载数据
-			this.loadDiariesData()
-			this.loadQuotesData()
+			// 加载数据将在onAuthSuccess中执行
 		},
 		onShow() {
 			const storedTab = uni.getStorageSync('diary_active_tab')
@@ -71,11 +71,34 @@
 				this.activeTab = storedTab
 				uni.removeStorageSync('diary_active_tab')
 			}
-			// 页面显示时刷新数据
-			this.loadDiariesData()
-			this.loadQuotesData()
+			// 页面显示时刷新数据（在认证成功后）
+			if (this.isUserAuthenticated()) {
+				this.loadAllData()
+			}
 		},
 		methods: {
+			// 认证成功回调
+			async onAuthSuccess() {
+				console.log('🧪 DEBUG: diary.vue onAuthSuccess方法被调用')
+				
+				// 手动检查token状态
+				const token1 = uni.getStorageSync('uni_id_token')
+				const token2 = uni.getStorageSync('unicloud_token')
+				console.log('🧪 DEBUG: uni_id_token =', token1 ? '存在' : '不存在')
+				console.log('🧪 DEBUG: unicloud_token =', token2 ? '存在' : '不存在')
+				
+				console.log('✅ 日记页面认证成功，加载数据')
+				await this.loadAllData()
+			},
+			
+			// 加载所有数据
+			async loadAllData() {
+				await Promise.all([
+					this.loadDiariesData(),
+					this.loadQuotesData()
+				])
+			},
+			
 			switchTab(tab) {
 				this.activeTab = tab
 			},
@@ -85,11 +108,13 @@
 				this.loading = true
 				
 				try {
-					// 检查登录状态
-					const isLoggedIn = await checkLoginStatus()
-					if (!isLoggedIn) {
+					// 使用新的认证系统，不需要手动检查登录状态
+					if (!this.isUserAuthenticated()) {
+						console.log('⚠️ 用户未认证，跳过加载日记数据')
 						return
 					}
+									
+					console.log('🧪 DEBUG: 开始加载日记数据')
 					
 					const babyId = await getCurrentBabyId()
 					const result = await diaryAPI.getDiaries({
@@ -100,10 +125,12 @@
 					
 					if (result.success) {
 						this.diaries = result.data.list || []
+						console.log('✅ 日记数据加载成功，数量:', this.diaries.length)
 					}
 				} catch (error) {
 					console.error('加载日记列表失败:', error)
-					if (error.message && !error.message.includes('没有找到宝贝信息')) {
+					// 认证错误已由API层处理，这里只处理其他错误
+					if (!error.message || !error.message.includes('用户未登录')) {
 						uni.showToast({
 							title: '加载日记失败',
 							icon: 'none'
@@ -119,9 +146,9 @@
 				this.loading = true
 				
 				try {
-					// 检查登录状态
-					const isLoggedIn = await checkLoginStatus()
-					if (!isLoggedIn) {
+					// 使用新的认证系统，不需要手动检查登录状态
+					if (!this.isUserAuthenticated()) {
+						console.log('⚠️ 用户未认证，跳过加载语录数据')
 						return
 					}
 					
@@ -134,10 +161,12 @@
 					
 					if (result.success) {
 						this.quotes = result.data.list || []
+						console.log('✅ 语录数据加载成功，数量:', this.quotes.length)
 					}
 				} catch (error) {
 					console.error('加载语录列表失败:', error)
-					if (error.message && !error.message.includes('没有找到宝贝信息')) {
+					// 认证错误已由API层处理，这里只处理其他错误
+					if (!error.message || !error.message.includes('用户未登录')) {
 						uni.showToast({
 							title: '加载语录失败',
 							icon: 'none'

@@ -2,12 +2,14 @@
 const common_vendor = require("../../common/vendor.js");
 const apis_diary = require("../../apis/diary.js");
 const common_utils = require("../../common/utils.js");
+const common_mixins_uniAuthMixin = require("../../common/mixins/uni-auth-mixin.js");
 const DiaryList = () => "./components/diary-list.js";
 const QuoteInput = () => "./components/quote-input.js";
 const QuoteList = () => "./components/quote-list.js";
 const FabButton = () => "../../components/fab-button.js";
 const _sfc_main = {
   name: "DiaryPage",
+  mixins: [common_mixins_uniAuthMixin.authMixin],
   components: {
     DiaryList,
     QuoteInput,
@@ -27,8 +29,6 @@ const _sfc_main = {
     if (options && options.tab) {
       this.activeTab = options.tab;
     }
-    this.loadDiariesData();
-    this.loadQuotesData();
   },
   onShow() {
     const storedTab = common_vendor.index.getStorageSync("diary_active_tab");
@@ -36,10 +36,28 @@ const _sfc_main = {
       this.activeTab = storedTab;
       common_vendor.index.removeStorageSync("diary_active_tab");
     }
-    this.loadDiariesData();
-    this.loadQuotesData();
+    if (this.isUserAuthenticated()) {
+      this.loadAllData();
+    }
   },
   methods: {
+    // 认证成功回调
+    async onAuthSuccess() {
+      common_vendor.index.__f__("log", "at pages/diary/diary.vue:82", "🧪 DEBUG: diary.vue onAuthSuccess方法被调用");
+      const token1 = common_vendor.index.getStorageSync("uni_id_token");
+      const token2 = common_vendor.index.getStorageSync("unicloud_token");
+      common_vendor.index.__f__("log", "at pages/diary/diary.vue:87", "🧪 DEBUG: uni_id_token =", token1 ? "存在" : "不存在");
+      common_vendor.index.__f__("log", "at pages/diary/diary.vue:88", "🧪 DEBUG: unicloud_token =", token2 ? "存在" : "不存在");
+      common_vendor.index.__f__("log", "at pages/diary/diary.vue:90", "✅ 日记页面认证成功，加载数据");
+      await this.loadAllData();
+    },
+    // 加载所有数据
+    async loadAllData() {
+      await Promise.all([
+        this.loadDiariesData(),
+        this.loadQuotesData()
+      ]);
+    },
     switchTab(tab) {
       this.activeTab = tab;
     },
@@ -48,10 +66,11 @@ const _sfc_main = {
         return;
       this.loading = true;
       try {
-        const isLoggedIn = await common_utils.checkLoginStatus();
-        if (!isLoggedIn) {
+        if (!this.isUserAuthenticated()) {
+          common_vendor.index.__f__("log", "at pages/diary/diary.vue:113", "⚠️ 用户未认证，跳过加载日记数据");
           return;
         }
+        common_vendor.index.__f__("log", "at pages/diary/diary.vue:117", "🧪 DEBUG: 开始加载日记数据");
         const babyId = await common_utils.getCurrentBabyId();
         const result = await apis_diary.diaryAPI.getDiaries({
           baby_id: babyId,
@@ -60,10 +79,11 @@ const _sfc_main = {
         });
         if (result.success) {
           this.diaries = result.data.list || [];
+          common_vendor.index.__f__("log", "at pages/diary/diary.vue:128", "✅ 日记数据加载成功，数量:", this.diaries.length);
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/diary/diary.vue:105", "加载日记列表失败:", error);
-        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+        common_vendor.index.__f__("error", "at pages/diary/diary.vue:131", "加载日记列表失败:", error);
+        if (!error.message || !error.message.includes("用户未登录")) {
           common_vendor.index.showToast({
             title: "加载日记失败",
             icon: "none"
@@ -78,8 +98,8 @@ const _sfc_main = {
         return;
       this.loading = true;
       try {
-        const isLoggedIn = await common_utils.checkLoginStatus();
-        if (!isLoggedIn) {
+        if (!this.isUserAuthenticated()) {
+          common_vendor.index.__f__("log", "at pages/diary/diary.vue:151", "⚠️ 用户未认证，跳过加载语录数据");
           return;
         }
         const babyId = await common_utils.getCurrentBabyId();
@@ -90,10 +110,11 @@ const _sfc_main = {
         });
         if (result.success) {
           this.quotes = result.data.list || [];
+          common_vendor.index.__f__("log", "at pages/diary/diary.vue:164", "✅ 语录数据加载成功，数量:", this.quotes.length);
         }
       } catch (error) {
-        common_vendor.index.__f__("error", "at pages/diary/diary.vue:139", "加载语录列表失败:", error);
-        if (error.message && !error.message.includes("没有找到宝贝信息")) {
+        common_vendor.index.__f__("error", "at pages/diary/diary.vue:167", "加载语录列表失败:", error);
+        if (!error.message || !error.message.includes("用户未登录")) {
           common_vendor.index.showToast({
             title: "加载语录失败",
             icon: "none"
@@ -129,7 +150,7 @@ const _sfc_main = {
                 this.loadDiariesData();
               }
             } catch (error) {
-              common_vendor.index.__f__("error", "at pages/diary/diary.vue:178", "删除日记失败:", error);
+              common_vendor.index.__f__("error", "at pages/diary/diary.vue:207", "删除日记失败:", error);
               common_vendor.index.showToast({
                 title: "删除失败",
                 icon: "none"
@@ -173,7 +194,7 @@ const _sfc_main = {
                 this.loadQuotesData();
               }
             } catch (error) {
-              common_vendor.index.__f__("error", "at pages/diary/diary.vue:228", "删除语录失败:", error);
+              common_vendor.index.__f__("error", "at pages/diary/diary.vue:257", "删除语录失败:", error);
               common_vendor.index.showToast({
                 title: "删除失败",
                 icon: "none"

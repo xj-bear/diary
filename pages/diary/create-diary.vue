@@ -62,10 +62,12 @@
 
 <script>
 import { diaryAPI } from '@/apis/diary.js'
-import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
+import { getCurrentBabyId } from '@/common/utils.js'
+import authMixin from '@/common/mixins/uni-auth-mixin.js'
 
 export default {
   name: 'CreateDiary',
+  mixins: [authMixin],
   data() {
     return {
       content: '',
@@ -135,11 +137,10 @@ export default {
       uni.showLoading({ title: '保存中...' })
       
       try {
-        // 检查登录状态
-        const isLoggedIn = await checkLoginStatus()
-        if (!isLoggedIn) {
+        // 使用统一认证系统检查登录状态
+        const isAuthenticated = await this.ensureLoggedIn('请先登录后再创建日记')
+        if (!isAuthenticated) {
           uni.hideLoading()
-          showLoginPrompt('请先登录后再创建日记')
           return
         }
         

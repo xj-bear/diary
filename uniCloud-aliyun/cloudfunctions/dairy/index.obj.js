@@ -1,45 +1,54 @@
 // 芝麻日记 - dairy云对象：处理日记和经典语录数据
 const db = uniCloud.database();
 const $ = db.command;
+const uniID = require('uni-id-common');
 
 module.exports = {
-	_before: function () {
-		// 简化认证逻辑
-		let userToken = null;
-		let userId = null;
-		
-		// 方式1：正式环境 - 使用getUniIdToken
+	/**
+	 * 兼容多环境的token获取方法
+	 */
+	getUniIdToken() {
 		try {
-			userToken = this.getUniIdToken();
-			if (userToken && userToken.uid) {
-				userId = userToken.uid;
-				console.log('🔐 dairy云对象: 正式环境认证成功, userId:', userId);
+			// 方式1: 从clientInfo获取 (云端环境)
+			const clientInfo = this.getClientInfo()
+			let token = clientInfo.uniIdToken
+			
+			if (!token) {
+				// 方式2: 从headers获取 (本地调试)
+				const headers = clientInfo.headers || {}
+				token = headers['uni-id-token'] || headers['unicloud-token'] || headers['x-basement-token']
 			}
+			
+			if (!token) {
+				// 方式3: 从context获取
+				token = this.context.UNICLOUD_TOKEN || clientInfo.token
+			}
+			
+			console.log('🔍 token获取结果:', token ? '✅获取成功' : '❌未获取到')
+			return token
 		} catch (error) {
-			console.log('getUniIdToken失败:', error.message);
+			console.log('⚠️ token获取异常:', error.message)
+			return null
+		}
+	},
+
+	_before: async function () {
+		// 🔧 修夏locale错误：确保context包含locale属性
+		if (!this.context.LOCALE) {
+			this.context.LOCALE = 'zh-cn';
 		}
 		
-		// 方式2：本地调试环境 - 从clientInfo获取token
-		if (!userId) {
-			try {
-				const clientInfo = this.getClientInfo();
-				if (clientInfo && clientInfo.uniIdToken) {
-					const jwt = require('jsonwebtoken');
-					const decoded = jwt.decode(clientInfo.uniIdToken);
-					if (decoded && decoded.uid) {
-						userId = decoded.uid;
-						userToken = decoded;
-						console.log('🔐 dairy云对象: 本地调试环境认证成功, userId:', userId);
-					}
-				}
-			} catch (error) {
-				console.log('本地调试环境Token解析失败:', error.message);
-			}
-		}
+		// 初始化uniID实例
+		this.uniID = uniID.createInstance({
+			context: this.context,
+			// 🔧 修复locale错误：添加默认locale配置
+			locale: this.context.LOCALE || 'zh-cn'
+		});
 		
-		// 如果仍然没有获取到用户信息
-		if (!userId) {
-			console.log('❌ dairy云对象: 用户认证失败，无法获取用户ID');
+		// 兼容多环境的认证检查
+		const token = this.getUniIdToken();
+		if (!token) {
+			console.log('❌ dairy云对象: 未获取到token');
 			throw new Error(JSON.stringify({
 				success: false,
 				code: 401,
@@ -47,9 +56,44 @@ module.exports = {
 			}));
 		}
 		
-		console.log('✅ dairy云对象: 用户认证成功, userId:', userId);
-		this.userInfo = userToken;
-		this.userId = userId;
+		try {
+			// 🔧 添加locale安全检查
+			let payload;
+			try {
+				payload = await this.uniID.checkToken(token);
+			} catch (localeError) {
+				console.log('⚠️ dairy认证时locale错误:', localeError.message);
+				// 重新初始化uniID实例
+				this.uniID = uniID.createInstance({
+					context: { ...this.context, LOCALE: 'zh-cn' }
+				});
+				payload = await this.uniID.checkToken(token);
+			}
+			if (payload.errCode) {
+				console.log('❌ dairy云对象认证失败:', payload.errMsg, 'errCode:', payload.errCode);
+				throw new Error(JSON.stringify({
+					success: false,
+					code: 401,
+					message: '用户未登录或token已过期'
+				}));
+			}
+			
+			this.userInfo = { uid: payload.uid };
+			this.userId = payload.uid;
+			console.log('✅ dairy云对象认证成功:', this.userId);
+		} catch (authError) {
+			console.log('❌ dairy云对象认证异常:', authError.message);
+			// 如果是已知的认证错误，重新抛出
+			if (authError.message.includes('JSON.stringify')) {
+				throw authError;
+			}
+			// 其他异常转换为认证失败
+			throw new Error(JSON.stringify({
+				success: false,
+				code: 401,
+				message: '认证服务异常，请重新登录'
+			}));
+		}
 	},
 
 	/**

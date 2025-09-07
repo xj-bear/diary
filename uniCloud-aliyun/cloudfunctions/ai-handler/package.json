@@ -4,7 +4,9 @@
   "description": "AI报告生成云函数",
   "main": "index.js",
   "dependencies": {
-    "axios": "^1.4.0"
+    "axios": "^1.4.0",
+    "uni-config-center": "file:../../../uni_modules/uni-config-center/uniCloud/cloudfunctions/common/uni-config-center",
+    "uni-id-common": "file:../../../uni_modules/uni-id-common/uniCloud/cloudfunctions/common/uni-id-common"
   },
   "author": "芝麻日记团队",
   "license": "MIT"

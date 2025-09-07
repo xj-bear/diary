@@ -121,10 +121,12 @@
 
 <script>
 import { babyAPI } from '@/apis/baby.js'
-import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
+import { getCurrentBabyId } from '@/common/utils.js'
+import authMixin from '@/common/mixins/uni-auth-mixin.js'
 
 export default {
   name: 'BabyInfo',
+  mixins: [authMixin],
   data() {
     return {
       formData: {
@@ -271,11 +273,10 @@ export default {
       uni.showLoading({ title: '保存中...' })
       
       try {
-        // 检查登录状态
-        const isLoggedIn = await checkLoginStatus()
-        if (!isLoggedIn) {
+        // 使用统一认证系统检查登录状态
+        const isAuthenticated = await this.ensureLoggedIn('请先登录后再保存宝贝信息')
+        if (!isAuthenticated) {
           uni.hideLoading()
-          showLoginPrompt('请先登录后再保存宝贝信息')
           return
         }
         

@@ -1,12 +1,12 @@
 "use strict";
-const apis_common = require("./common.js");
+const apis_uniApiManager = require("./uni-api-manager.js");
 const growthAPI = {
   /**
    * 获取成长记录类型
    * @returns {Promise<object>} 记录类型列表
    */
   async getRecordTypes() {
-    return await apis_common.callCloudFunction("growth-manager", "getRecordTypes");
+    return await apis_uniApiManager.callCloudFunction("growth-manager", "getRecordTypes");
   },
   /**
    * 获取成长记录列表
@@ -19,7 +19,7 @@ const growthAPI = {
    * @returns {Promise<object>} 成长记录列表
    */
   async getGrowthRecords(params) {
-    return await apis_common.callCloudFunction("growth-manager", "getGrowthRecords", params);
+    return await apis_uniApiManager.callCloudFunction("growth-manager", "getGrowthRecords", params);
   },
   /**
    * 创建/更新成长记录
@@ -30,7 +30,7 @@ const growthAPI = {
    * @returns {Promise<object>} 创建结果
    */
   async createGrowthRecord(params) {
-    return await apis_common.callCloudFunction("growth-manager", "createGrowthRecord", params);
+    return await apis_uniApiManager.callCloudFunction("growth-manager", "createGrowthRecord", params);
   },
   /**
    * 删除成长记录
@@ -39,7 +39,7 @@ const growthAPI = {
    * @returns {Promise<object>} 删除结果
    */
   async deleteGrowthRecord(params) {
-    return await apis_common.callCloudFunction("growth-manager", "deleteGrowthRecord", params);
+    return await apis_uniApiManager.callCloudFunction("growth-manager", "deleteGrowthRecord", params);
   },
   /**
    * 获取成长趋势数据
@@ -50,7 +50,7 @@ const growthAPI = {
    * @returns {Promise<object>} 趋势数据
    */
   async getGrowthTrends(params) {
-    return await apis_common.callCloudFunction("growth-manager", "getGrowthTrends", params);
+    return await apis_uniApiManager.callCloudFunction("growth-manager", "getGrowthTrends", params);
   }
 };
 exports.growthAPI = growthAPI;

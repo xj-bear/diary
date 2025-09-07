@@ -105,10 +105,12 @@
 
 <script>
 import { aiAPI } from '@/apis/ai.js'
-import { getCurrentBabyId, checkLoginStatus, showLoginPrompt } from '@/common/utils.js'
+import { getCurrentBabyId } from '@/common/utils.js'
+import authMixin from '@/common/mixins/uni-auth-mixin.js'
 
 export default {
   name: 'AiReportPage',
+  mixins: [authMixin],
   data() {
     return {
       reports: [],
@@ -119,22 +121,29 @@ export default {
     }
   },
   onLoad() {
-    this.loadAiReports()
+    // 加载数据将在认证成功后执行
   },
   onShow() {
-    // 页面显示时刷新数据
-    this.loadAiReports()
+    // 页面显示时刷新数据（在认证成功后）
+    if (this.isUserAuthenticated()) {
+      this.loadAiReports()
+    }
   },
   methods: {
+    // 认证成功回调
+    async onAuthSuccess() {
+      console.log('✅ AI报告页面认证成功，加载数据')
+      await this.loadAiReports()
+    },
     // 加载AI报告列表
     async loadAiReports() {
       if (this.loading) return
       this.loading = true
       
       try {
-        // 检查登录状态
-        const isLoggedIn = await checkLoginStatus()
-        if (!isLoggedIn) {
+        // 使用统一认证系统，不需要手动检查登录状态
+        if (!this.isUserAuthenticated()) {
+          console.log('⚠️ 用户未认证，跳过加载数据')
           return
         }
         
@@ -150,7 +159,8 @@ export default {
         }
       } catch (error) {
         console.error('加载AI报告失败:', error)
-        if (error.message && !error.message.includes('没有找到宝贝信息')) {
+        // 认证错误已由API层处理，这里只处理其他错误
+        if (!error.message || !error.message.includes('用户未登录')) {
           uni.showToast({
             title: '加载AI报告失败',
             icon: 'none'
@@ -195,10 +205,9 @@ export default {
       }
       
       try {
-        // 检查登录状态
-        const isLoggedIn = await checkLoginStatus()
-        if (!isLoggedIn) {
-          showLoginPrompt('请先登录后再生成AI报告')
+        // 使用统一认证系统检查登录状态
+        const isAuthenticated = await this.ensureLoggedIn('请先登录后再生成AI报告')
+        if (!isAuthenticated) {
           return
         }
         

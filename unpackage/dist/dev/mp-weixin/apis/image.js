@@ -1,6 +1,7 @@
 "use strict";
 const common_vendor = require("../common/vendor.js");
 const common_config = require("../common/config.js");
+require("../uni_modules/uni-id-pages/common/store.js");
 const API_URL = common_config.CONFIG.imageApiUrl;
 const IMAGE_CARD_DEFAULTS = common_config.CONFIG.imageCardDefaults;
 function buildImageCardPayload({
